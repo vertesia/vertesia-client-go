@@ -12,16 +12,18 @@
 //	}
 //
 // One value added to TaskStatus after this client was generated then fails the whole response, and
-// enumUnknownDefaultCase, which the enum types still honor, never sees it. After this patch, a
-// property that allows several values is no longer checked there: its enum type decodes an unknown
-// value and keeps it as received (see patch-openapi-permissive-decode.sh).
+// enumUnknownDefaultCase, which the enum types still honor, never sees it. A property that allows a
+// single value is checked the same way: when a newer server widens run_kind of an autonomous run
+// from "agent" to another value, the run no longer decodes. After this patch, no string enum
+// property is checked there: its enum type decodes an unknown value and keeps it as received (see
+// patch-openapi-permissive-decode.sh), and a single-value property is a plain string.
 //
-// A property that allows a single value keeps its check. It is a literal tag, such as the type of
-// an ActivityTask, and a value other than the literal means the payload is another variant: that
-// check is what lets the generated union decoders tell variants apart.
+// That is how 7.22 decoded the models, which had no such method. Unions do not need the checks to
+// tell their variants apart: patch-unions dispatches on the published discriminators and literal
+// tags, and the other unions keep the generated decoder, which tries each branch.
 //
 // The patch locates the methods with go/ast, removes only the source spans of the checks, and is
-// idempotent: a patched method has no multi-value check left.
+// idempotent: a patched method has no value check left.
 package main
 
 import (
@@ -40,25 +42,25 @@ const method = "validateStringEnumValues"
 
 type span struct{ start, end int }
 
-// allowedValues counts the `value != "literal"` comparisons under n: how many values a check
-// allows.
-func allowedValues(n ast.Node) int {
-	count := 0
+// checksValues reports whether n compares the property value with a `value != "literal"`
+// comparison, which rejects a value the spec did not list.
+func checksValues(n ast.Node) bool {
+	found := false
 	ast.Inspect(n, func(node ast.Node) bool {
 		binary, ok := node.(*ast.BinaryExpr)
 		if !ok || binary.Op != token.NEQ {
-			return true
+			return !found
 		}
 		ident, ok := binary.X.(*ast.Ident)
 		if !ok || ident.Name != "value" {
 			return true
 		}
 		if literal, ok := binary.Y.(*ast.BasicLit); ok && literal.Kind == token.STRING {
-			count++
+			found = true
 		}
-		return true
+		return !found
 	})
-	return count
+	return found
 }
 
 // isPropertyCheck matches `if raw := fields.F; raw != nil { ... }`.
@@ -84,7 +86,7 @@ func isPropertyCheck(stmt ast.Stmt) (*ast.IfStmt, bool) {
 	return ifStmt, true
 }
 
-// patchSource returns src without the checks of the properties that allow several values.
+// patchSource returns src without the checks of the string enum properties.
 func patchSource(path string, src []byte) ([]byte, bool, error) {
 	fset := token.NewFileSet()
 	tree, err := parser.ParseFile(fset, path, src, parser.ParseComments)
@@ -99,7 +101,7 @@ func patchSource(path string, src []byte) ([]byte, bool, error) {
 		}
 		for _, stmt := range fn.Body.List {
 			check, ok := isPropertyCheck(stmt)
-			if !ok || allowedValues(check.Body) < 2 {
+			if !ok || !checksValues(check.Body) {
 				continue
 			}
 			removals = append(removals, span{fset.Position(stmt.Pos()).Offset, fset.Position(stmt.End()).Offset})

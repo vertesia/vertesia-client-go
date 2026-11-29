@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// As openapi-generator 7.28.0 writes a model with a literal tag, a required enum and a nullable
-// enum.
+// As openapi-generator 7.28.0 writes a model with a single-value property, a required enum and a
+// nullable enum.
 const generated = `package openapi
 
 import (
@@ -73,19 +73,21 @@ func (o *Task) other(fields struct{ Status []byte }) error {
 }
 `
 
-func TestPatchSourceDropsMultiValueChecks(t *testing.T) {
+func TestPatchSourceDropsEveryValueCheck(t *testing.T) {
 	patched, changed, err := patchSource("model_task.go", []byte(generated))
 	if err != nil || !changed {
 		t.Fatalf("patchSource: changed=%v err=%v", changed, err)
 	}
 	validate, other, _ := strings.Cut(string(patched), "// Not the validation method")
-	if !strings.Contains(validate, `if value != "activity" {`) {
-		t.Errorf("dropped the literal tag check:\n%s", validate)
-	}
-	for _, check := range []string{"fields.Status; raw != nil", "fields.Method; raw != nil"} {
+	// A single-value property, a required enum and a nullable enum.
+	for _, check := range []string{"fields.Type; raw != nil", "fields.Status; raw != nil", "fields.Method; raw != nil"} {
 		if strings.Contains(validate, check) {
 			t.Errorf("kept %q:\n%s", check, validate)
 		}
+	}
+	// The method still rejects a body that is not a JSON object.
+	if !strings.Contains(validate, "if err := json.Unmarshal(data, &fields); err != nil {") {
+		t.Errorf("dropped the decoding of the fields:\n%s", validate)
 	}
 	if !strings.Contains(other, `if value != "a" && value != "b"`) {
 		t.Errorf("patched a method other than %s:\n%s", method, other)
@@ -97,12 +99,9 @@ func TestPatchSourceDropsMultiValueChecks(t *testing.T) {
 	}
 }
 
-func TestPatchSourceLeavesLiteralOnlyModels(t *testing.T) {
-	src := "package openapi\n\nimport \"fmt\"\n\ntype Tag struct{}\n\n" +
-		"func (o *Tag) validateStringEnumValues(data []byte) error {\n" +
-		"\tvar fields struct{ Type []byte }\n" +
-		"\tif raw := fields.Type; raw != nil {\n\t\tvalue := string(raw)\n" +
-		"\t\tif value != \"text\" {\n\t\t\treturn fmt.Errorf(\"type\")\n\t\t}\n\t}\n\treturn nil\n}\n"
+func TestPatchSourceLeavesModelsWithoutChecks(t *testing.T) {
+	src := "package openapi\n\ntype Tag struct{}\n\n" +
+		"func (o *Tag) validateStringEnumValues(data []byte) error {\n\treturn nil\n}\n"
 	if _, changed, err := patchSource("model_tag.go", []byte(src)); err != nil || changed {
 		t.Fatalf("changed=%v err=%v", changed, err)
 	}

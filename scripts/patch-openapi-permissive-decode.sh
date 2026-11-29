@@ -39,8 +39,9 @@ find "$openapi_dir" -name 'model_*.go' -print0 | xargs -0 perl -0pi -e '
 '
 
 # From 7.26 a model also checks its string enum properties before decoding, so a value added by a
-# newer server failed the whole response before the enum type could keep it. Drop the checks of the
-# properties that allow several values; literal tags, which tell union variants apart, keep theirs.
+# newer server failed the whole response before the enum type could keep it, and so did a property
+# that allows a single value today. Drop the checks, which 7.22 did not have: the unions dispatch on
+# their discriminators and literal tags without them.
 go run "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/patch-open-enums/main.go" -dir "$openapi_dir"
 
 # Keep the Go API that 7.22 generated, which later releases changed without a change in the spec:
@@ -78,6 +79,25 @@ if [[ -f "$client_file" ]]; then
   if ! grep -q "func dumpRedactedRequestOut" "$client_file"; then
     perl -0pi -e 's#\n// callAPI do the request\.#\nconst redactedDebugValue = "<redacted>"\n\nfunc dumpRedactedRequestOut(request *http.Request) ([]byte, error) {\n\tsanitized := &http.Request{\n\t\tMethod:     request.Method,\n\t\tURL:        redactedDebugURL(request.URL),\n\t\tProto:      request.Proto,\n\t\tProtoMajor: request.ProtoMajor,\n\t\tProtoMinor: request.ProtoMinor,\n\t\tHeader:     redactedDebugHeader(request.Header),\n\t\tHost:       request.Host,\n\t}\n\treturn httputil.DumpRequestOut(sanitized, false)\n}\n\nfunc dumpRedactedResponse(resp *http.Response) ([]byte, error) {\n\tsanitized := &http.Response{\n\t\tStatus:        resp.Status,\n\t\tStatusCode:    resp.StatusCode,\n\t\tProto:         resp.Proto,\n\t\tProtoMajor:    resp.ProtoMajor,\n\t\tProtoMinor:    resp.ProtoMinor,\n\t\tHeader:        redactedDebugHeader(resp.Header),\n\t\tContentLength: -1,\n\t}\n\treturn httputil.DumpResponse(sanitized, false)\n}\n\nfunc redactedDebugHeader(header http.Header) http.Header {\n\tif header == nil {\n\t\treturn nil\n\t}\n\tredacted := make(http.Header, len(header))\n\tfor name, values := range header {\n\t\tcopied := append([]string(nil), values...)\n\t\tif isSensitiveDebugName(name) {\n\t\t\tfor i := range copied {\n\t\t\t\tcopied[i] = redactedDebugValue\n\t\t\t}\n\t\t}\n\t\tredacted[name] = copied\n\t}\n\treturn redacted\n}\n\nfunc redactedDebugURL(original *url.URL) *url.URL {\n\tif original == nil {\n\t\treturn nil\n\t}\n\tredacted := *original\n\tif redacted.User != nil {\n\t\tusername := redacted.User.Username()\n\t\tif _, hasPassword := redacted.User.Password(); hasPassword {\n\t\t\tredacted.User = url.UserPassword(username, redactedDebugValue)\n\t\t}\n\t}\n\tquery := redacted.Query()\n\tchanged := false\n\tfor name, values := range query {\n\t\tif isSensitiveDebugName(name) {\n\t\t\tfor i := range values {\n\t\t\t\tvalues[i] = redactedDebugValue\n\t\t\t}\n\t\t\tquery[name] = values\n\t\t\tchanged = true\n\t\t}\n\t}\n\tif changed {\n\t\tredacted.RawQuery = query.Encode()\n\t}\n\treturn &redacted\n}\n\nfunc isSensitiveDebugName(name string) bool {\n\tnormalized := strings.ToLower(name)\n\tnormalized = strings.NewReplacer("-", "", "_", "").Replace(normalized)\n\tswitch normalized {\n\tcase "authorization", "proxyauthorization", "cookie", "setcookie", "xapikey", "xauthtoken":\n\t\treturn true\n\t}\n\treturn strings.Contains(normalized, "apikey") ||\n\t\tstrings.Contains(normalized, "token") ||\n\t\tstrings.Contains(normalized, "secret") ||\n\t\tstrings.Contains(normalized, "password")\n}\n\n// callAPI do the request.#' "$client_file"
   fi
+fi
+
+# From 7.28, NewAPIClient without an http.Client copies http.DefaultClient and replaces its redirect
+# policy with one that strips this client's credentials from a redirect to another origin. Before,
+# the client used http.DefaultClient itself, so a CheckRedirect the application set on it, such as
+# one that refuses redirects, applied to this client too. Keep it: the application's policy decides
+# first, then the credentials are stripped.
+if [[ -f "$client_file" ]] && grep -q 'httpClient.CheckRedirect = c.checkRedirect' "$client_file"; then
+  perl -0pi -e '
+    s/(type APIClient struct \{\n\tcfg +\*Configuration\n)(?!\tappCheckRedirect)/$1\tappCheckRedirect func(req *http.Request, via []*http.Request) error \/\/ The CheckRedirect of http.DefaultClient, kept by NewAPIClient.\n/;
+    s/(\t\thttpClient := \*http\.DefaultClient\n)(\t\thttpClient\.CheckRedirect = c\.checkRedirect\n)/$1\t\tc.appCheckRedirect = httpClient.CheckRedirect\n$2/;
+    s/(func \(c \*APIClient\) checkRedirect\(req \*http\.Request, via \[\]\*http\.Request\) error \{\n)\tif len\(via\) >= 10 \{\n(\t\treturn errors\.New\("stopped after 10 redirects"\)\n\t\})/$1\tif c.appCheckRedirect != nil {\n\t\tif err := c.appCheckRedirect(req, via); err != nil {\n\t\t\treturn err\n\t\t}\n\t} else if len(via) >= 10 {\n$2/;
+  ' "$client_file"
+  for marker in 'appCheckRedirect func(' 'c.appCheckRedirect = httpClient.CheckRedirect' 'if err := c.appCheckRedirect(req, via); err != nil'; do
+    if ! grep -qF "$marker" "$client_file"; then
+      echo "client.go: the redirect policy has an unexpected form; update the CheckRedirect patch" >&2
+      exit 1
+    fi
+  done
 fi
 
 # Required version headers are supplied by facade configuration before generated validation.

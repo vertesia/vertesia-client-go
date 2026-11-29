@@ -382,6 +382,35 @@ func TestForwardCompatUnknownEnumValueInUnionBranch(t *testing.T) {
 	assertSameJSON(t, body, activity)
 }
 
+// A property that allows a single value today can allow more tomorrow. Here an autonomous run, which
+// the discriminator run_type selects, reports another run_kind than "agent": the run still decodes
+// and is written back as received.
+func TestForwardCompatWidenedSingleValueInUnionVariant(t *testing.T) {
+	body := strings.Replace(string(forwardCompatRunJSON("autonomous", "completed")),
+		`"run_kind": "agent"`, `"run_kind": "workstream"`, 1)
+	if !strings.Contains(body, `"workstream"`) {
+		t.Fatal("fixture has no run_kind to widen")
+	}
+	var run AgentRunResponse
+	if err := json.Unmarshal([]byte(body), &run); err != nil {
+		t.Fatal(err)
+	}
+	if run.AutonomousRunResponse == nil || run.AutonomousRunResponse.RunKind != "workstream" {
+		t.Fatalf("decoded as %#v", run.GetActualInstance())
+	}
+	written, err := json.Marshal(run)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields struct {
+		RunKind string `json:"run_kind"`
+		RunType string `json:"run_type"`
+	}
+	if err := json.Unmarshal(written, &fields); err != nil || fields.RunKind != "workstream" || fields.RunType != "autonomous" {
+		t.Fatalf("written as %s (%v)", written, err)
+	}
+}
+
 // From openapi-generator 7.28 a nullable string carries its pattern in a nullableRegexp tag, which
 // only the generated union decoders' own validator knows. A union that dispatches validates its
 // branch with the default validator, which rejected the tag: every run with an inference profile.
