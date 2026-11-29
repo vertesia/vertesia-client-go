@@ -177,12 +177,13 @@ The public OpenAPI contract for the committed client is tracked at
 the source used to generate the committed client source; the YAML file is
 included for tools and readers that prefer YAML.
 
-To regenerate locally, refresh the tracked spec files, then run OpenAPI
-Generator with `openapi-generator-config.yaml`. The generator reads
-`spec/vertesia-openapi.json` and writes directly to `./openapi`. After
-generation, run `scripts/patch-openapi-permissive-decode.sh` so generated
-response decoding stays forward-compatible with new server fields. Generated
-files should not be moved manually.
+To regenerate locally, refresh the tracked spec files, then run
+`scripts/regenerate.sh` (requires Docker). It runs the OpenAPI Generator release
+pinned in `generator/Dockerfile` with `openapi-generator-config.yaml`, which reads
+`spec/vertesia-openapi.json` and writes directly to `./openapi`, then runs
+`scripts/patch-openapi-permissive-decode.sh` so generated response decoding stays
+forward-compatible with a newer server, and the tests. Generated files should not
+be moved manually.
 
 Generated files under `openapi/` and `spec/` are owned by internal generation
 automation. Do not edit or commit them manually. Pull requests that change either

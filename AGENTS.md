@@ -12,7 +12,8 @@ small hand-written facade with a committed OpenAPI-generated client.
 - `spec/vertesia-openapi.json` and `spec/vertesia-openapi.yaml` are the tracked
   OpenAPI contract used by generation.
 - `openapi-generator-config.yaml` configures OpenAPI Generator for the Go
-  client.
+  client, and `generator/Dockerfile` pins the OpenAPI Generator release.
+- `scripts/regenerate.sh` regenerates `openapi/` with that release and tests it.
 - `scripts/patch-openapi-permissive-decode.sh` applies required post-generation
   compatibility and security patches to generated output.
 - `*_test.go` files contain Go tests. `client_test.go` includes opt-in live
@@ -64,14 +65,21 @@ The committed generated client exists so consumers can install releases with
 normal Go module versioning.
 
 Regeneration is not part of normal feature work. If regeneration is explicitly
-needed, refresh the tracked spec files, run OpenAPI Generator with
-`openapi-generator-config.yaml`, then run:
+needed, refresh the tracked spec files, then run:
 
 ```sh
-scripts/patch-openapi-permissive-decode.sh openapi
-gofmt -w openapi
-go test ./...
+scripts/regenerate.sh
 ```
+
+This requires Docker: the script runs the OpenAPI Generator image pinned in
+`generator/Dockerfile`, which Dependabot keeps current, applies
+`scripts/patch-openapi-permissive-decode.sh`, formats the output and runs the
+tests. The upstream sync job and the `Regenerate` job in `test.yaml` run the same
+image. Dependabot generator bumps are reviewed by hand: a new release can change
+the generated Go API, and the `Regenerate` job shows whether the patched client
+still builds and passes the tests. `TestForwardCompatMapPropertiesAreMaps` in
+`testdata/forward_compat_test.go` fails to compile when a release changes the
+type of a map property.
 
 Generated changes should be staged only by the dedicated generation automation,
 using the expected generated paths and module metadata:

@@ -360,3 +360,77 @@ func assertSameJSON(t *testing.T, want string, value interface{}) {
 		t.Fatalf("written as %s, want %s", encoded, want)
 	}
 }
+
+// A model that checks its enum properties before decoding (openapi-generator 7.26 and later) must
+// still accept a value the enum gained, as a union branch and on its own.
+func TestForwardCompatUnknownEnumValueInUnionBranch(t *testing.T) {
+	body := `{"type":"activity","activityId":"a","scheduled":null,"status":"paused","attempts":1,` +
+		`"started":null,"completed":null,"error":null,"result":null}`
+	var task WorkflowTask
+	if err := json.Unmarshal([]byte(body), &task); err != nil {
+		t.Fatal(err)
+	}
+	if task.ActivityTask == nil || task.ActivityTask.Status != "paused" || task.ActivityTask.Status.IsValid() {
+		t.Fatalf("decoded as %#v", task.GetActualInstance())
+	}
+	assertSameJSON(t, body, task)
+
+	var activity ActivityTask
+	if err := json.Unmarshal([]byte(body), &activity); err != nil {
+		t.Fatal(err)
+	}
+	assertSameJSON(t, body, activity)
+}
+
+// From openapi-generator 7.28 a nullable string carries its pattern in a nullableRegexp tag, which
+// only the generated union decoders' own validator knows. A union that dispatches validates its
+// branch with the default validator, which rejected the tag: every run with an inference profile.
+func TestForwardCompatNullablePatternsAreLeftToTheServer(t *testing.T) {
+	body := strings.Replace(string(forwardCompatRunJSON("autonomous", "completed")), `"run_kind"`,
+		`"config":{"inference_profile":"profile-name"},"run_kind"`, 1)
+	var run AgentRunResponse
+	if err := json.Unmarshal([]byte(body), &run); err != nil {
+		t.Fatal(err)
+	}
+	if run.AutonomousRunResponse == nil || run.AutonomousRunResponse.Config.GetInferenceProfile() != "profile-name" {
+		t.Fatalf("decoded as %#v", run.GetActualInstance())
+	}
+	profile := "profile-name"
+	payload := InteractionCreatePayload{InferenceProfile: *NewNullableString(&profile)}
+	if err := validator.Validate(payload); err != nil {
+		t.Errorf("%T rejected: %v", payload, err)
+	}
+}
+
+// The map properties keep the Go API that openapi-generator 7.22 generated; later releases made
+// them pointers to maps. These assignments do not compile if a regenerated client changes it.
+func TestForwardCompatMapPropertiesAreMaps(t *testing.T) {
+	var entry AppInstallationListEntry
+	var overrides map[string]string = entry.NamespaceOverrides
+	overrides, _ = entry.GetNamespaceOverridesOk()
+	if overrides == nil {
+		t.Fatal("GetNamespaceOverridesOk returned nil for an unset property, want an empty map")
+	}
+	var row AuditAggregationRow
+	var metrics map[string]float32
+	metrics, _ = row.GetMetricsOk()
+	_ = metrics
+	var workflow SubscriptionWorkflowDefinition
+	var template map[string]interface{} = workflow.GetVariablesTemplate()
+	_ = template
+
+	// nil leaves an optional map out, and an empty map sends {}.
+	for value, want := range map[string]map[string]string{"": nil, `"namespace_overrides":{}`: {}} {
+		entry.SetNamespaceOverrides(want)
+		encoded, err := json.Marshal(entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if value == "" && bytes.Contains(encoded, []byte(`"namespace_overrides"`)) {
+			t.Errorf("SetNamespaceOverrides(nil) wrote %s", encoded)
+		}
+		if value != "" && !bytes.Contains(encoded, []byte(value)) {
+			t.Errorf("SetNamespaceOverrides({}) wrote %s", encoded)
+		}
+	}
+}

@@ -18,8 +18,10 @@ find "$openapi_dir" -name 'model_*.go' -print0 | xargs -0 perl -0pi -e '
 # decode, which recurses into nested structs and lists, so one value outside a stale pattern failed
 # the whole response, such as a list of completion results holding an audio result with an https
 # value. Drop the tags: the server validates what it receives, and Go never validated requests.
+# From 7.28 a nullable string carries its pattern in a validate:"nullableRegexp=..." tag, which only
+# the union decoders' own validator knows: drop those as well.
 find "$openapi_dir" -name 'model_*.go' -print0 | xargs -0 perl -pi -e '
-  s{\s+validate:"regexp=(?:[^"\\]|\\.)*"}{}g;
+  s{\s+validate:"(?:nullableRegexp|regexp)=(?:[^"\\]|\\.)*"}{}g;
 '
 
 # The generated decoders check that each required property is present, but a null passed that check
@@ -34,6 +36,20 @@ go run "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/patch-required-null/main.g
 # the value as received. IsValid() still reports it as unknown to this client version.
 find "$openapi_dir" -name 'model_*.go' -print0 | xargs -0 perl -0pi -e '
   s/\n\n\t\*v = [A-Z0-9_]+_UNKNOWN_DEFAULT_OPEN_API\n\treturn nil\n\}/\n\n\t*v = enumTypeValue\n\treturn nil\n}/g;
+'
+
+# From 7.26 a model also checks its string enum properties before decoding, so a value added by a
+# newer server failed the whole response before the enum type could keep it. Drop the checks of the
+# properties that allow several values; literal tags, which tell union variants apart, keep theirs.
+go run "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/patch-open-enums/main.go" -dir "$openapi_dir"
+
+# Keep the Go API that 7.22 generated, which later releases changed without a change in the spec:
+# - an optional map property is a map, not a pointer to one, so SetX(nil) leaves it out instead of
+#   sending null;
+# - a JSON value in a map is an interface{}, not a pointer to one: nil already holds JSON null.
+go run "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/patch-map-pointers/main.go" -dir "$openapi_dir"
+find "$openapi_dir" -name '*.go' -print0 | xargs -0 perl -pi -e '
+  s/map\[string\]\*interface\{\}/map[string]interface{}/g;
 '
 
 if [[ -f "$openapi_dir/utils.go" ]]; then
