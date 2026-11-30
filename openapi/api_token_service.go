@@ -301,3 +301,185 @@ func (a *TokenServiceAPIService) MintAppSessionTokenExecute(r ApiMintAppSessionT
 
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
+
+type ApiUpgradeTokenRequest struct {
+	ctx        context.Context
+	ApiService *TokenServiceAPIService
+	body       *map[string]interface{}
+}
+
+func (r ApiUpgradeTokenRequest) Body(body map[string]interface{}) ApiUpgradeTokenRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiUpgradeTokenRequest) Execute() (*TokenUpgradeResponse, *http.Response, error) {
+	return r.ApiService.UpgradeTokenExecute(r)
+}
+
+/*
+UpgradeToken Upgrade a Vertesia JWT to the current JWT version
+
+This endpoint is only intended for migrations and JWT feature upgrades that change the token contract. It is not a general authentication, token issuance or lifetime-refresh endpoint, and callers should not invoke it periodically to keep credentials alive.
+
+Authenticates the bearer JWT against this deployment's trusted STS issuers and audiences. The target is always the server's current JWT_VERSION; target_version is not accepted. It does not replace normal issuance or an OAuth refresh-token grant.
+
+Preparation behavior (JWT version 0):
+- 200: the verified token is already current and is returned byte-for-byte unchanged. Missing version means 0; jwt_version in the response reports 0 without adding a claim to the signed token. expires_in is the remaining lifetime.
+- 400: malformed request, using the standard API validation error. The optional JSON body must be empty.
+- 401 TOKEN_REQUIRED: bearer credential missing.
+- 401 TOKEN_INVALID: malformed JWT/version claim, invalid signature, wrong issuer/audience, or missing required claims. Do not retry that credential.
+- 401 TOKEN_EXPIRED: the verified credential has expired. Obtain fresh credentials through normal issuance; upgrade cannot extend its lifetime.
+- 409 TOKEN_UPGRADE_UNSUPPORTED: the token version differs from the current version, including newer versions. No converters are implemented in preparation; no token is returned.
+- 503 TOKEN_UPGRADE_UNAVAILABLE: verification dependencies are temporarily unavailable. Retry with bounded backoff and Retry-After.
+- 500: unexpected internal failure, using the standard server error response.
+
+Reserved for the later conversion implementation:
+- 200: a replacement JWT containing version: JWT_VERSION, with reconstructed authority, preserved scope/restrictions, and expiration no later than the original token's.
+- 403 TOKEN_UPGRADE_FORBIDDEN: identity/access revoked or credential ineligible for conversion.
+- 409 TOKEN_UPGRADE_NOT_POSSIBLE: insufficient verified context to reconstruct authority safely.
+- 503 TOKEN_VERSION_TOO_NEW_FOR_SERVER: a newer token encountered during a mixed-version rollout; retain it and retry with bounded backoff. Preparation uses TOKEN_UPGRADE_UNSUPPORTED for every differing version instead.
+
+Same-version success does not reload permissions or revalidate database assignments; it only returns the credential already supplied. Expired credentials are never upgraded solely on possession of the expired JWT. Existing /token/refresh and /token/revoke routes remain removed.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiUpgradeTokenRequest
+*/
+func (a *TokenServiceAPIService) UpgradeToken(ctx context.Context) ApiUpgradeTokenRequest {
+	return ApiUpgradeTokenRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return TokenUpgradeResponse
+func (a *TokenServiceAPIService) UpgradeTokenExecute(r ApiUpgradeTokenRequest) (*TokenUpgradeResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *TokenUpgradeResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TokenServiceAPIService.UpgradeToken")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/token/upgrade"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v TokenUpgradeErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v TokenUpgradeErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v TokenUpgradeErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v TokenUpgradeErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}

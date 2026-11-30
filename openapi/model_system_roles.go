@@ -37,6 +37,10 @@ const (
 	SYSTEMROLES_MEMBER                   SystemRoles = "member"
 	SYSTEMROLES_APP_MEMBER               SystemRoles = "app_member"
 	SYSTEMROLES_CONTENT_SUPERADMIN       SystemRoles = "content_superadmin"
+	SYSTEMROLES_PROJECT_ADMIN            SystemRoles = "project_admin"
+	SYSTEMROLES_PROJECT_APP_ADMIN        SystemRoles = "project_app_admin"
+	SYSTEMROLES_PROJECT_AUDITOR          SystemRoles = "project_auditor"
+	SYSTEMROLES_PROJECT_SUPPORT          SystemRoles = "project_support"
 	SYSTEMROLES_UNKNOWN_DEFAULT_OPEN_API SystemRoles = "unknown_default_open_api"
 )
 
@@ -59,6 +63,10 @@ var AllowedSystemRolesEnumValues = []SystemRoles{
 	"member",
 	"app_member",
 	"content_superadmin",
+	"project_admin",
+	"project_app_admin",
+	"project_auditor",
+	"project_support",
 	"unknown_default_open_api",
 }
 

@@ -1201,6 +1201,8 @@ model_thinking_level.go
 model_thoughts_result.go
 model_time_resolution.go
 model_timer_task.go
+model_token_upgrade_error_response.go
+model_token_upgrade_response.go
 model_tool_approval_grant.go
 model_tool_collection_auth_type.go
 model_tool_collection_object.go

@@ -22,7 +22,7 @@ type UpdateApiKeyPayload struct {
 	Name    *string             `json:"name,omitempty"`
 	Role    *AssignableRoleName `json:"role,omitempty"`
 	Enabled *bool               `json:"enabled,omitempty"`
-	// Enables SCIM provisioning on an existing admin key. Only `true` is accepted: disable or delete the key to revoke it.
+	// Enables SCIM provisioning on an existing key whose role grants `account:admin`. Requires account-granted `account:admin`; change the role in a separate request. Only `true` is accepted: disable or delete the key to revoke it.
 	ScimProvisioning *bool `json:"scim_provisioning,omitempty"`
 	// Custom properties for dynamic permission matching (PrincipalSet / $principal. conditions)
 	Properties map[string]interface{} `json:"properties,omitempty"`
