@@ -72,6 +72,7 @@ model_ace_update_payload.go
 model_activity_fetch_spec.go
 model_activity_task.go
 model_advance_process_payload.go
+model_agent_a2_a_options.go
 model_agent_artifact_content_response.go
 model_agent_artifact_url_response.go
 model_agent_budget_configuration.go

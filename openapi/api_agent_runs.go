@@ -2531,6 +2531,9 @@ type ApiListAgentRunsRequest struct {
 	evaluationFlag     *[]string
 	feedbackRating     *string
 	contradicted       *bool
+	tags               *[]string
+	updatedSince       *time.Time
+	activityState      *string
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
@@ -2650,6 +2653,24 @@ func (r ApiListAgentRunsRequest) FeedbackRating(feedbackRating string) ApiListAg
 // Only runs whose feedback or LLM evaluation contradicts the detectors
 func (r ApiListAgentRunsRequest) Contradicted(contradicted bool) ApiListAgentRunsRequest {
 	r.contradicted = &contradicted
+	return r
+}
+
+// Only return runs that carry every one of these tags. A tag that contains a comma cannot be named
+func (r ApiListAgentRunsRequest) Tags(tags []string) ApiListAgentRunsRequest {
+	r.tags = &tags
+	return r
+}
+
+// Only return runs updated at or after this date
+func (r ApiListAgentRunsRequest) UpdatedSince(updatedSince time.Time) ApiListAgentRunsRequest {
+	r.updatedSince = &updatedSince
+	return r
+}
+
+// Filter by activity state: &#x60;idle&#x60; selects runs that wait for user input, &#x60;working&#x60; every other run
+func (r ApiListAgentRunsRequest) ActivityState(activityState string) ApiListAgentRunsRequest {
+	r.activityState = &activityState
 	return r
 }
 
@@ -2794,6 +2815,23 @@ func (a *AgentRunsAPIService) ListAgentRunsExecute(r ApiListAgentRunsRequest) (*
 	}
 	if r.contradicted != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "contradicted", r.contradicted, "form", "")
+	}
+	if r.tags != nil {
+		t := *r.tags
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				parameterAddToHeaderOrQuery(localVarQueryParams, "tags", s.Index(i).Interface(), "form", "multi")
+			}
+		} else {
+			parameterAddToHeaderOrQuery(localVarQueryParams, "tags", t, "form", "multi")
+		}
+	}
+	if r.updatedSince != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "updated_since", r.updatedSince, "form", "")
+	}
+	if r.activityState != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "activity_state", r.activityState, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

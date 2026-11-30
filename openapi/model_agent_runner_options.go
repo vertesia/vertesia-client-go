@@ -41,6 +41,8 @@ type AgentRunnerOptions struct {
 	Checkpoint *AgentCheckpointConfiguration `json:"checkpoint,omitempty"`
 	// Per-agent token budget. Field-wise it overrides the project's `configuration.agent.budget`; the per-run `budget` wins over both.
 	Budget *AgentBudgetConfiguration `json:"budget,omitempty"`
+	// A2A exposure of this agent. Only used when is_agent is true. An agent is not exposed unless `a2a.enabled` is true.
+	A2a *AgentA2AOptions `json:"a2a,omitempty"`
 }
 
 // NewAgentRunnerOptions instantiates a new AgentRunnerOptions object
@@ -412,6 +414,38 @@ func (o *AgentRunnerOptions) SetBudget(v AgentBudgetConfiguration) {
 	o.Budget = &v
 }
 
+// GetA2a returns the A2a field value if set, zero value otherwise.
+func (o *AgentRunnerOptions) GetA2a() AgentA2AOptions {
+	if o == nil || IsNil(o.A2a) {
+		var ret AgentA2AOptions
+		return ret
+	}
+	return *o.A2a
+}
+
+// GetA2aOk returns a tuple with the A2a field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentRunnerOptions) GetA2aOk() (*AgentA2AOptions, bool) {
+	if o == nil || IsNil(o.A2a) {
+		return nil, false
+	}
+	return o.A2a, true
+}
+
+// HasA2a returns a boolean if a field has been set.
+func (o *AgentRunnerOptions) HasA2a() bool {
+	if o != nil && !IsNil(o.A2a) {
+		return true
+	}
+
+	return false
+}
+
+// SetA2a gets a reference to the given AgentA2AOptions and assigns it to the A2a field.
+func (o *AgentRunnerOptions) SetA2a(v AgentA2AOptions) {
+	o.A2a = &v
+}
+
 func (o AgentRunnerOptions) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -454,6 +488,9 @@ func (o AgentRunnerOptions) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Budget) {
 		toSerialize["budget"] = o.Budget
+	}
+	if !IsNil(o.A2a) {
+		toSerialize["a2a"] = o.A2a
 	}
 	return toSerialize, nil
 }

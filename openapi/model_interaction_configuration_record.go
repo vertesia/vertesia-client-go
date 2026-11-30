@@ -24,12 +24,14 @@ type InteractionConfigurationRecord struct {
 	// MongoDB ObjectId of the inference profile.
 	InferenceProfile NullableString `json:"inference_profile"`
 	// Project-scoped agent budget override. Null restores the code-defined or project default; omission preserves the saved budget.
-	Budget      NullableAgentBudgetConfiguration `json:"budget,omitempty"`
-	Id          string                           `json:"id"`
-	Project     string                           `json:"project"`
-	Interaction string                           `json:"interaction"`
-	CreatedAt   time.Time                        `json:"created_at"`
-	UpdatedAt   time.Time                        `json:"updated_at"`
+	Budget NullableAgentBudgetConfiguration `json:"budget,omitempty"`
+	// Project-scoped A2A exposure of the agent, which overrides the code-defined one field by field. Null restores the code-defined exposure; omission preserves the saved one.
+	A2a         NullableAgentA2AOptions `json:"a2a,omitempty"`
+	Id          string                  `json:"id"`
+	Project     string                  `json:"project"`
+	Interaction string                  `json:"interaction"`
+	CreatedAt   time.Time               `json:"created_at"`
+	UpdatedAt   time.Time               `json:"updated_at"`
 }
 
 type _InteractionConfigurationRecord InteractionConfigurationRecord
@@ -124,6 +126,49 @@ func (o *InteractionConfigurationRecord) SetBudgetNil() {
 // UnsetBudget ensures that no value is present for Budget, not even an explicit nil
 func (o *InteractionConfigurationRecord) UnsetBudget() {
 	o.Budget.Unset()
+}
+
+// GetA2a returns the A2a field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *InteractionConfigurationRecord) GetA2a() AgentA2AOptions {
+	if o == nil || IsNil(o.A2a.Get()) {
+		var ret AgentA2AOptions
+		return ret
+	}
+	return *o.A2a.Get()
+}
+
+// GetA2aOk returns a tuple with the A2a field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *InteractionConfigurationRecord) GetA2aOk() (*AgentA2AOptions, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.A2a.Get(), o.A2a.IsSet()
+}
+
+// HasA2a returns a boolean if a field has been set.
+func (o *InteractionConfigurationRecord) HasA2a() bool {
+	if o != nil && o.A2a.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetA2a gets a reference to the given NullableAgentA2AOptions and assigns it to the A2a field.
+func (o *InteractionConfigurationRecord) SetA2a(v AgentA2AOptions) {
+	o.A2a.Set(&v)
+}
+
+// SetA2aNil sets the value for A2a to be an explicit nil
+func (o *InteractionConfigurationRecord) SetA2aNil() {
+	o.A2a.Set(nil)
+}
+
+// UnsetA2a ensures that no value is present for A2a, not even an explicit nil
+func (o *InteractionConfigurationRecord) UnsetA2a() {
+	o.A2a.Unset()
 }
 
 // GetId returns the Id field value
@@ -259,6 +304,9 @@ func (o InteractionConfigurationRecord) ToMap() (map[string]interface{}, error) 
 	toSerialize["inference_profile"] = o.InferenceProfile.Get()
 	if o.Budget.IsSet() {
 		toSerialize["budget"] = o.Budget.Get()
+	}
+	if o.A2a.IsSet() {
+		toSerialize["a2a"] = o.A2a.Get()
 	}
 	toSerialize["id"] = o.Id
 	toSerialize["project"] = o.Project

@@ -3307,7 +3307,7 @@ func (r ApiListCatalogSystemAgentsRequest) Execute() (*CatalogSearchResult, *htt
 /*
 ListCatalogSystemAgents List system catalog agents
 
-Searches the system agents, which are defined in code by the platform. Agents are the interactions configured with `agent_runner_options.is_agent`. Returns the matching agents with their tag counts and total. `model` and `prompt` only match stored agents.
+Searches the system agents, which are defined in code by the platform. Agents are the interactions configured with `agent_runner_options.is_agent`. Returns the matching agents with their tag counts and total. `model` and `prompt` only match stored agents. The `a2a` option of an agent is the one its definition sets, overridden by the interaction configuration of the project.
 
 **Required permissions:** `interaction:read`
 

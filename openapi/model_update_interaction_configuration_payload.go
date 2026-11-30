@@ -24,6 +24,8 @@ type UpdateInteractionConfigurationPayload struct {
 	InferenceProfile NullableString `json:"inference_profile"`
 	// Project-scoped agent budget override. Null restores the code-defined or project default; omission preserves the saved budget.
 	Budget NullableAgentBudgetConfiguration `json:"budget,omitempty"`
+	// Project-scoped A2A exposure of the agent, which overrides the code-defined one field by field. Null restores the code-defined exposure; omission preserves the saved one.
+	A2a NullableAgentA2AOptions `json:"a2a,omitempty"`
 }
 
 type _UpdateInteractionConfigurationPayload UpdateInteractionConfigurationPayload
@@ -115,6 +117,49 @@ func (o *UpdateInteractionConfigurationPayload) UnsetBudget() {
 	o.Budget.Unset()
 }
 
+// GetA2a returns the A2a field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateInteractionConfigurationPayload) GetA2a() AgentA2AOptions {
+	if o == nil || IsNil(o.A2a.Get()) {
+		var ret AgentA2AOptions
+		return ret
+	}
+	return *o.A2a.Get()
+}
+
+// GetA2aOk returns a tuple with the A2a field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateInteractionConfigurationPayload) GetA2aOk() (*AgentA2AOptions, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.A2a.Get(), o.A2a.IsSet()
+}
+
+// HasA2a returns a boolean if a field has been set.
+func (o *UpdateInteractionConfigurationPayload) HasA2a() bool {
+	if o != nil && o.A2a.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetA2a gets a reference to the given NullableAgentA2AOptions and assigns it to the A2a field.
+func (o *UpdateInteractionConfigurationPayload) SetA2a(v AgentA2AOptions) {
+	o.A2a.Set(&v)
+}
+
+// SetA2aNil sets the value for A2a to be an explicit nil
+func (o *UpdateInteractionConfigurationPayload) SetA2aNil() {
+	o.A2a.Set(nil)
+}
+
+// UnsetA2a ensures that no value is present for A2a, not even an explicit nil
+func (o *UpdateInteractionConfigurationPayload) UnsetA2a() {
+	o.A2a.Unset()
+}
+
 func (o UpdateInteractionConfigurationPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -128,6 +173,9 @@ func (o UpdateInteractionConfigurationPayload) ToMap() (map[string]interface{}, 
 	toSerialize["inference_profile"] = o.InferenceProfile.Get()
 	if o.Budget.IsSet() {
 		toSerialize["budget"] = o.Budget.Get()
+	}
+	if o.A2a.IsSet() {
+		toSerialize["a2a"] = o.A2a.Get()
 	}
 	return toSerialize, nil
 }
