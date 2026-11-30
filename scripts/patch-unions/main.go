@@ -430,6 +430,11 @@ func patchFile(path string, schemas map[string]schema, declared, patched map[str
 	if output, err = ensureImport(output, validatorPath, "validator"); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
+	// From 7.28 the generated decoder validates nullable patterns with regexp, which a dispatching
+	// decoder replaces.
+	if output, err = ensureImport(output, "regexp", "regexp"); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
 	if output, err = format.Source(output); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
