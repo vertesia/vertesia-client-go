@@ -47,8 +47,23 @@ func TestCompletionResultGenerationPatch(t *testing.T) {
 			first[model] = patched
 		}
 	}
-	for _, name := range []string{"completion_result_test.go", "forward_compat_test.go", "stripe_union_test.go",
-		"required_nullable_write_test.go"} {
+	copied := []string{"completion_result_test.go", "forward_compat_test.go", "stripe_union_test.go",
+		"required_nullable_write_test.go", "redirect_policy_test.go"}
+	// model_options_test.go and agent_run_response_test.go run from their own harnesses.
+	run := map[string]bool{"model_options_test.go": true, "agent_run_response_test.go": true}
+	for _, name := range copied {
+		run[name] = true
+	}
+	inTestdata, err := filepath.Glob(filepath.Join("testdata", "*_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range inTestdata {
+		if !run[filepath.Base(path)] {
+			t.Fatalf("%s runs in no harness: add it to the files this test copies", path)
+		}
+	}
+	for _, name := range copied {
 		tests, err := os.ReadFile(filepath.Join("testdata", name))
 		if err != nil {
 			t.Fatal(err)

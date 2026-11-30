@@ -85,14 +85,14 @@ fi
 # policy with one that strips this client's credentials from a redirect to another origin. Before,
 # the client used http.DefaultClient itself, so a CheckRedirect the application set on it, such as
 # one that refuses redirects, applied to this client too. Keep it: the application's policy decides
-# first, then the credentials are stripped.
-if [[ -f "$client_file" ]] && grep -q 'httpClient.CheckRedirect = c.checkRedirect' "$client_file"; then
+# first, then the credentials are stripped. The policy lives in a closure, not in a field, so that
+# APIClient stays comparable, as it was with 7.22.
+if [[ -f "$client_file" ]] && grep -q 'httpClient.CheckRedirect = c.checkRedirect$' "$client_file"; then
   perl -0pi -e '
-    s/(type APIClient struct \{\n\tcfg +\*Configuration\n)(?!\tappCheckRedirect)/$1\tappCheckRedirect func(req *http.Request, via []*http.Request) error \/\/ The CheckRedirect of http.DefaultClient, kept by NewAPIClient.\n/;
-    s/(\t\thttpClient := \*http\.DefaultClient\n)(\t\thttpClient\.CheckRedirect = c\.checkRedirect\n)/$1\t\tc.appCheckRedirect = httpClient.CheckRedirect\n$2/;
-    s/(func \(c \*APIClient\) checkRedirect\(req \*http\.Request, via \[\]\*http\.Request\) error \{\n)\tif len\(via\) >= 10 \{\n(\t\treturn errors\.New\("stopped after 10 redirects"\)\n\t\})/$1\tif c.appCheckRedirect != nil {\n\t\tif err := c.appCheckRedirect(req, via); err != nil {\n\t\t\treturn err\n\t\t}\n\t} else if len(via) >= 10 {\n$2/;
+    s/(\t\thttpClient := \*http\.DefaultClient\n)\t\thttpClient\.CheckRedirect = c\.checkRedirect\n/$1\t\tappCheckRedirect := httpClient.CheckRedirect\n\t\thttpClient.CheckRedirect = func(req *http.Request, via []*http.Request) error {\n\t\t\treturn c.checkRedirectAfter(appCheckRedirect, req, via)\n\t\t}\n/;
+    s/(func \(c \*APIClient\) checkRedirect\(req \*http\.Request, via \[\]\*http\.Request\) error \{\n)\tif len\(via\) >= 10 \{\n(\t\treturn errors\.New\("stopped after 10 redirects"\)\n\t\})/$1\treturn c.checkRedirectAfter(nil, req, via)\n}\n\n\/\/ checkRedirectAfter runs the application\x27s redirect policy, when it set one on http.DefaultClient, in place\n\/\/ of the limit of 10 redirects, then strips this client\x27s credentials from a redirect to another origin.\nfunc (c *APIClient) checkRedirectAfter(app func(*http.Request, []*http.Request) error, req *http.Request,\n\tvia []*http.Request) error {\n\tif app != nil {\n\t\tif err := app(req, via); err != nil {\n\t\t\treturn err\n\t\t}\n\t} else if len(via) >= 10 {\n$2/;
   ' "$client_file"
-  for marker in 'appCheckRedirect func(' 'c.appCheckRedirect = httpClient.CheckRedirect' 'if err := c.appCheckRedirect(req, via); err != nil'; do
+  for marker in 'appCheckRedirect := httpClient.CheckRedirect' 'return c.checkRedirectAfter(appCheckRedirect, req, via)' 'func (c *APIClient) checkRedirectAfter('; do
     if ! grep -qF "$marker" "$client_file"; then
       echo "client.go: the redirect policy has an unexpected form; update the CheckRedirect patch" >&2
       exit 1

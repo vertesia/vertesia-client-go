@@ -7,6 +7,9 @@ import (
 	"testing"
 )
 
+// APIClient is comparable, as it was with 7.22, so an application can key a map by it.
+var _ = map[APIClient]struct{}{}
+
 // A client built without an http.Client applies the redirect policy the application set on
 // http.DefaultClient, as it did when it used http.DefaultClient itself.
 func TestRedirectPolicyOfTheDefaultClientIsKept(t *testing.T) {
