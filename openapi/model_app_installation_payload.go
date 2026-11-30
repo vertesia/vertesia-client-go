@@ -28,10 +28,10 @@ type AppInstallationPayload struct {
 	DisplayName        *string           `json:"display_name,omitempty"`
 	NamespaceOverrides map[string]string `json:"namespace_overrides,omitempty"`
 	// Shared MCP parameter overrides. Omitted values are retained; null clears an override or restores its default.
-	McpSharedParameters map[string]AppInstallationPayloadMcpSharedParametersValue `json:"mcp_shared_parameters,omitempty"`
+	McpSharedParameters map[string]*string `json:"mcp_shared_parameters,omitempty"`
 	// Installation parameter overrides by MCP collection id. Omit to preserve; null clears an override. Secret inputs are write-only.
-	McpParameters map[string]map[string]AppInstallationPayloadMcpSharedParametersValue `json:"mcp_parameters,omitempty"`
-	Settings      map[string]interface{}                                               `json:"settings,omitempty"`
+	McpParameters map[string]map[string]*string `json:"mcp_parameters,omitempty"`
+	Settings      map[string]interface{}        `json:"settings,omitempty"`
 	// Per-installation override of the manifest's `access_control` policy. When provided, takes precedence over the manifest default for every access check. Sibling of `settings` — admin-controlled, not part of the app's own settings JSON.  Three send-time semantics on update:  - Field omitted entirely from the payload → leave the existing override unchanged.  - Explicit `null` → clear the override, fall back to the manifest default.  - String enum → set the override to that value.  (On install, the same shape applies; omit or pass `null` to use the manifest default.)
 	AccessControl NullableAppAccessControl `json:"access_control,omitempty"`
 	// OAuth scopes approved by the project manager during installation. The server records the approving user and timestamp; omitted defaults to all scopes requested by the selected deployment.
@@ -218,9 +218,9 @@ func (o *AppInstallationPayload) SetNamespaceOverrides(v map[string]string) {
 }
 
 // GetMcpSharedParameters returns the McpSharedParameters field value if set, zero value otherwise.
-func (o *AppInstallationPayload) GetMcpSharedParameters() map[string]AppInstallationPayloadMcpSharedParametersValue {
+func (o *AppInstallationPayload) GetMcpSharedParameters() map[string]*string {
 	if o == nil || IsNil(o.McpSharedParameters) {
-		var ret map[string]AppInstallationPayloadMcpSharedParametersValue
+		var ret map[string]*string
 		return ret
 	}
 	return o.McpSharedParameters
@@ -228,9 +228,9 @@ func (o *AppInstallationPayload) GetMcpSharedParameters() map[string]AppInstalla
 
 // GetMcpSharedParametersOk returns a tuple with the McpSharedParameters field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *AppInstallationPayload) GetMcpSharedParametersOk() (map[string]AppInstallationPayloadMcpSharedParametersValue, bool) {
+func (o *AppInstallationPayload) GetMcpSharedParametersOk() (map[string]*string, bool) {
 	if o == nil || IsNil(o.McpSharedParameters) {
-		return map[string]AppInstallationPayloadMcpSharedParametersValue{}, false
+		return map[string]*string{}, false
 	}
 	return o.McpSharedParameters, true
 }
@@ -244,15 +244,15 @@ func (o *AppInstallationPayload) HasMcpSharedParameters() bool {
 	return false
 }
 
-// SetMcpSharedParameters gets a reference to the given map[string]AppInstallationPayloadMcpSharedParametersValue and assigns it to the McpSharedParameters field.
-func (o *AppInstallationPayload) SetMcpSharedParameters(v map[string]AppInstallationPayloadMcpSharedParametersValue) {
+// SetMcpSharedParameters gets a reference to the given map[string]*string and assigns it to the McpSharedParameters field.
+func (o *AppInstallationPayload) SetMcpSharedParameters(v map[string]*string) {
 	o.McpSharedParameters = v
 }
 
 // GetMcpParameters returns the McpParameters field value if set, zero value otherwise.
-func (o *AppInstallationPayload) GetMcpParameters() map[string]map[string]AppInstallationPayloadMcpSharedParametersValue {
+func (o *AppInstallationPayload) GetMcpParameters() map[string]map[string]*string {
 	if o == nil || IsNil(o.McpParameters) {
-		var ret map[string]map[string]AppInstallationPayloadMcpSharedParametersValue
+		var ret map[string]map[string]*string
 		return ret
 	}
 	return o.McpParameters
@@ -260,9 +260,9 @@ func (o *AppInstallationPayload) GetMcpParameters() map[string]map[string]AppIns
 
 // GetMcpParametersOk returns a tuple with the McpParameters field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *AppInstallationPayload) GetMcpParametersOk() (map[string]map[string]AppInstallationPayloadMcpSharedParametersValue, bool) {
+func (o *AppInstallationPayload) GetMcpParametersOk() (map[string]map[string]*string, bool) {
 	if o == nil || IsNil(o.McpParameters) {
-		return map[string]map[string]AppInstallationPayloadMcpSharedParametersValue{}, false
+		return map[string]map[string]*string{}, false
 	}
 	return o.McpParameters, true
 }
@@ -276,8 +276,8 @@ func (o *AppInstallationPayload) HasMcpParameters() bool {
 	return false
 }
 
-// SetMcpParameters gets a reference to the given map[string]map[string]AppInstallationPayloadMcpSharedParametersValue and assigns it to the McpParameters field.
-func (o *AppInstallationPayload) SetMcpParameters(v map[string]map[string]AppInstallationPayloadMcpSharedParametersValue) {
+// SetMcpParameters gets a reference to the given map[string]map[string]*string and assigns it to the McpParameters field.
+func (o *AppInstallationPayload) SetMcpParameters(v map[string]map[string]*string) {
 	o.McpParameters = v
 }
 

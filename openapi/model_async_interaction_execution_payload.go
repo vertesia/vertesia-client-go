@@ -13,6 +13,7 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // checks if the AsyncInteractionExecutionPayload type satisfies the MappedNullable interface at compile time
@@ -21,13 +22,15 @@ var _ MappedNullable = &AsyncInteractionExecutionPayload{}
 // AsyncInteractionExecutionPayload struct for AsyncInteractionExecutionPayload
 type AsyncInteractionExecutionPayload struct {
 	// The interaction name and suffixed by an optional tag or version separated from the name using a @ character If no version/tag part is specified then the latest version is used. Example: ReviewContract, ReviewContract@draft, ReviewContract@1, ReviewContract@some-tag
-	Interaction  string                                                `json:"interaction"`
+	Interaction string `json:"interaction"`
+	// If a `@memory` property exists on the input data then the value will be used as the value of a memory pack location. and the other properties of the data will contain the memory pack mapping.
 	Data         interface{}                                           `json:"data,omitempty"`
 	Config       *InteractionExecutionConfiguration                    `json:"config,omitempty"`
 	ResultSchema NullableAsyncConversationExecutionPayloadResultSchema `json:"result_schema,omitempty"`
 	DoValidate   *bool                                                 `json:"do_validate,omitempty"`
 	Tags         []string                                              `json:"tags,omitempty"`
-	Conversation interface{}                                           `json:"conversation,omitempty"`
+	// The conversation state to be used in the execution if any. If the `true` is passed then the conversation will be returned in the result. The true value must be used for the first execution that starts the conversation. If conversation is falsy then no conversation is returned back. For regular executions the conversation is not returned back to save memory.
+	Conversation interface{} `json:"conversation,omitempty"`
 	// The workflow related to this Interaction Run.
 	Workflow *ExecutionRunWorkflow `json:"workflow,omitempty"`
 	// Only used by ad-hoc interactions which defines the prompt in the execution payload itself These are temporary interactions using \"tmp:\" suffix.
@@ -44,6 +47,17 @@ type AsyncInteractionExecutionPayload struct {
 }
 
 type _AsyncInteractionExecutionPayload AsyncInteractionExecutionPayload
+
+func (o *AsyncInteractionExecutionPayload) validateStringEnumValues(data []byte) error {
+	var fields struct {
+		Type json.RawMessage `json:"type"`
+	}
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+
+	return nil
+}
 
 // NewAsyncInteractionExecutionPayload instantiates a new AsyncInteractionExecutionPayload object
 // This constructor will assign default values to properties that have it defined,
@@ -566,6 +580,9 @@ func (o AsyncInteractionExecutionPayload) ToMap() (map[string]interface{}, error
 }
 
 func (o *AsyncInteractionExecutionPayload) UnmarshalJSON(data []byte) (err error) {
+	if err := o.validateStringEnumValues(data); err != nil {
+		return err
+	}
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -582,8 +599,19 @@ func (o *AsyncInteractionExecutionPayload) UnmarshalJSON(data []byte) (err error
 		return err
 	}
 
+	lookupRequiredProperty := func(requiredProperty string) (interface{}, string, bool) {
+		if value, exists := allProperties[requiredProperty]; exists {
+			return value, requiredProperty, true
+		}
+		for name, value := range allProperties {
+			if strings.EqualFold(name, requiredProperty) {
+				return value, name, true
+			}
+		}
+		return nil, "", false
+	}
 	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
+		if _, _, exists := lookupRequiredProperty(requiredProperty); !exists {
 			return fmt.Errorf("no value given for required property %v", requiredProperty)
 		}
 	}

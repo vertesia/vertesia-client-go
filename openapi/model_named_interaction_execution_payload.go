@@ -20,13 +20,15 @@ var _ MappedNullable = &NamedInteractionExecutionPayload{}
 
 // NamedInteractionExecutionPayload struct for NamedInteractionExecutionPayload
 type NamedInteractionExecutionPayload struct {
+	// If a `@memory` property exists on the input data then the value will be used as the value of a memory pack location. and the other properties of the data will contain the memory pack mapping. Must be a JSON object; null is the same as no data.
 	Data         interface{}                                           `json:"data,omitempty"`
 	Config       *InteractionExecutionConfiguration                    `json:"config,omitempty"`
 	ResultSchema NullableAsyncConversationExecutionPayloadResultSchema `json:"result_schema,omitempty"`
 	Stream       *bool                                                 `json:"stream,omitempty"`
 	DoValidate   *bool                                                 `json:"do_validate,omitempty"`
 	Tags         []string                                              `json:"tags,omitempty"`
-	Conversation interface{}                                           `json:"conversation,omitempty"`
+	// The conversation state to be used in the execution if any. If the `true` is passed then the conversation will be returned in the result. The true value must be used for the first execution that starts the conversation. If conversation is falsy then no conversation is returned back. For regular executions the conversation is not returned back to save memory.
+	Conversation interface{} `json:"conversation,omitempty"`
 	// The tools to be used in the execution
 	ToolDefinitions []ToolDefinition `json:"tool_definitions,omitempty"`
 	// The workflow related to this Interaction Run.

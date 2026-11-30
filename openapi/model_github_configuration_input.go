@@ -13,6 +13,7 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // checks if the GithubConfigurationInput type satisfies the MappedNullable interface at compile time
@@ -31,6 +32,17 @@ type GithubConfigurationInput struct {
 }
 
 type _GithubConfigurationInput GithubConfigurationInput
+
+func (o *GithubConfigurationInput) validateStringEnumValues(data []byte) error {
+	var fields struct {
+		Integration json.RawMessage `json:"integration"`
+	}
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+
+	return nil
+}
 
 // NewGithubConfigurationInput instantiates a new GithubConfigurationInput object
 // This constructor will assign default values to properties that have it defined,
@@ -220,6 +232,9 @@ func (o GithubConfigurationInput) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *GithubConfigurationInput) UnmarshalJSON(data []byte) (err error) {
+	if err := o.validateStringEnumValues(data); err != nil {
+		return err
+	}
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -236,8 +251,19 @@ func (o *GithubConfigurationInput) UnmarshalJSON(data []byte) (err error) {
 		return err
 	}
 
+	lookupRequiredProperty := func(requiredProperty string) (interface{}, string, bool) {
+		if value, exists := allProperties[requiredProperty]; exists {
+			return value, requiredProperty, true
+		}
+		for name, value := range allProperties {
+			if strings.EqualFold(name, requiredProperty) {
+				return value, name, true
+			}
+		}
+		return nil, "", false
+	}
 	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
+		if _, _, exists := lookupRequiredProperty(requiredProperty); !exists {
 			return fmt.Errorf("no value given for required property %v", requiredProperty)
 		}
 	}

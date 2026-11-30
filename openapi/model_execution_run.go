@@ -21,10 +21,11 @@ var _ MappedNullable = &ExecutionRun{}
 
 // ExecutionRun struct for ExecutionRun
 type ExecutionRun struct {
-	Id          string                   `json:"id"`
-	Parent      *ExecutionRunParent      `json:"parent,omitempty"`
-	Evaluation  *ExecutionRunEvaluation  `json:"evaluation,omitempty"`
-	Result      []CompletionResult       `json:"result"`
+	Id         string                  `json:"id"`
+	Parent     *ExecutionRunParent     `json:"parent,omitempty"`
+	Evaluation *ExecutionRunEvaluation `json:"evaluation,omitempty"`
+	Result     []CompletionResult      `json:"result"`
+	// The parameters used to create the interaction. If the parameters contains the special property \"@memory\" it will be used to locate a memory pack and the other properties will be used as the memory pack mapping.
 	Parameters  interface{}              `json:"parameters"`
 	Tags        []string                 `json:"tags,omitempty"`
 	Interaction *ExecutionRunInteraction `json:"interaction,omitempty"`

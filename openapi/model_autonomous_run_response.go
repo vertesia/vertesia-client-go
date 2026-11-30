@@ -13,6 +13,7 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -134,6 +135,25 @@ type AutonomousRunResponse struct {
 }
 
 type _AutonomousRunResponse AutonomousRunResponse
+
+func (o *AutonomousRunResponse) validateStringEnumValues(data []byte) error {
+	var fields struct {
+		ToolApprovalMode json.RawMessage `json:"tool_approval_mode,omitempty"`
+		Visibility       json.RawMessage `json:"visibility,omitempty"`
+		SourceType       json.RawMessage `json:"source_type,omitempty"`
+		Type             json.RawMessage `json:"type,omitempty"`
+		RunKind          json.RawMessage `json:"run_kind"`
+		RunType          json.RawMessage `json:"run_type"`
+		Status           json.RawMessage `json:"status"`
+		ActivityState    json.RawMessage `json:"activity_state,omitempty"`
+		ArchiveState     json.RawMessage `json:"archive_state,omitempty"`
+	}
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+
+	return nil
+}
 
 // NewAutonomousRunResponse instantiates a new AutonomousRunResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -1991,6 +2011,9 @@ func (o AutonomousRunResponse) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *AutonomousRunResponse) UnmarshalJSON(data []byte) (err error) {
+	if err := o.validateStringEnumValues(data); err != nil {
+		return err
+	}
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -2017,8 +2040,19 @@ func (o *AutonomousRunResponse) UnmarshalJSON(data []byte) (err error) {
 		return err
 	}
 
+	lookupRequiredProperty := func(requiredProperty string) (interface{}, string, bool) {
+		if value, exists := allProperties[requiredProperty]; exists {
+			return value, requiredProperty, true
+		}
+		for name, value := range allProperties {
+			if strings.EqualFold(name, requiredProperty) {
+				return value, name, true
+			}
+		}
+		return nil, "", false
+	}
 	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
+		if _, _, exists := lookupRequiredProperty(requiredProperty); !exists {
 			return fmt.Errorf("no value given for required property %v", requiredProperty)
 		}
 	}
