@@ -26,6 +26,8 @@ type DataStoreMutateRowsPayload struct {
 	Message string `json:"message"`
 	// Allow UPDATE/DELETE statements without a WHERE clause. Defaults to false.
 	AllowFullTable *bool `json:"allow_full_table,omitempty"`
+	// Keep this write as a version (`true`) or not (`false`). Defaults to the store's `versioning.data_writes`. A write that is not kept becomes current, but once replaced it is neither listed nor restorable. `true` is refused on a store in `ducklake` format, which keeps no versions. A server older than the field keeps every write.
+	Version *bool `json:"version,omitempty"`
 }
 
 type _DataStoreMutateRowsPayload DataStoreMutateRowsPayload
@@ -129,6 +131,38 @@ func (o *DataStoreMutateRowsPayload) SetAllowFullTable(v bool) {
 	o.AllowFullTable = &v
 }
 
+// GetVersion returns the Version field value if set, zero value otherwise.
+func (o *DataStoreMutateRowsPayload) GetVersion() bool {
+	if o == nil || IsNil(o.Version) {
+		var ret bool
+		return ret
+	}
+	return *o.Version
+}
+
+// GetVersionOk returns a tuple with the Version field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataStoreMutateRowsPayload) GetVersionOk() (*bool, bool) {
+	if o == nil || IsNil(o.Version) {
+		return nil, false
+	}
+	return o.Version, true
+}
+
+// HasVersion returns a boolean if a field has been set.
+func (o *DataStoreMutateRowsPayload) HasVersion() bool {
+	if o != nil && !IsNil(o.Version) {
+		return true
+	}
+
+	return false
+}
+
+// SetVersion gets a reference to the given bool and assigns it to the Version field.
+func (o *DataStoreMutateRowsPayload) SetVersion(v bool) {
+	o.Version = &v
+}
+
 func (o DataStoreMutateRowsPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -143,6 +177,9 @@ func (o DataStoreMutateRowsPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize["message"] = o.Message
 	if !IsNil(o.AllowFullTable) {
 		toSerialize["allow_full_table"] = o.AllowFullTable
+	}
+	if !IsNil(o.Version) {
+		toSerialize["version"] = o.Version
 	}
 	return toSerialize, nil
 }

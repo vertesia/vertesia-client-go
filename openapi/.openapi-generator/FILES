@@ -523,6 +523,7 @@ model_data_schema.go
 model_data_schema_for_ai.go
 model_data_store.go
 model_data_store_archive_result.go
+model_data_store_data_write_versioning.go
 model_data_store_download_info.go
 model_data_store_full_schema_response.go
 model_data_store_item.go
@@ -530,10 +531,12 @@ model_data_store_mutate_rows_payload.go
 model_data_store_mutate_rows_result.go
 model_data_store_schema_response.go
 model_data_store_status.go
+model_data_store_storage_format.go
 model_data_store_table_detail.go
 model_data_store_table_drop_result.go
 model_data_store_version.go
 model_data_store_version_table_state.go
+model_data_store_versioning.go
 model_data_table.go
 model_data_table_for_ai.go
 model_data_table_semantic_type.go
@@ -1241,6 +1244,7 @@ model_update_content_object_type_payload.go
 model_update_content_source_payload.go
 model_update_custom_role_payload.go
 model_update_dashboard_payload.go
+model_update_data_store_payload.go
 model_update_email_route_request.go
 model_update_email_route_response.go
 model_update_event_ingest_channel_payload.go

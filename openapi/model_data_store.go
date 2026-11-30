@@ -46,12 +46,16 @@ type DataStore struct {
 	TotalRows float32 `json:"total_rows"`
 	// Storage size in bytes
 	StorageBytes float32 `json:"storage_bytes"`
+	// How the store keeps its data. A server that does not report it keeps stores in `duckdb` format.
+	StorageFormat *DataStoreStorageFormat `json:"storage_format,omitempty"`
 	// Last import timestamp
 	LastImportAt *string `json:"last_import_at,omitempty"`
 	// Number of versions stored
 	VersionCount float32 `json:"version_count"`
 	// ID of the version this store serves. Automatic version records expire, so this version can be missing from the version list while its data stays readable. Absent on a store not written to since immutable versions were introduced.
 	CurrentVersion *string `json:"current_version,omitempty"`
+	// How the store versions its writes. A server that does not report it keeps every write.
+	Versioning *DataStoreVersioning `json:"versioning,omitempty"`
 	// Complete schema definition
 	Schema DataSchema `json:"schema"`
 	// GCS bucket name
@@ -415,6 +419,38 @@ func (o *DataStore) SetStorageBytes(v float32) {
 	o.StorageBytes = v
 }
 
+// GetStorageFormat returns the StorageFormat field value if set, zero value otherwise.
+func (o *DataStore) GetStorageFormat() DataStoreStorageFormat {
+	if o == nil || IsNil(o.StorageFormat) {
+		var ret DataStoreStorageFormat
+		return ret
+	}
+	return *o.StorageFormat
+}
+
+// GetStorageFormatOk returns a tuple with the StorageFormat field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataStore) GetStorageFormatOk() (*DataStoreStorageFormat, bool) {
+	if o == nil || IsNil(o.StorageFormat) {
+		return nil, false
+	}
+	return o.StorageFormat, true
+}
+
+// HasStorageFormat returns a boolean if a field has been set.
+func (o *DataStore) HasStorageFormat() bool {
+	if o != nil && !IsNil(o.StorageFormat) {
+		return true
+	}
+
+	return false
+}
+
+// SetStorageFormat gets a reference to the given DataStoreStorageFormat and assigns it to the StorageFormat field.
+func (o *DataStore) SetStorageFormat(v DataStoreStorageFormat) {
+	o.StorageFormat = &v
+}
+
 // GetLastImportAt returns the LastImportAt field value if set, zero value otherwise.
 func (o *DataStore) GetLastImportAt() string {
 	if o == nil || IsNil(o.LastImportAt) {
@@ -501,6 +537,38 @@ func (o *DataStore) HasCurrentVersion() bool {
 // SetCurrentVersion gets a reference to the given string and assigns it to the CurrentVersion field.
 func (o *DataStore) SetCurrentVersion(v string) {
 	o.CurrentVersion = &v
+}
+
+// GetVersioning returns the Versioning field value if set, zero value otherwise.
+func (o *DataStore) GetVersioning() DataStoreVersioning {
+	if o == nil || IsNil(o.Versioning) {
+		var ret DataStoreVersioning
+		return ret
+	}
+	return *o.Versioning
+}
+
+// GetVersioningOk returns a tuple with the Versioning field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataStore) GetVersioningOk() (*DataStoreVersioning, bool) {
+	if o == nil || IsNil(o.Versioning) {
+		return nil, false
+	}
+	return o.Versioning, true
+}
+
+// HasVersioning returns a boolean if a field has been set.
+func (o *DataStore) HasVersioning() bool {
+	if o != nil && !IsNil(o.Versioning) {
+		return true
+	}
+
+	return false
+}
+
+// SetVersioning gets a reference to the given DataStoreVersioning and assigns it to the Versioning field.
+func (o *DataStore) SetVersioning(v DataStoreVersioning) {
+	o.Versioning = &v
 }
 
 // GetSchema returns the Schema field value
@@ -600,12 +668,18 @@ func (o DataStore) ToMap() (map[string]interface{}, error) {
 	toSerialize["table_count"] = o.TableCount
 	toSerialize["total_rows"] = o.TotalRows
 	toSerialize["storage_bytes"] = o.StorageBytes
+	if !IsNil(o.StorageFormat) {
+		toSerialize["storage_format"] = o.StorageFormat
+	}
 	if !IsNil(o.LastImportAt) {
 		toSerialize["last_import_at"] = o.LastImportAt
 	}
 	toSerialize["version_count"] = o.VersionCount
 	if !IsNil(o.CurrentVersion) {
 		toSerialize["current_version"] = o.CurrentVersion
+	}
+	if !IsNil(o.Versioning) {
+		toSerialize["versioning"] = o.Versioning
 	}
 	toSerialize["schema"] = o.Schema
 	toSerialize["gcs_bucket"] = o.GcsBucket

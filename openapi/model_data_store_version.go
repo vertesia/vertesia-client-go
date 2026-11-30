@@ -42,6 +42,8 @@ type DataStoreVersion struct {
 	IsSnapshot *bool `json:"is_snapshot,omitempty"`
 	// Snapshot name (if is_snapshot)
 	SnapshotName *string `json:"snapshot_name,omitempty"`
+	// False for a data write that was not kept as a version: it is listed only while it is the current version, and cannot be restored once replaced. Absent on a kept version.
+	Retained *bool `json:"retained,omitempty"`
 }
 
 type _DataStoreVersion DataStoreVersion
@@ -366,6 +368,38 @@ func (o *DataStoreVersion) SetSnapshotName(v string) {
 	o.SnapshotName = &v
 }
 
+// GetRetained returns the Retained field value if set, zero value otherwise.
+func (o *DataStoreVersion) GetRetained() bool {
+	if o == nil || IsNil(o.Retained) {
+		var ret bool
+		return ret
+	}
+	return *o.Retained
+}
+
+// GetRetainedOk returns a tuple with the Retained field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataStoreVersion) GetRetainedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Retained) {
+		return nil, false
+	}
+	return o.Retained, true
+}
+
+// HasRetained returns a boolean if a field has been set.
+func (o *DataStoreVersion) HasRetained() bool {
+	if o != nil && !IsNil(o.Retained) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetained gets a reference to the given bool and assigns it to the Retained field.
+func (o *DataStoreVersion) SetRetained(v bool) {
+	o.Retained = &v
+}
+
 func (o DataStoreVersion) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -394,6 +428,9 @@ func (o DataStoreVersion) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.SnapshotName) {
 		toSerialize["snapshot_name"] = o.SnapshotName
+	}
+	if !IsNil(o.Retained) {
+		toSerialize["retained"] = o.Retained
 	}
 	return toSerialize, nil
 }

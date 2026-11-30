@@ -26,6 +26,10 @@ type CreateDataStorePayload struct {
 	Description *string `json:"description,omitempty"`
 	// Tags for organization
 	Tags []string `json:"tags,omitempty"`
+	// Storage format of the new store. Defaults to `duckdb`. It cannot be changed afterwards, and `ducklake` is refused where the environment does not offer it.
+	StorageFormat *DataStoreStorageFormat `json:"storage_format,omitempty"`
+	// How the store versions its writes. Every data write is kept by default.
+	Versioning *DataStoreVersioning `json:"versioning,omitempty"`
 }
 
 type _CreateDataStorePayload CreateDataStorePayload
@@ -136,6 +140,70 @@ func (o *CreateDataStorePayload) SetTags(v []string) {
 	o.Tags = v
 }
 
+// GetStorageFormat returns the StorageFormat field value if set, zero value otherwise.
+func (o *CreateDataStorePayload) GetStorageFormat() DataStoreStorageFormat {
+	if o == nil || IsNil(o.StorageFormat) {
+		var ret DataStoreStorageFormat
+		return ret
+	}
+	return *o.StorageFormat
+}
+
+// GetStorageFormatOk returns a tuple with the StorageFormat field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateDataStorePayload) GetStorageFormatOk() (*DataStoreStorageFormat, bool) {
+	if o == nil || IsNil(o.StorageFormat) {
+		return nil, false
+	}
+	return o.StorageFormat, true
+}
+
+// HasStorageFormat returns a boolean if a field has been set.
+func (o *CreateDataStorePayload) HasStorageFormat() bool {
+	if o != nil && !IsNil(o.StorageFormat) {
+		return true
+	}
+
+	return false
+}
+
+// SetStorageFormat gets a reference to the given DataStoreStorageFormat and assigns it to the StorageFormat field.
+func (o *CreateDataStorePayload) SetStorageFormat(v DataStoreStorageFormat) {
+	o.StorageFormat = &v
+}
+
+// GetVersioning returns the Versioning field value if set, zero value otherwise.
+func (o *CreateDataStorePayload) GetVersioning() DataStoreVersioning {
+	if o == nil || IsNil(o.Versioning) {
+		var ret DataStoreVersioning
+		return ret
+	}
+	return *o.Versioning
+}
+
+// GetVersioningOk returns a tuple with the Versioning field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateDataStorePayload) GetVersioningOk() (*DataStoreVersioning, bool) {
+	if o == nil || IsNil(o.Versioning) {
+		return nil, false
+	}
+	return o.Versioning, true
+}
+
+// HasVersioning returns a boolean if a field has been set.
+func (o *CreateDataStorePayload) HasVersioning() bool {
+	if o != nil && !IsNil(o.Versioning) {
+		return true
+	}
+
+	return false
+}
+
+// SetVersioning gets a reference to the given DataStoreVersioning and assigns it to the Versioning field.
+func (o *CreateDataStorePayload) SetVersioning(v DataStoreVersioning) {
+	o.Versioning = &v
+}
+
 func (o CreateDataStorePayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -152,6 +220,12 @@ func (o CreateDataStorePayload) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Tags) {
 		toSerialize["tags"] = o.Tags
+	}
+	if !IsNil(o.StorageFormat) {
+		toSerialize["storage_format"] = o.StorageFormat
+	}
+	if !IsNil(o.Versioning) {
+		toSerialize["versioning"] = o.Versioning
 	}
 	return toSerialize, nil
 }

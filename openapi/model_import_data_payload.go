@@ -28,6 +28,8 @@ type ImportDataPayload struct {
 	Mode string `json:"mode"`
 	// Commit message
 	Message string `json:"message"`
+	// Keep this write as a version (`true`) or not (`false`). Defaults to the store's `versioning.data_writes`. A write that is not kept becomes current, but once replaced it is neither listed nor restorable. `true` is refused on a store in `ducklake` format, which keeps no versions. A server older than the field keeps every write.
+	Version *bool `json:"version,omitempty"`
 }
 
 type _ImportDataPayload ImportDataPayload
@@ -156,6 +158,38 @@ func (o *ImportDataPayload) SetMessage(v string) {
 	o.Message = v
 }
 
+// GetVersion returns the Version field value if set, zero value otherwise.
+func (o *ImportDataPayload) GetVersion() bool {
+	if o == nil || IsNil(o.Version) {
+		var ret bool
+		return ret
+	}
+	return *o.Version
+}
+
+// GetVersionOk returns a tuple with the Version field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ImportDataPayload) GetVersionOk() (*bool, bool) {
+	if o == nil || IsNil(o.Version) {
+		return nil, false
+	}
+	return o.Version, true
+}
+
+// HasVersion returns a boolean if a field has been set.
+func (o *ImportDataPayload) HasVersion() bool {
+	if o != nil && !IsNil(o.Version) {
+		return true
+	}
+
+	return false
+}
+
+// SetVersion gets a reference to the given bool and assigns it to the Version field.
+func (o *ImportDataPayload) SetVersion(v bool) {
+	o.Version = &v
+}
+
 func (o ImportDataPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -172,6 +206,9 @@ func (o ImportDataPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize["tables"] = o.Tables
 	toSerialize["mode"] = o.Mode
 	toSerialize["message"] = o.Message
+	if !IsNil(o.Version) {
+		toSerialize["version"] = o.Version
+	}
 	return toSerialize, nil
 }
 
