@@ -4153,6 +4153,7 @@ type ApiStreamAgentRunRequest struct {
 	agentRunId  string
 	since       *float32
 	skipHistory *bool
+	sinceSeq    *int32
 }
 
 func (r ApiStreamAgentRunRequest) Since(since float32) ApiStreamAgentRunRequest {
@@ -4162,6 +4163,12 @@ func (r ApiStreamAgentRunRequest) Since(since float32) ApiStreamAgentRunRequest 
 
 func (r ApiStreamAgentRunRequest) SkipHistory(skipHistory bool) ApiStreamAgentRunRequest {
 	r.skipHistory = &skipHistory
+	return r
+}
+
+// Resume after this &#x60;seq&#x60;: stored messages with a &#x60;seq&#x60; at or below it are not streamed again. Messages without a &#x60;seq&#x60; are still filtered by &#x60;since&#x60;.
+func (r ApiStreamAgentRunRequest) SinceSeq(sinceSeq int32) ApiStreamAgentRunRequest {
+	r.sinceSeq = &sinceSeq
 	return r
 }
 
@@ -4216,6 +4223,9 @@ func (a *AgentRunsAPIService) StreamAgentRunExecute(r ApiStreamAgentRunRequest) 
 	}
 	if r.skipHistory != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "skipHistory", r.skipHistory, "form", "")
+	}
+	if r.sinceSeq != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "since_seq", r.sinceSeq, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

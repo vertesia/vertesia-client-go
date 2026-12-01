@@ -32,6 +32,8 @@ type CompactMessage struct {
 	F *float32 `json:"f,omitempty"`
 	// Timestamp (only for stored/persisted messages)
 	Ts *float32 `json:"ts,omitempty"`
+	// Position of the message in its run, from 1, in the order the messages were stored. Only on messages stored since it was introduced; never on streaming chunks.
+	Seq *int32 `json:"seq,omitempty"`
 	// Activity ID for deduplication between streaming chunks and final messages
 	I *string `json:"i,omitempty"`
 }
@@ -251,6 +253,38 @@ func (o *CompactMessage) SetTs(v float32) {
 	o.Ts = &v
 }
 
+// GetSeq returns the Seq field value if set, zero value otherwise.
+func (o *CompactMessage) GetSeq() int32 {
+	if o == nil || IsNil(o.Seq) {
+		var ret int32
+		return ret
+	}
+	return *o.Seq
+}
+
+// GetSeqOk returns a tuple with the Seq field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CompactMessage) GetSeqOk() (*int32, bool) {
+	if o == nil || IsNil(o.Seq) {
+		return nil, false
+	}
+	return o.Seq, true
+}
+
+// HasSeq returns a boolean if a field has been set.
+func (o *CompactMessage) HasSeq() bool {
+	if o != nil && !IsNil(o.Seq) {
+		return true
+	}
+
+	return false
+}
+
+// SetSeq gets a reference to the given int32 and assigns it to the Seq field.
+func (o *CompactMessage) SetSeq(v int32) {
+	o.Seq = &v
+}
+
 // GetI returns the I field value if set, zero value otherwise.
 func (o *CompactMessage) GetI() string {
 	if o == nil || IsNil(o.I) {
@@ -308,6 +342,9 @@ func (o CompactMessage) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Ts) {
 		toSerialize["ts"] = o.Ts
+	}
+	if !IsNil(o.Seq) {
+		toSerialize["seq"] = o.Seq
 	}
 	if !IsNil(o.I) {
 		toSerialize["i"] = o.I
