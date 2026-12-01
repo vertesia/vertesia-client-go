@@ -151,6 +151,10 @@ model_app_deployment_alias_target.go
 model_app_development_task.go
 model_app_development_task_details.go
 model_app_development_task_list.go
+model_app_development_task_outcome.go
+model_app_development_task_outcome_state.go
+model_app_development_task_retry.go
+model_app_development_task_version.go
 model_app_event_delivery_target.go
 model_app_event_delivery_target_input.go
 model_app_event_subscription_definition.go
@@ -195,6 +199,7 @@ model_app_repo_ref.go
 model_app_repo_refs.go
 model_app_repo_tree.go
 model_app_repo_tree_entry.go
+model_app_scaffold_development_task.go
 model_app_scaffold_module.go
 model_app_scaffold_progress.go
 model_app_scaffold_progress_status.go

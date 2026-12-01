@@ -35,6 +35,8 @@ type AgentTokenRequest struct {
 	OnBehalfOf string `json:"on_behalf_of"`
 	// Shortens the lifetime of the issued token to this many seconds. It never extends it: the token expires at the earliest of this lifetime, the default lifetime and, when `on_behalf_of` is a signed token, the expiry of that token.
 	TtlSeconds *int32 `json:"ttl_seconds,omitempty"`
+	// Issues, instead of an agent token, the session token that this account's app of that name gets when the same user signs in to it: limited to the permissions the app is allowed and the user holds. It is never wider than the agent token. Requires `on_behalf_of` to be a signed token that is not delegated.
+	AppName *string `json:"app_name,omitempty"`
 }
 
 type _AgentTokenRequest AgentTokenRequest
@@ -392,6 +394,38 @@ func (o *AgentTokenRequest) SetTtlSeconds(v int32) {
 	o.TtlSeconds = &v
 }
 
+// GetAppName returns the AppName field value if set, zero value otherwise.
+func (o *AgentTokenRequest) GetAppName() string {
+	if o == nil || IsNil(o.AppName) {
+		var ret string
+		return ret
+	}
+	return *o.AppName
+}
+
+// GetAppNameOk returns a tuple with the AppName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTokenRequest) GetAppNameOk() (*string, bool) {
+	if o == nil || IsNil(o.AppName) {
+		return nil, false
+	}
+	return o.AppName, true
+}
+
+// HasAppName returns a boolean if a field has been set.
+func (o *AgentTokenRequest) HasAppName() bool {
+	if o != nil && !IsNil(o.AppName) {
+		return true
+	}
+
+	return false
+}
+
+// SetAppName gets a reference to the given string and assigns it to the AppName field.
+func (o *AgentTokenRequest) SetAppName(v string) {
+	o.AppName = &v
+}
+
 func (o AgentTokenRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -426,6 +460,9 @@ func (o AgentTokenRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["on_behalf_of"] = o.OnBehalfOf
 	if !IsNil(o.TtlSeconds) {
 		toSerialize["ttl_seconds"] = o.TtlSeconds
+	}
+	if !IsNil(o.AppName) {
+		toSerialize["app_name"] = o.AppName
 	}
 	return toSerialize, nil
 }

@@ -20,17 +20,20 @@ var _ MappedNullable = &AppScaffoldProgress{}
 
 // AppScaffoldProgress struct for AppScaffoldProgress
 type AppScaffoldProgress struct {
-	Status              AppScaffoldProgressStatus `json:"status"`
-	Step                string                    `json:"step"`
-	AppId               *string                   `json:"app_id,omitempty"`
-	AppRecordId         *string                   `json:"app_record_id,omitempty"`
-	InstallationId      *string                   `json:"installation_id,omitempty"`
-	GitUrl              *string                   `json:"git_url,omitempty"`
-	Files               *float32                  `json:"files,omitempty"`
-	InitialVersionBuild *StartAppBuildResponse    `json:"initial_version_build,omitempty"`
-	Error               *string                   `json:"error,omitempty"`
-	ErrorDetails        []string                  `json:"error_details,omitempty"`
-	UpdatedAt           string                    `json:"updated_at"`
+	Status              AppScaffoldProgressStatus   `json:"status"`
+	Step                string                      `json:"step"`
+	AppId               *string                     `json:"app_id,omitempty"`
+	AppRecordId         *string                     `json:"app_record_id,omitempty"`
+	InstallationId      *string                     `json:"installation_id,omitempty"`
+	GitUrl              *string                     `json:"git_url,omitempty"`
+	Files               *float32                    `json:"files,omitempty"`
+	InitialVersionBuild *StartAppBuildResponse      `json:"initial_version_build,omitempty"`
+	DevelopmentTask     *AppScaffoldDevelopmentTask `json:"development_task,omitempty"`
+	Error               *string                     `json:"error,omitempty"`
+	ErrorDetails        []string                    `json:"error_details,omitempty"`
+	// When the scaffold failed: whether it can be retried and how, in plain words. Absent from older servers.
+	NextStep  *string `json:"next_step,omitempty"`
+	UpdatedAt string  `json:"updated_at"`
 }
 
 type _AppScaffoldProgress AppScaffoldProgress
@@ -295,6 +298,38 @@ func (o *AppScaffoldProgress) SetInitialVersionBuild(v StartAppBuildResponse) {
 	o.InitialVersionBuild = &v
 }
 
+// GetDevelopmentTask returns the DevelopmentTask field value if set, zero value otherwise.
+func (o *AppScaffoldProgress) GetDevelopmentTask() AppScaffoldDevelopmentTask {
+	if o == nil || IsNil(o.DevelopmentTask) {
+		var ret AppScaffoldDevelopmentTask
+		return ret
+	}
+	return *o.DevelopmentTask
+}
+
+// GetDevelopmentTaskOk returns a tuple with the DevelopmentTask field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppScaffoldProgress) GetDevelopmentTaskOk() (*AppScaffoldDevelopmentTask, bool) {
+	if o == nil || IsNil(o.DevelopmentTask) {
+		return nil, false
+	}
+	return o.DevelopmentTask, true
+}
+
+// HasDevelopmentTask returns a boolean if a field has been set.
+func (o *AppScaffoldProgress) HasDevelopmentTask() bool {
+	if o != nil && !IsNil(o.DevelopmentTask) {
+		return true
+	}
+
+	return false
+}
+
+// SetDevelopmentTask gets a reference to the given AppScaffoldDevelopmentTask and assigns it to the DevelopmentTask field.
+func (o *AppScaffoldProgress) SetDevelopmentTask(v AppScaffoldDevelopmentTask) {
+	o.DevelopmentTask = &v
+}
+
 // GetError returns the Error field value if set, zero value otherwise.
 func (o *AppScaffoldProgress) GetError() string {
 	if o == nil || IsNil(o.Error) {
@@ -359,6 +394,38 @@ func (o *AppScaffoldProgress) SetErrorDetails(v []string) {
 	o.ErrorDetails = v
 }
 
+// GetNextStep returns the NextStep field value if set, zero value otherwise.
+func (o *AppScaffoldProgress) GetNextStep() string {
+	if o == nil || IsNil(o.NextStep) {
+		var ret string
+		return ret
+	}
+	return *o.NextStep
+}
+
+// GetNextStepOk returns a tuple with the NextStep field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppScaffoldProgress) GetNextStepOk() (*string, bool) {
+	if o == nil || IsNil(o.NextStep) {
+		return nil, false
+	}
+	return o.NextStep, true
+}
+
+// HasNextStep returns a boolean if a field has been set.
+func (o *AppScaffoldProgress) HasNextStep() bool {
+	if o != nil && !IsNil(o.NextStep) {
+		return true
+	}
+
+	return false
+}
+
+// SetNextStep gets a reference to the given string and assigns it to the NextStep field.
+func (o *AppScaffoldProgress) SetNextStep(v string) {
+	o.NextStep = &v
+}
+
 // GetUpdatedAt returns the UpdatedAt field value
 func (o *AppScaffoldProgress) GetUpdatedAt() string {
 	if o == nil {
@@ -413,11 +480,17 @@ func (o AppScaffoldProgress) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InitialVersionBuild) {
 		toSerialize["initial_version_build"] = o.InitialVersionBuild
 	}
+	if !IsNil(o.DevelopmentTask) {
+		toSerialize["development_task"] = o.DevelopmentTask
+	}
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
 	if !IsNil(o.ErrorDetails) {
 		toSerialize["error_details"] = o.ErrorDetails
+	}
+	if !IsNil(o.NextStep) {
+		toSerialize["next_step"] = o.NextStep
 	}
 	toSerialize["updated_at"] = o.UpdatedAt
 	return toSerialize, nil

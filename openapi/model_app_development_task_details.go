@@ -28,8 +28,10 @@ type AppDevelopmentTaskDetails struct {
 	SourceCommit string `json:"source_commit"`
 	// Branch-head commit date, when available.
 	CommitDate *string `json:"commit_date,omitempty"`
-	// Latest App Builder parent run started for this task branch.
+	// Latest App Builder parent run started for this task branch. It is the conversation about the task, and can stay open after the work ended: read `task_outcome` for the work.
 	AgentRun *AgentRunSearchHit `json:"agent_run,omitempty"`
+	// Whether the work of the latest run is done. Absent before the first run, and from older servers.
+	TaskOutcome *AppDevelopmentTaskOutcome `json:"task_outcome,omitempty"`
 }
 
 type _AppDevelopmentTaskDetails AppDevelopmentTaskDetails
@@ -190,6 +192,38 @@ func (o *AppDevelopmentTaskDetails) SetAgentRun(v AgentRunSearchHit) {
 	o.AgentRun = &v
 }
 
+// GetTaskOutcome returns the TaskOutcome field value if set, zero value otherwise.
+func (o *AppDevelopmentTaskDetails) GetTaskOutcome() AppDevelopmentTaskOutcome {
+	if o == nil || IsNil(o.TaskOutcome) {
+		var ret AppDevelopmentTaskOutcome
+		return ret
+	}
+	return *o.TaskOutcome
+}
+
+// GetTaskOutcomeOk returns a tuple with the TaskOutcome field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppDevelopmentTaskDetails) GetTaskOutcomeOk() (*AppDevelopmentTaskOutcome, bool) {
+	if o == nil || IsNil(o.TaskOutcome) {
+		return nil, false
+	}
+	return o.TaskOutcome, true
+}
+
+// HasTaskOutcome returns a boolean if a field has been set.
+func (o *AppDevelopmentTaskDetails) HasTaskOutcome() bool {
+	if o != nil && !IsNil(o.TaskOutcome) {
+		return true
+	}
+
+	return false
+}
+
+// SetTaskOutcome gets a reference to the given AppDevelopmentTaskOutcome and assigns it to the TaskOutcome field.
+func (o *AppDevelopmentTaskDetails) SetTaskOutcome(v AppDevelopmentTaskOutcome) {
+	o.TaskOutcome = &v
+}
+
 func (o AppDevelopmentTaskDetails) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -208,6 +242,9 @@ func (o AppDevelopmentTaskDetails) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.AgentRun) {
 		toSerialize["agent_run"] = o.AgentRun
+	}
+	if !IsNil(o.TaskOutcome) {
+		toSerialize["task_outcome"] = o.TaskOutcome
 	}
 	return toSerialize, nil
 }

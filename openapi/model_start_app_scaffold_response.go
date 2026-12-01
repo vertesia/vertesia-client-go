@@ -26,6 +26,12 @@ type StartAppScaffoldResponse struct {
 	AppRecordId   *string `json:"app_record_id,omitempty"`
 	GitUrl        *string `json:"git_url,omitempty"`
 	CreateVersion bool    `json:"create_version"`
+	// The development task this scaffold starts once its source is pushed, when one was requested.
+	DevelopmentTask *AppScaffoldDevelopmentTask `json:"development_task,omitempty"`
+	// The permissions the app is allowed (its OAuth scopes), as it was created.
+	OauthScopes []string `json:"oauth_scopes,omitempty"`
+	// Set when the app was created without a permission it is allowed by default: which one, why, and how its owner allows it in Studio.
+	PermissionsNote *string `json:"permissions_note,omitempty"`
 }
 
 type _StartAppScaffoldResponse StartAppScaffoldResponse
@@ -211,6 +217,102 @@ func (o *StartAppScaffoldResponse) SetCreateVersion(v bool) {
 	o.CreateVersion = v
 }
 
+// GetDevelopmentTask returns the DevelopmentTask field value if set, zero value otherwise.
+func (o *StartAppScaffoldResponse) GetDevelopmentTask() AppScaffoldDevelopmentTask {
+	if o == nil || IsNil(o.DevelopmentTask) {
+		var ret AppScaffoldDevelopmentTask
+		return ret
+	}
+	return *o.DevelopmentTask
+}
+
+// GetDevelopmentTaskOk returns a tuple with the DevelopmentTask field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *StartAppScaffoldResponse) GetDevelopmentTaskOk() (*AppScaffoldDevelopmentTask, bool) {
+	if o == nil || IsNil(o.DevelopmentTask) {
+		return nil, false
+	}
+	return o.DevelopmentTask, true
+}
+
+// HasDevelopmentTask returns a boolean if a field has been set.
+func (o *StartAppScaffoldResponse) HasDevelopmentTask() bool {
+	if o != nil && !IsNil(o.DevelopmentTask) {
+		return true
+	}
+
+	return false
+}
+
+// SetDevelopmentTask gets a reference to the given AppScaffoldDevelopmentTask and assigns it to the DevelopmentTask field.
+func (o *StartAppScaffoldResponse) SetDevelopmentTask(v AppScaffoldDevelopmentTask) {
+	o.DevelopmentTask = &v
+}
+
+// GetOauthScopes returns the OauthScopes field value if set, zero value otherwise.
+func (o *StartAppScaffoldResponse) GetOauthScopes() []string {
+	if o == nil || IsNil(o.OauthScopes) {
+		var ret []string
+		return ret
+	}
+	return o.OauthScopes
+}
+
+// GetOauthScopesOk returns a tuple with the OauthScopes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *StartAppScaffoldResponse) GetOauthScopesOk() ([]string, bool) {
+	if o == nil || IsNil(o.OauthScopes) {
+		return nil, false
+	}
+	return o.OauthScopes, true
+}
+
+// HasOauthScopes returns a boolean if a field has been set.
+func (o *StartAppScaffoldResponse) HasOauthScopes() bool {
+	if o != nil && !IsNil(o.OauthScopes) {
+		return true
+	}
+
+	return false
+}
+
+// SetOauthScopes gets a reference to the given []string and assigns it to the OauthScopes field.
+func (o *StartAppScaffoldResponse) SetOauthScopes(v []string) {
+	o.OauthScopes = v
+}
+
+// GetPermissionsNote returns the PermissionsNote field value if set, zero value otherwise.
+func (o *StartAppScaffoldResponse) GetPermissionsNote() string {
+	if o == nil || IsNil(o.PermissionsNote) {
+		var ret string
+		return ret
+	}
+	return *o.PermissionsNote
+}
+
+// GetPermissionsNoteOk returns a tuple with the PermissionsNote field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *StartAppScaffoldResponse) GetPermissionsNoteOk() (*string, bool) {
+	if o == nil || IsNil(o.PermissionsNote) {
+		return nil, false
+	}
+	return o.PermissionsNote, true
+}
+
+// HasPermissionsNote returns a boolean if a field has been set.
+func (o *StartAppScaffoldResponse) HasPermissionsNote() bool {
+	if o != nil && !IsNil(o.PermissionsNote) {
+		return true
+	}
+
+	return false
+}
+
+// SetPermissionsNote gets a reference to the given string and assigns it to the PermissionsNote field.
+func (o *StartAppScaffoldResponse) SetPermissionsNote(v string) {
+	o.PermissionsNote = &v
+}
+
 func (o StartAppScaffoldResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -231,6 +333,15 @@ func (o StartAppScaffoldResponse) ToMap() (map[string]interface{}, error) {
 		toSerialize["git_url"] = o.GitUrl
 	}
 	toSerialize["create_version"] = o.CreateVersion
+	if !IsNil(o.DevelopmentTask) {
+		toSerialize["development_task"] = o.DevelopmentTask
+	}
+	if !IsNil(o.OauthScopes) {
+		toSerialize["oauth_scopes"] = o.OauthScopes
+	}
+	if !IsNil(o.PermissionsNote) {
+		toSerialize["permissions_note"] = o.PermissionsNote
+	}
 	return toSerialize, nil
 }
 
