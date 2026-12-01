@@ -37,12 +37,14 @@ type OidcFederationConnection struct {
 	// When set, require authentication by one of these account-owned confidential OAuth clients. Omit to allow exchanges without separate client authentication.
 	AllowedClientIds []string `json:"allowed_client_ids,omitempty"`
 	// Optional restriction on delegable Vertesia permissions, excluding account:admin. Omit to use the user’s current permissions. An explicit list further restricts the grant.
-	AllowedScopes             []string `json:"allowed_scopes,omitempty"`
-	MaxTokenTtlSeconds        int32    `json:"max_token_ttl_seconds"`
-	MaxSubjectTokenAgeSeconds int32    `json:"max_subject_token_age_seconds"`
-	Enabled                   bool     `json:"enabled"`
-	Id                        string   `json:"id"`
-	AccountId                 string   `json:"account_id"`
+	AllowedScopes []string `json:"allowed_scopes,omitempty"`
+	// The one app this connection is bound to: exchanged tokens are entitled to this app only, and users who cannot use the app are refused. Absent for a connection that is not bound to an app.
+	AppName                   *string `json:"app_name,omitempty"`
+	MaxTokenTtlSeconds        int32   `json:"max_token_ttl_seconds"`
+	MaxSubjectTokenAgeSeconds int32   `json:"max_subject_token_age_seconds"`
+	Enabled                   bool    `json:"enabled"`
+	Id                        string  `json:"id"`
+	AccountId                 string  `json:"account_id"`
 }
 
 type _OidcFederationConnection OidcFederationConnection
@@ -404,6 +406,38 @@ func (o *OidcFederationConnection) SetAllowedScopes(v []string) {
 	o.AllowedScopes = v
 }
 
+// GetAppName returns the AppName field value if set, zero value otherwise.
+func (o *OidcFederationConnection) GetAppName() string {
+	if o == nil || IsNil(o.AppName) {
+		var ret string
+		return ret
+	}
+	return *o.AppName
+}
+
+// GetAppNameOk returns a tuple with the AppName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OidcFederationConnection) GetAppNameOk() (*string, bool) {
+	if o == nil || IsNil(o.AppName) {
+		return nil, false
+	}
+	return o.AppName, true
+}
+
+// HasAppName returns a boolean if a field has been set.
+func (o *OidcFederationConnection) HasAppName() bool {
+	if o != nil && !IsNil(o.AppName) {
+		return true
+	}
+
+	return false
+}
+
+// SetAppName gets a reference to the given string and assigns it to the AppName field.
+func (o *OidcFederationConnection) SetAppName(v string) {
+	o.AppName = &v
+}
+
 // GetMaxTokenTtlSeconds returns the MaxTokenTtlSeconds field value
 func (o *OidcFederationConnection) GetMaxTokenTtlSeconds() int32 {
 	if o == nil {
@@ -555,6 +589,9 @@ func (o OidcFederationConnection) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.AllowedScopes) {
 		toSerialize["allowed_scopes"] = o.AllowedScopes
+	}
+	if !IsNil(o.AppName) {
+		toSerialize["app_name"] = o.AppName
 	}
 	toSerialize["max_token_ttl_seconds"] = o.MaxTokenTtlSeconds
 	toSerialize["max_subject_token_age_seconds"] = o.MaxSubjectTokenAgeSeconds
