@@ -1702,7 +1702,7 @@ func (r ApiGetAppDevelopmentTaskRequest) Execute() (*AppDevelopmentTaskDetails, 
 /*
 GetAppDevelopmentTask Get an app development task
 
-Returns the agent/* Git branch and the latest matching App Builder parent run, when started.
+Returns the agent/* Git branch, the latest matching App Builder parent run, when started, and whether the work of that run is done (`task_outcome`).
 
 **Required permissions:** `account:member`
 
@@ -7177,7 +7177,7 @@ func (r ApiStartAppDevelopmentTaskRequest) Execute() (*AgentRunResponse, *http.R
 /*
 StartAppDevelopmentTask Start an app development task run
 
-Starts the policy-controlled App Builder parent on an existing agent/* task branch. The server fixes the interaction, orchestration skill, implementation denylist, lifecycle data, and run tags.
+Starts the App Builder agent on an existing agent/* task branch. The server fixes the agent, its starting skill, the tools it may not use, the task data and the run tags; the environment and model default to the project's agent defaults.
 
 **Required permissions:** `app:manage`
 
@@ -7474,7 +7474,7 @@ func (r ApiStartAppScaffoldRequest) Execute() (*StartAppScaffoldResponse, *http.
 /*
 StartAppScaffold Start an app scaffold
 
-Starts a Temporal workflow that creates a source-backed Vertesia app, prepares the selected source repository, and optionally starts an initial version build.
+Starts a Temporal workflow that creates a source-backed Vertesia app, prepares the selected source repository, and optionally starts an initial version build of the template and a first development task that builds what the description asks for.
 
 **Required permissions:** `app:manage`
 

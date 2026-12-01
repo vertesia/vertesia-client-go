@@ -200,6 +200,7 @@ model_app_repo_refs.go
 model_app_repo_tree.go
 model_app_repo_tree_entry.go
 model_app_scaffold_development_task.go
+model_app_scaffold_development_task_request.go
 model_app_scaffold_module.go
 model_app_scaffold_progress.go
 model_app_scaffold_progress_status.go

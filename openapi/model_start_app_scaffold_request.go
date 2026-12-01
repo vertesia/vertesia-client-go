@@ -25,12 +25,14 @@ type StartAppScaffoldRequest struct {
 	Title       *string             `json:"title,omitempty"`
 	Description *string             `json:"description,omitempty"`
 	Modules     []AppScaffoldModule `json:"modules,omitempty"`
-	// App permissions declared in generated source. Defaults to sign-in only.
+	// The permissions the new app is allowed (its OAuth scopes), held by its app record. Defaults to sign-in only (openid, profile, offline_access), plus content:read when the app is built from a description or a development task and the caller may allow it: only a Studio session of a user who holds content:read can. The response says which scopes the app got. Existing apps keep theirs.
 	OauthScopes []string `json:"oauth_scopes,omitempty"`
 	// Optional Vertesia SDK version or package track for this scaffold. Overrides the deployment default.
 	AppgenPackageSpec *string `json:"appgen_package_spec,omitempty"`
 	// Start an initial app version build after the source has been pushed. Defaults to true.
 	CreateVersion *bool `json:"create_version,omitempty"`
+	// Start the first development task once the source is pushed, building what the description asks for. Omit to only scaffold the template.
+	DevelopmentTask *AppScaffoldDevelopmentTaskRequest `json:"development_task,omitempty"`
 	// Explicit source setup behavior for external repositories. Omit to retain the legacy automatic behavior.
 	SourceMode *AppScaffoldSourceMode `json:"source_mode,omitempty"`
 	// Source repository to bind to the app. Omit to create and scaffold a Vertesia-managed repository.
@@ -277,6 +279,38 @@ func (o *StartAppScaffoldRequest) SetCreateVersion(v bool) {
 	o.CreateVersion = &v
 }
 
+// GetDevelopmentTask returns the DevelopmentTask field value if set, zero value otherwise.
+func (o *StartAppScaffoldRequest) GetDevelopmentTask() AppScaffoldDevelopmentTaskRequest {
+	if o == nil || IsNil(o.DevelopmentTask) {
+		var ret AppScaffoldDevelopmentTaskRequest
+		return ret
+	}
+	return *o.DevelopmentTask
+}
+
+// GetDevelopmentTaskOk returns a tuple with the DevelopmentTask field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *StartAppScaffoldRequest) GetDevelopmentTaskOk() (*AppScaffoldDevelopmentTaskRequest, bool) {
+	if o == nil || IsNil(o.DevelopmentTask) {
+		return nil, false
+	}
+	return o.DevelopmentTask, true
+}
+
+// HasDevelopmentTask returns a boolean if a field has been set.
+func (o *StartAppScaffoldRequest) HasDevelopmentTask() bool {
+	if o != nil && !IsNil(o.DevelopmentTask) {
+		return true
+	}
+
+	return false
+}
+
+// SetDevelopmentTask gets a reference to the given AppScaffoldDevelopmentTaskRequest and assigns it to the DevelopmentTask field.
+func (o *StartAppScaffoldRequest) SetDevelopmentTask(v AppScaffoldDevelopmentTaskRequest) {
+	o.DevelopmentTask = &v
+}
+
 // GetSourceMode returns the SourceMode field value if set, zero value otherwise.
 func (o *StartAppScaffoldRequest) GetSourceMode() AppScaffoldSourceMode {
 	if o == nil || IsNil(o.SourceMode) {
@@ -433,6 +467,9 @@ func (o StartAppScaffoldRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CreateVersion) {
 		toSerialize["create_version"] = o.CreateVersion
+	}
+	if !IsNil(o.DevelopmentTask) {
+		toSerialize["development_task"] = o.DevelopmentTask
 	}
 	if !IsNil(o.SourceMode) {
 		toSerialize["source_mode"] = o.SourceMode

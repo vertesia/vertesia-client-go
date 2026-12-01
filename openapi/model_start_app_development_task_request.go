@@ -20,12 +20,12 @@ var _ MappedNullable = &StartAppDevelopmentTaskRequest{}
 
 // StartAppDevelopmentTaskRequest struct for StartAppDevelopmentTaskRequest
 type StartAppDevelopmentTaskRequest struct {
-	// Development request passed to the App Builder parent.
+	// Development request passed to the App Builder parent. It also sees the description of the app.
 	Prompt string `json:"prompt"`
-	// Execution environment id for the App Builder run.
-	Environment string `json:"environment"`
-	// Model id for the App Builder run.
-	Model string `json:"model"`
+	// Execution environment id for the App Builder run. Defaults to the project's agent default, as Studio and the CLI choose it.
+	Environment *string `json:"environment,omitempty"`
+	// Model id for the App Builder run. Defaults to the project's agent default model, or to the default model of the environment given.
+	Model *string `json:"model,omitempty"`
 	// Create one immutable app version after validation. Defaults to false.
 	BuildVersion *bool `json:"build_version,omitempty"`
 	// Token budget for the whole task, shared by the App Builder run and every step of its development process. Field-wise it overrides the project's `configuration.agent.budget`; `limit_tokens` <= 0 runs the task without a budget.
@@ -38,11 +38,9 @@ type _StartAppDevelopmentTaskRequest StartAppDevelopmentTaskRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewStartAppDevelopmentTaskRequest(prompt string, environment string, model string) *StartAppDevelopmentTaskRequest {
+func NewStartAppDevelopmentTaskRequest(prompt string) *StartAppDevelopmentTaskRequest {
 	this := StartAppDevelopmentTaskRequest{}
 	this.Prompt = prompt
-	this.Environment = environment
-	this.Model = model
 	return &this
 }
 
@@ -78,52 +76,68 @@ func (o *StartAppDevelopmentTaskRequest) SetPrompt(v string) {
 	o.Prompt = v
 }
 
-// GetEnvironment returns the Environment field value
+// GetEnvironment returns the Environment field value if set, zero value otherwise.
 func (o *StartAppDevelopmentTaskRequest) GetEnvironment() string {
-	if o == nil {
+	if o == nil || IsNil(o.Environment) {
 		var ret string
 		return ret
 	}
-
-	return o.Environment
+	return *o.Environment
 }
 
-// GetEnvironmentOk returns a tuple with the Environment field value
+// GetEnvironmentOk returns a tuple with the Environment field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *StartAppDevelopmentTaskRequest) GetEnvironmentOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Environment) {
 		return nil, false
 	}
-	return &o.Environment, true
+	return o.Environment, true
 }
 
-// SetEnvironment sets field value
+// HasEnvironment returns a boolean if a field has been set.
+func (o *StartAppDevelopmentTaskRequest) HasEnvironment() bool {
+	if o != nil && !IsNil(o.Environment) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvironment gets a reference to the given string and assigns it to the Environment field.
 func (o *StartAppDevelopmentTaskRequest) SetEnvironment(v string) {
-	o.Environment = v
+	o.Environment = &v
 }
 
-// GetModel returns the Model field value
+// GetModel returns the Model field value if set, zero value otherwise.
 func (o *StartAppDevelopmentTaskRequest) GetModel() string {
-	if o == nil {
+	if o == nil || IsNil(o.Model) {
 		var ret string
 		return ret
 	}
-
-	return o.Model
+	return *o.Model
 }
 
-// GetModelOk returns a tuple with the Model field value
+// GetModelOk returns a tuple with the Model field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *StartAppDevelopmentTaskRequest) GetModelOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Model) {
 		return nil, false
 	}
-	return &o.Model, true
+	return o.Model, true
 }
 
-// SetModel sets field value
+// HasModel returns a boolean if a field has been set.
+func (o *StartAppDevelopmentTaskRequest) HasModel() bool {
+	if o != nil && !IsNil(o.Model) {
+		return true
+	}
+
+	return false
+}
+
+// SetModel gets a reference to the given string and assigns it to the Model field.
 func (o *StartAppDevelopmentTaskRequest) SetModel(v string) {
-	o.Model = v
+	o.Model = &v
 }
 
 // GetBuildVersion returns the BuildVersion field value if set, zero value otherwise.
@@ -201,8 +215,12 @@ func (o StartAppDevelopmentTaskRequest) MarshalJSON() ([]byte, error) {
 func (o StartAppDevelopmentTaskRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["prompt"] = o.Prompt
-	toSerialize["environment"] = o.Environment
-	toSerialize["model"] = o.Model
+	if !IsNil(o.Environment) {
+		toSerialize["environment"] = o.Environment
+	}
+	if !IsNil(o.Model) {
+		toSerialize["model"] = o.Model
+	}
 	if !IsNil(o.BuildVersion) {
 		toSerialize["build_version"] = o.BuildVersion
 	}
@@ -218,8 +236,6 @@ func (o *StartAppDevelopmentTaskRequest) UnmarshalJSON(data []byte) (err error) 
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"prompt",
-		"environment",
-		"model",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -237,7 +253,7 @@ func (o *StartAppDevelopmentTaskRequest) UnmarshalJSON(data []byte) (err error) 
 	}
 
 	// A required property that is not nullable cannot be null: it would decode as its zero value.
-	for _, requiredProperty := range []string{"prompt", "environment", "model"} {
+	for _, requiredProperty := range []string{"prompt"} {
 		if allProperties[requiredProperty] == nil {
 			return fmt.Errorf("required property %v is null", requiredProperty)
 		}
