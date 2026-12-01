@@ -13,6 +13,7 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // checks if the SharePointLibraryConnection type satisfies the MappedNullable interface at compile time
@@ -35,6 +36,8 @@ type SharePointLibraryConnection struct {
 	ProjectId                   *string                    `json:"project_id,omitempty"`
 	ProjectMode                 *string                    `json:"project_mode,omitempty"`
 	ReaderMode                  *string                    `json:"reader_mode,omitempty"`
+	IsTrial                     *bool                      `json:"is_trial,omitempty"`
+	TrialExpiresAt              *time.Time                 `json:"trial_expires_at,omitempty"`
 	OrganizationReaderAvailable *bool                      `json:"organization_reader_available,omitempty"`
 	SourceId                    *string                    `json:"source_id,omitempty"`
 	Approval                    *SharePointLibraryApproval `json:"approval,omitempty"`
@@ -471,6 +474,70 @@ func (o *SharePointLibraryConnection) SetReaderMode(v string) {
 	o.ReaderMode = &v
 }
 
+// GetIsTrial returns the IsTrial field value if set, zero value otherwise.
+func (o *SharePointLibraryConnection) GetIsTrial() bool {
+	if o == nil || IsNil(o.IsTrial) {
+		var ret bool
+		return ret
+	}
+	return *o.IsTrial
+}
+
+// GetIsTrialOk returns a tuple with the IsTrial field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SharePointLibraryConnection) GetIsTrialOk() (*bool, bool) {
+	if o == nil || IsNil(o.IsTrial) {
+		return nil, false
+	}
+	return o.IsTrial, true
+}
+
+// HasIsTrial returns a boolean if a field has been set.
+func (o *SharePointLibraryConnection) HasIsTrial() bool {
+	if o != nil && !IsNil(o.IsTrial) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsTrial gets a reference to the given bool and assigns it to the IsTrial field.
+func (o *SharePointLibraryConnection) SetIsTrial(v bool) {
+	o.IsTrial = &v
+}
+
+// GetTrialExpiresAt returns the TrialExpiresAt field value if set, zero value otherwise.
+func (o *SharePointLibraryConnection) GetTrialExpiresAt() time.Time {
+	if o == nil || IsNil(o.TrialExpiresAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.TrialExpiresAt
+}
+
+// GetTrialExpiresAtOk returns a tuple with the TrialExpiresAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SharePointLibraryConnection) GetTrialExpiresAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.TrialExpiresAt) {
+		return nil, false
+	}
+	return o.TrialExpiresAt, true
+}
+
+// HasTrialExpiresAt returns a boolean if a field has been set.
+func (o *SharePointLibraryConnection) HasTrialExpiresAt() bool {
+	if o != nil && !IsNil(o.TrialExpiresAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrialExpiresAt gets a reference to the given time.Time and assigns it to the TrialExpiresAt field.
+func (o *SharePointLibraryConnection) SetTrialExpiresAt(v time.Time) {
+	o.TrialExpiresAt = &v
+}
+
 // GetOrganizationReaderAvailable returns the OrganizationReaderAvailable field value if set, zero value otherwise.
 func (o *SharePointLibraryConnection) GetOrganizationReaderAvailable() bool {
 	if o == nil || IsNil(o.OrganizationReaderAvailable) {
@@ -634,6 +701,12 @@ func (o SharePointLibraryConnection) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReaderMode) {
 		toSerialize["reader_mode"] = o.ReaderMode
 	}
+	if !IsNil(o.IsTrial) {
+		toSerialize["is_trial"] = o.IsTrial
+	}
+	if !IsNil(o.TrialExpiresAt) {
+		toSerialize["trial_expires_at"] = o.TrialExpiresAt
+	}
 	if !IsNil(o.OrganizationReaderAvailable) {
 		toSerialize["organization_reader_available"] = o.OrganizationReaderAvailable
 	}
@@ -720,6 +793,8 @@ func (o *SharePointLibraryConnection) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "project_id")
 		delete(additionalProperties, "project_mode")
 		delete(additionalProperties, "reader_mode")
+		delete(additionalProperties, "is_trial")
+		delete(additionalProperties, "trial_expires_at")
 		delete(additionalProperties, "organization_reader_available")
 		delete(additionalProperties, "source_id")
 		delete(additionalProperties, "approval")

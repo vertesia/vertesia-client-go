@@ -13,6 +13,7 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // checks if the ManagedSharePointLibrary type satisfies the MappedNullable interface at compile time
@@ -20,14 +21,16 @@ var _ MappedNullable = &ManagedSharePointLibrary{}
 
 // ManagedSharePointLibrary struct for ManagedSharePointLibrary
 type ManagedSharePointLibrary struct {
-	Id         string  `json:"id"`
-	TenantId   string  `json:"tenant_id"`
-	SiteId     string  `json:"site_id"`
-	SiteUrl    string  `json:"site_url"`
-	DriveId    string  `json:"drive_id"`
-	Audience   string  `json:"audience"`
-	ReaderMode *string `json:"reader_mode,omitempty"`
-	Lifecycle  *string `json:"lifecycle,omitempty"`
+	Id             string     `json:"id"`
+	TenantId       string     `json:"tenant_id"`
+	SiteId         string     `json:"site_id"`
+	SiteUrl        string     `json:"site_url"`
+	DriveId        string     `json:"drive_id"`
+	Audience       string     `json:"audience"`
+	ReaderMode     *string    `json:"reader_mode,omitempty"`
+	IsTrial        *bool      `json:"is_trial,omitempty"`
+	TrialExpiresAt *time.Time `json:"trial_expires_at,omitempty"`
+	Lifecycle      *string    `json:"lifecycle,omitempty"`
 }
 
 type _ManagedSharePointLibrary ManagedSharePointLibrary
@@ -231,6 +234,70 @@ func (o *ManagedSharePointLibrary) SetReaderMode(v string) {
 	o.ReaderMode = &v
 }
 
+// GetIsTrial returns the IsTrial field value if set, zero value otherwise.
+func (o *ManagedSharePointLibrary) GetIsTrial() bool {
+	if o == nil || IsNil(o.IsTrial) {
+		var ret bool
+		return ret
+	}
+	return *o.IsTrial
+}
+
+// GetIsTrialOk returns a tuple with the IsTrial field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ManagedSharePointLibrary) GetIsTrialOk() (*bool, bool) {
+	if o == nil || IsNil(o.IsTrial) {
+		return nil, false
+	}
+	return o.IsTrial, true
+}
+
+// HasIsTrial returns a boolean if a field has been set.
+func (o *ManagedSharePointLibrary) HasIsTrial() bool {
+	if o != nil && !IsNil(o.IsTrial) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsTrial gets a reference to the given bool and assigns it to the IsTrial field.
+func (o *ManagedSharePointLibrary) SetIsTrial(v bool) {
+	o.IsTrial = &v
+}
+
+// GetTrialExpiresAt returns the TrialExpiresAt field value if set, zero value otherwise.
+func (o *ManagedSharePointLibrary) GetTrialExpiresAt() time.Time {
+	if o == nil || IsNil(o.TrialExpiresAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.TrialExpiresAt
+}
+
+// GetTrialExpiresAtOk returns a tuple with the TrialExpiresAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ManagedSharePointLibrary) GetTrialExpiresAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.TrialExpiresAt) {
+		return nil, false
+	}
+	return o.TrialExpiresAt, true
+}
+
+// HasTrialExpiresAt returns a boolean if a field has been set.
+func (o *ManagedSharePointLibrary) HasTrialExpiresAt() bool {
+	if o != nil && !IsNil(o.TrialExpiresAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrialExpiresAt gets a reference to the given time.Time and assigns it to the TrialExpiresAt field.
+func (o *ManagedSharePointLibrary) SetTrialExpiresAt(v time.Time) {
+	o.TrialExpiresAt = &v
+}
+
 // GetLifecycle returns the Lifecycle field value if set, zero value otherwise.
 func (o *ManagedSharePointLibrary) GetLifecycle() string {
 	if o == nil || IsNil(o.Lifecycle) {
@@ -281,6 +348,12 @@ func (o ManagedSharePointLibrary) ToMap() (map[string]interface{}, error) {
 	toSerialize["audience"] = o.Audience
 	if !IsNil(o.ReaderMode) {
 		toSerialize["reader_mode"] = o.ReaderMode
+	}
+	if !IsNil(o.IsTrial) {
+		toSerialize["is_trial"] = o.IsTrial
+	}
+	if !IsNil(o.TrialExpiresAt) {
+		toSerialize["trial_expires_at"] = o.TrialExpiresAt
 	}
 	if !IsNil(o.Lifecycle) {
 		toSerialize["lifecycle"] = o.Lifecycle

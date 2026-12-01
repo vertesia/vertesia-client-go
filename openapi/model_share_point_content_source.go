@@ -41,7 +41,7 @@ type SharePointContentSource struct {
 	CreatedAt     *time.Time `json:"created_at,omitempty"`
 	UpdatedAt     *time.Time `json:"updated_at,omitempty"`
 	Type          string     `json:"type"`
-	// The managed library uses its organization reader, without a project OAuth provider.
+	// The managed library uses its organization reader or a delegated trial reader, without a project OAuth provider.
 	ReaderMode  *string                      `json:"reader_mode,omitempty"`
 	Permissions *SharePointPermissionOptions `json:"permissions,omitempty"`
 	// The SharePoint site URL the source was created from.

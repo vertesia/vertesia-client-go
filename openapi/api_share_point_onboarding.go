@@ -326,6 +326,304 @@ func (a *SharePointOnboardingAPIService) BeginSharePointOrganizationLinkExecute(
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiBootstrapSharePointTrialRequest struct {
+	ctx                             context.Context
+	ApiService                      *SharePointOnboardingAPIService
+	xApiVersion                     *string
+	sharePointTrialBootstrapPayload *SharePointTrialBootstrapPayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiBootstrapSharePointTrialRequest) XApiVersion(xApiVersion string) ApiBootstrapSharePointTrialRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiBootstrapSharePointTrialRequest) SharePointTrialBootstrapPayload(sharePointTrialBootstrapPayload SharePointTrialBootstrapPayload) ApiBootstrapSharePointTrialRequest {
+	r.sharePointTrialBootstrapPayload = &sharePointTrialBootstrapPayload
+	return r
+}
+
+func (r ApiBootstrapSharePointTrialRequest) Execute() (*SharePointTrialBootstrapResponse, *http.Response, error) {
+	return r.ApiService.BootstrapSharePointTrialExecute(r)
+}
+
+/*
+BootstrapSharePointTrial Create a self-service trial project, configure delegated SharePoint reading, and start a sample import
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiBootstrapSharePointTrialRequest
+*/
+func (a *SharePointOnboardingAPIService) BootstrapSharePointTrial(ctx context.Context) ApiBootstrapSharePointTrialRequest {
+	return ApiBootstrapSharePointTrialRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointTrialBootstrapResponse
+func (a *SharePointOnboardingAPIService) BootstrapSharePointTrialExecute(r ApiBootstrapSharePointTrialRequest) (*SharePointTrialBootstrapResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointTrialBootstrapResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.BootstrapSharePointTrial")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/trial/bootstrap"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.sharePointTrialBootstrapPayload == nil {
+		return localVarReturnValue, nil, reportError("sharePointTrialBootstrapPayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.sharePointTrialBootstrapPayload
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiCompleteInteractiveSharePointOrganizationLinkRequest struct {
+	ctx                                      context.Context
+	ApiService                               *SharePointOnboardingAPIService
+	xApiVersion                              *string
+	completeInteractiveSharePointLinkPayload *CompleteInteractiveSharePointLinkPayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiCompleteInteractiveSharePointOrganizationLinkRequest) XApiVersion(xApiVersion string) ApiCompleteInteractiveSharePointOrganizationLinkRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiCompleteInteractiveSharePointOrganizationLinkRequest) CompleteInteractiveSharePointLinkPayload(completeInteractiveSharePointLinkPayload CompleteInteractiveSharePointLinkPayload) ApiCompleteInteractiveSharePointOrganizationLinkRequest {
+	r.completeInteractiveSharePointLinkPayload = &completeInteractiveSharePointLinkPayload
+	return r
+}
+
+func (r ApiCompleteInteractiveSharePointOrganizationLinkRequest) Execute() (*SharePointOrganization, *http.Response, error) {
+	return r.ApiService.CompleteInteractiveSharePointOrganizationLinkExecute(r)
+}
+
+/*
+CompleteInteractiveSharePointOrganizationLink Link a Microsoft Entra tenant in one click using an interactive Microsoft Global Administrator sign-in
+
+**Required permissions:** `account:admin`
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiCompleteInteractiveSharePointOrganizationLinkRequest
+*/
+func (a *SharePointOnboardingAPIService) CompleteInteractiveSharePointOrganizationLink(ctx context.Context) ApiCompleteInteractiveSharePointOrganizationLinkRequest {
+	return ApiCompleteInteractiveSharePointOrganizationLinkRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointOrganization
+func (a *SharePointOnboardingAPIService) CompleteInteractiveSharePointOrganizationLinkExecute(r ApiCompleteInteractiveSharePointOrganizationLinkRequest) (*SharePointOrganization, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointOrganization
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.CompleteInteractiveSharePointOrganizationLink")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/organization/link-interactive"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.completeInteractiveSharePointLinkPayload == nil {
+		return localVarReturnValue, nil, reportError("completeInteractiveSharePointLinkPayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.completeInteractiveSharePointLinkPayload
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiCompleteSharePointOrganizationLinkRequest struct {
 	ctx                                       context.Context
 	ApiService                                *SharePointOnboardingAPIService
@@ -1060,6 +1358,154 @@ func (a *SharePointOnboardingAPIService) DiscoverSharePointRegionExecute(r ApiDi
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiExchangeSharePointTrialCodeRequest struct {
+	ctx                            context.Context
+	ApiService                     *SharePointOnboardingAPIService
+	xApiVersion                    *string
+	sharePointTrialExchangePayload *SharePointTrialExchangePayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiExchangeSharePointTrialCodeRequest) XApiVersion(xApiVersion string) ApiExchangeSharePointTrialCodeRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiExchangeSharePointTrialCodeRequest) SharePointTrialExchangePayload(sharePointTrialExchangePayload SharePointTrialExchangePayload) ApiExchangeSharePointTrialCodeRequest {
+	r.sharePointTrialExchangePayload = &sharePointTrialExchangePayload
+	return r
+}
+
+func (r ApiExchangeSharePointTrialCodeRequest) Execute() (*SharePointTrialSession, *http.Response, error) {
+	return r.ApiService.ExchangeSharePointTrialCodeExecute(r)
+}
+
+/*
+ExchangeSharePointTrialCode Exchange a Microsoft Entra authorization code for a short-lived SharePoint trial browsing session
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiExchangeSharePointTrialCodeRequest
+*/
+func (a *SharePointOnboardingAPIService) ExchangeSharePointTrialCode(ctx context.Context) ApiExchangeSharePointTrialCodeRequest {
+	return ApiExchangeSharePointTrialCodeRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointTrialSession
+func (a *SharePointOnboardingAPIService) ExchangeSharePointTrialCodeExecute(r ApiExchangeSharePointTrialCodeRequest) (*SharePointTrialSession, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointTrialSession
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.ExchangeSharePointTrialCode")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/trial/exchange"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.sharePointTrialExchangePayload == nil {
+		return localVarReturnValue, nil, reportError("sharePointTrialExchangePayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.sharePointTrialExchangePayload
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiFindSharePointLibraryReceiptRequest struct {
 	ctx              context.Context
 	ApiService       *SharePointOnboardingAPIService
@@ -1301,6 +1747,186 @@ func (a *SharePointOnboardingAPIService) GetProjectSharePointLibraryExecute(r Ap
 		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
 	}
 
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetSharePointEntryLibraryStatusRequest struct {
+	ctx              context.Context
+	ApiService       *SharePointOnboardingAPIService
+	siteHostname     *string
+	siteCollectionId *string
+	webId            *string
+	listId           *string
+	xApiVersion      *string
+}
+
+func (r ApiGetSharePointEntryLibraryStatusRequest) SiteHostname(siteHostname string) ApiGetSharePointEntryLibraryStatusRequest {
+	r.siteHostname = &siteHostname
+	return r
+}
+
+func (r ApiGetSharePointEntryLibraryStatusRequest) SiteCollectionId(siteCollectionId string) ApiGetSharePointEntryLibraryStatusRequest {
+	r.siteCollectionId = &siteCollectionId
+	return r
+}
+
+func (r ApiGetSharePointEntryLibraryStatusRequest) WebId(webId string) ApiGetSharePointEntryLibraryStatusRequest {
+	r.webId = &webId
+	return r
+}
+
+func (r ApiGetSharePointEntryLibraryStatusRequest) ListId(listId string) ApiGetSharePointEntryLibraryStatusRequest {
+	r.listId = &listId
+	return r
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiGetSharePointEntryLibraryStatusRequest) XApiVersion(xApiVersion string) ApiGetSharePointEntryLibraryStatusRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiGetSharePointEntryLibraryStatusRequest) Execute() (*SharePointEntryLibraryStatus, *http.Response, error) {
+	return r.ApiService.GetSharePointEntryLibraryStatusExecute(r)
+}
+
+/*
+GetSharePointEntryLibraryStatus Read live sync, discovered types, and trial status for a SharePoint library
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetSharePointEntryLibraryStatusRequest
+*/
+func (a *SharePointOnboardingAPIService) GetSharePointEntryLibraryStatus(ctx context.Context) ApiGetSharePointEntryLibraryStatusRequest {
+	return ApiGetSharePointEntryLibraryStatusRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointEntryLibraryStatus
+func (a *SharePointOnboardingAPIService) GetSharePointEntryLibraryStatusExecute(r ApiGetSharePointEntryLibraryStatusRequest) (*SharePointEntryLibraryStatus, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointEntryLibraryStatus
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.GetSharePointEntryLibraryStatus")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-entry/library-status"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.siteHostname == nil {
+		return localVarReturnValue, nil, reportError("siteHostname is required and must be specified")
+	}
+	if strlen(*r.siteHostname) > 253 {
+		return localVarReturnValue, nil, reportError("siteHostname must have less than 253 elements")
+	}
+	if r.siteCollectionId == nil {
+		return localVarReturnValue, nil, reportError("siteCollectionId is required and must be specified")
+	}
+	if r.webId == nil {
+		return localVarReturnValue, nil, reportError("webId is required and must be specified")
+	}
+	if r.listId == nil {
+		return localVarReturnValue, nil, reportError("listId is required and must be specified")
+	}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "site_hostname", r.siteHostname, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "site_collection_id", r.siteCollectionId, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "web_id", r.webId, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "list_id", r.listId, "form", "")
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -1802,6 +2428,143 @@ func (a *SharePointOnboardingAPIService) GetSharePointLibraryRequestExecute(r Ap
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetSharePointOnboardingCapabilitiesRequest struct {
+	ctx         context.Context
+	ApiService  *SharePointOnboardingAPIService
+	xApiVersion *string
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiGetSharePointOnboardingCapabilitiesRequest) XApiVersion(xApiVersion string) ApiGetSharePointOnboardingCapabilitiesRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiGetSharePointOnboardingCapabilitiesRequest) Execute() (*SharePointOnboardingCapabilities, *http.Response, error) {
+	return r.ApiService.GetSharePointOnboardingCapabilitiesExecute(r)
+}
+
+/*
+GetSharePointOnboardingCapabilities Read SharePoint self-service trial and enterprise onboarding capabilities for this region
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetSharePointOnboardingCapabilitiesRequest
+*/
+func (a *SharePointOnboardingAPIService) GetSharePointOnboardingCapabilities(ctx context.Context) ApiGetSharePointOnboardingCapabilitiesRequest {
+	return ApiGetSharePointOnboardingCapabilitiesRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointOnboardingCapabilities
+func (a *SharePointOnboardingAPIService) GetSharePointOnboardingCapabilitiesExecute(r ApiGetSharePointOnboardingCapabilitiesRequest) (*SharePointOnboardingCapabilities, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointOnboardingCapabilities
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.GetSharePointOnboardingCapabilities")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/capabilities"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetSharePointOrganizationRequest struct {
 	ctx         context.Context
 	ApiService  *SharePointOnboardingAPIService
@@ -1887,6 +2650,515 @@ func (a *SharePointOnboardingAPIService) GetSharePointOrganizationExecute(r ApiG
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetSharePointSiteGrantCommandsRequest struct {
+	ctx              context.Context
+	ApiService       *SharePointOnboardingAPIService
+	tenantId         *string
+	xApiVersion      *string
+	siteId           *string
+	siteHostname     *string
+	siteCollectionId *string
+	webId            *string
+}
+
+func (r ApiGetSharePointSiteGrantCommandsRequest) TenantId(tenantId string) ApiGetSharePointSiteGrantCommandsRequest {
+	r.tenantId = &tenantId
+	return r
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiGetSharePointSiteGrantCommandsRequest) XApiVersion(xApiVersion string) ApiGetSharePointSiteGrantCommandsRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiGetSharePointSiteGrantCommandsRequest) SiteId(siteId string) ApiGetSharePointSiteGrantCommandsRequest {
+	r.siteId = &siteId
+	return r
+}
+
+func (r ApiGetSharePointSiteGrantCommandsRequest) SiteHostname(siteHostname string) ApiGetSharePointSiteGrantCommandsRequest {
+	r.siteHostname = &siteHostname
+	return r
+}
+
+func (r ApiGetSharePointSiteGrantCommandsRequest) SiteCollectionId(siteCollectionId string) ApiGetSharePointSiteGrantCommandsRequest {
+	r.siteCollectionId = &siteCollectionId
+	return r
+}
+
+func (r ApiGetSharePointSiteGrantCommandsRequest) WebId(webId string) ApiGetSharePointSiteGrantCommandsRequest {
+	r.webId = &webId
+	return r
+}
+
+func (r ApiGetSharePointSiteGrantCommandsRequest) Execute() (*SharePointSiteGrantCommands, *http.Response, error) {
+	return r.ApiService.GetSharePointSiteGrantCommandsExecute(r)
+}
+
+/*
+GetSharePointSiteGrantCommands Generate pre-filled PowerShell and Microsoft Graph CLI commands to grant Sites.Selected Read on a site
+
+**Required permissions:** `account:admin`
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetSharePointSiteGrantCommandsRequest
+*/
+func (a *SharePointOnboardingAPIService) GetSharePointSiteGrantCommands(ctx context.Context) ApiGetSharePointSiteGrantCommandsRequest {
+	return ApiGetSharePointSiteGrantCommandsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointSiteGrantCommands
+func (a *SharePointOnboardingAPIService) GetSharePointSiteGrantCommandsExecute(r ApiGetSharePointSiteGrantCommandsRequest) (*SharePointSiteGrantCommands, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointSiteGrantCommands
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.GetSharePointSiteGrantCommands")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/organization/site-grant-commands"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.tenantId == nil {
+		return localVarReturnValue, nil, reportError("tenantId is required and must be specified")
+	}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "tenant_id", r.tenantId, "form", "")
+	if r.siteId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "site_id", r.siteId, "form", "")
+	}
+	if r.siteHostname != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "site_hostname", r.siteHostname, "form", "")
+	}
+	if r.siteCollectionId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "site_collection_id", r.siteCollectionId, "form", "")
+	}
+	if r.webId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "web_id", r.webId, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetSharePointTrialAuthorizeUrlRequest struct {
+	ctx         context.Context
+	ApiService  *SharePointOnboardingAPIService
+	redirectUri *string
+	xApiVersion *string
+	purpose     *string
+	tenantId    *string
+	siteId      *string
+}
+
+func (r ApiGetSharePointTrialAuthorizeUrlRequest) RedirectUri(redirectUri string) ApiGetSharePointTrialAuthorizeUrlRequest {
+	r.redirectUri = &redirectUri
+	return r
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiGetSharePointTrialAuthorizeUrlRequest) XApiVersion(xApiVersion string) ApiGetSharePointTrialAuthorizeUrlRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiGetSharePointTrialAuthorizeUrlRequest) Purpose(purpose string) ApiGetSharePointTrialAuthorizeUrlRequest {
+	r.purpose = &purpose
+	return r
+}
+
+func (r ApiGetSharePointTrialAuthorizeUrlRequest) TenantId(tenantId string) ApiGetSharePointTrialAuthorizeUrlRequest {
+	r.tenantId = &tenantId
+	return r
+}
+
+func (r ApiGetSharePointTrialAuthorizeUrlRequest) SiteId(siteId string) ApiGetSharePointTrialAuthorizeUrlRequest {
+	r.siteId = &siteId
+	return r
+}
+
+func (r ApiGetSharePointTrialAuthorizeUrlRequest) Execute() (*SharePointTrialAuthorizeUrlResponse, *http.Response, error) {
+	return r.ApiService.GetSharePointTrialAuthorizeUrlExecute(r)
+}
+
+/*
+GetSharePointTrialAuthorizeUrl Create a Microsoft Entra PKCE authorization URL for trial browsing, interactive org link, or site grant
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetSharePointTrialAuthorizeUrlRequest
+*/
+func (a *SharePointOnboardingAPIService) GetSharePointTrialAuthorizeUrl(ctx context.Context) ApiGetSharePointTrialAuthorizeUrlRequest {
+	return ApiGetSharePointTrialAuthorizeUrlRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointTrialAuthorizeUrlResponse
+func (a *SharePointOnboardingAPIService) GetSharePointTrialAuthorizeUrlExecute(r ApiGetSharePointTrialAuthorizeUrlRequest) (*SharePointTrialAuthorizeUrlResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointTrialAuthorizeUrlResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.GetSharePointTrialAuthorizeUrl")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/trial/authorize-url"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.redirectUri == nil {
+		return localVarReturnValue, nil, reportError("redirectUri is required and must be specified")
+	}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "redirect_uri", r.redirectUri, "form", "")
+	if r.purpose != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "purpose", r.purpose, "form", "")
+	}
+	if r.tenantId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "tenant_id", r.tenantId, "form", "")
+	}
+	if r.siteId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "site_id", r.siteId, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGrantSharePointSiteAccessRequest struct {
+	ctx                              context.Context
+	ApiService                       *SharePointOnboardingAPIService
+	xApiVersion                      *string
+	sharePointGrantSiteAccessPayload *SharePointGrantSiteAccessPayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiGrantSharePointSiteAccessRequest) XApiVersion(xApiVersion string) ApiGrantSharePointSiteAccessRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiGrantSharePointSiteAccessRequest) SharePointGrantSiteAccessPayload(sharePointGrantSiteAccessPayload SharePointGrantSiteAccessPayload) ApiGrantSharePointSiteAccessRequest {
+	r.sharePointGrantSiteAccessPayload = &sharePointGrantSiteAccessPayload
+	return r
+}
+
+func (r ApiGrantSharePointSiteAccessRequest) Execute() (*SharePointGrantSiteAccessResponse, *http.Response, error) {
+	return r.ApiService.GrantSharePointSiteAccessExecute(r)
+}
+
+/*
+GrantSharePointSiteAccess Grant the configured SharePoint reader Read access on a site using a one-time Microsoft admin authorization
+
+**Required permissions:** `account:admin`
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGrantSharePointSiteAccessRequest
+*/
+func (a *SharePointOnboardingAPIService) GrantSharePointSiteAccess(ctx context.Context) ApiGrantSharePointSiteAccessRequest {
+	return ApiGrantSharePointSiteAccessRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointGrantSiteAccessResponse
+func (a *SharePointOnboardingAPIService) GrantSharePointSiteAccessExecute(r ApiGrantSharePointSiteAccessRequest) (*SharePointGrantSiteAccessResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointGrantSiteAccessResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.GrantSharePointSiteAccess")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/organization/grant-site-access"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.sharePointGrantSiteAccessPayload == nil {
+		return localVarReturnValue, nil, reportError("sharePointGrantSiteAccessPayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.sharePointGrantSiteAccessPayload
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -2311,6 +3583,476 @@ func (a *SharePointOnboardingAPIService) ListSharePointOrganizationsExecute(r Ap
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiListSharePointTrialLibrariesRequest struct {
+	ctx         context.Context
+	ApiService  *SharePointOnboardingAPIService
+	sessionId   *string
+	siteId      *string
+	xApiVersion *string
+}
+
+func (r ApiListSharePointTrialLibrariesRequest) SessionId(sessionId string) ApiListSharePointTrialLibrariesRequest {
+	r.sessionId = &sessionId
+	return r
+}
+
+func (r ApiListSharePointTrialLibrariesRequest) SiteId(siteId string) ApiListSharePointTrialLibrariesRequest {
+	r.siteId = &siteId
+	return r
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiListSharePointTrialLibrariesRequest) XApiVersion(xApiVersion string) ApiListSharePointTrialLibrariesRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiListSharePointTrialLibrariesRequest) Execute() (*SharePointTrialLibrariesResponse, *http.Response, error) {
+	return r.ApiService.ListSharePointTrialLibrariesExecute(r)
+}
+
+/*
+ListSharePointTrialLibraries List document libraries in a SharePoint site for the signed-in Microsoft trial user
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiListSharePointTrialLibrariesRequest
+*/
+func (a *SharePointOnboardingAPIService) ListSharePointTrialLibraries(ctx context.Context) ApiListSharePointTrialLibrariesRequest {
+	return ApiListSharePointTrialLibrariesRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointTrialLibrariesResponse
+func (a *SharePointOnboardingAPIService) ListSharePointTrialLibrariesExecute(r ApiListSharePointTrialLibrariesRequest) (*SharePointTrialLibrariesResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointTrialLibrariesResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.ListSharePointTrialLibraries")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/trial/libraries"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.sessionId == nil {
+		return localVarReturnValue, nil, reportError("sessionId is required and must be specified")
+	}
+	if strlen(*r.sessionId) < 16 {
+		return localVarReturnValue, nil, reportError("sessionId must have at least 16 elements")
+	}
+	if r.siteId == nil {
+		return localVarReturnValue, nil, reportError("siteId is required and must be specified")
+	}
+	if strlen(*r.siteId) < 1 {
+		return localVarReturnValue, nil, reportError("siteId must have at least 1 elements")
+	}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "session_id", r.sessionId, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "site_id", r.siteId, "form", "")
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiListSharePointTrialSitesRequest struct {
+	ctx         context.Context
+	ApiService  *SharePointOnboardingAPIService
+	sessionId   *string
+	xApiVersion *string
+	search      *string
+}
+
+func (r ApiListSharePointTrialSitesRequest) SessionId(sessionId string) ApiListSharePointTrialSitesRequest {
+	r.sessionId = &sessionId
+	return r
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiListSharePointTrialSitesRequest) XApiVersion(xApiVersion string) ApiListSharePointTrialSitesRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiListSharePointTrialSitesRequest) Search(search string) ApiListSharePointTrialSitesRequest {
+	r.search = &search
+	return r
+}
+
+func (r ApiListSharePointTrialSitesRequest) Execute() (*SharePointTrialSitesResponse, *http.Response, error) {
+	return r.ApiService.ListSharePointTrialSitesExecute(r)
+}
+
+/*
+ListSharePointTrialSites List SharePoint sites accessible to the signed-in Microsoft trial user
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiListSharePointTrialSitesRequest
+*/
+func (a *SharePointOnboardingAPIService) ListSharePointTrialSites(ctx context.Context) ApiListSharePointTrialSitesRequest {
+	return ApiListSharePointTrialSitesRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointTrialSitesResponse
+func (a *SharePointOnboardingAPIService) ListSharePointTrialSitesExecute(r ApiListSharePointTrialSitesRequest) (*SharePointTrialSitesResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointTrialSitesResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.ListSharePointTrialSites")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-onboarding/trial/sites"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.sessionId == nil {
+		return localVarReturnValue, nil, reportError("sessionId is required and must be specified")
+	}
+	if strlen(*r.sessionId) < 16 {
+		return localVarReturnValue, nil, reportError("sessionId must have at least 16 elements")
+	}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "session_id", r.sessionId, "form", "")
+	if r.search != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiQuickSearchSharePointLibraryRequest struct {
+	ctx                                 context.Context
+	ApiService                          *SharePointOnboardingAPIService
+	xApiVersion                         *string
+	sharePointLibraryQuickSearchPayload *SharePointLibraryQuickSearchPayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiQuickSearchSharePointLibraryRequest) XApiVersion(xApiVersion string) ApiQuickSearchSharePointLibraryRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiQuickSearchSharePointLibraryRequest) SharePointLibraryQuickSearchPayload(sharePointLibraryQuickSearchPayload SharePointLibraryQuickSearchPayload) ApiQuickSearchSharePointLibraryRequest {
+	r.sharePointLibraryQuickSearchPayload = &sharePointLibraryQuickSearchPayload
+	return r
+}
+
+func (r ApiQuickSearchSharePointLibraryRequest) Execute() (*SharePointLibraryQuickSearchResponse, *http.Response, error) {
+	return r.ApiService.QuickSearchSharePointLibraryExecute(r)
+}
+
+/*
+QuickSearchSharePointLibrary Search indexed documents and extracted properties inside the caller’s trial SharePoint library
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiQuickSearchSharePointLibraryRequest
+*/
+func (a *SharePointOnboardingAPIService) QuickSearchSharePointLibrary(ctx context.Context) ApiQuickSearchSharePointLibraryRequest {
+	return ApiQuickSearchSharePointLibraryRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SharePointLibraryQuickSearchResponse
+func (a *SharePointOnboardingAPIService) QuickSearchSharePointLibraryExecute(r ApiQuickSearchSharePointLibraryRequest) (*SharePointLibraryQuickSearchResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SharePointLibraryQuickSearchResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SharePointOnboardingAPIService.QuickSearchSharePointLibrary")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sharepoint-entry/library-search"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.sharePointLibraryQuickSearchPayload == nil {
+		return localVarReturnValue, nil, reportError("sharePointLibraryQuickSearchPayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.sharePointLibraryQuickSearchPayload
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

@@ -12,7 +12,6 @@ package openapi
 
 import (
 	"encoding/json"
-	"fmt"
 )
 
 // checks if the ConfigureSharePointOrganizationReaderPayload type satisfies the MappedNullable interface at compile time
@@ -20,18 +19,17 @@ var _ MappedNullable = &ConfigureSharePointOrganizationReaderPayload{}
 
 // ConfigureSharePointOrganizationReaderPayload struct for ConfigureSharePointOrganizationReaderPayload
 type ConfigureSharePointOrganizationReaderPayload struct {
-	ClientId string `json:"client_id"`
+	ClientId *string `json:"client_id,omitempty"`
+	// federated uses a customer-owned single-tenant Entra app with OIDC federation; managed uses Vertesia’s multi-tenant reader app consented once by a Microsoft administrator.
+	ReaderKind *string `json:"reader_kind,omitempty"`
 }
-
-type _ConfigureSharePointOrganizationReaderPayload ConfigureSharePointOrganizationReaderPayload
 
 // NewConfigureSharePointOrganizationReaderPayload instantiates a new ConfigureSharePointOrganizationReaderPayload object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConfigureSharePointOrganizationReaderPayload(clientId string) *ConfigureSharePointOrganizationReaderPayload {
+func NewConfigureSharePointOrganizationReaderPayload() *ConfigureSharePointOrganizationReaderPayload {
 	this := ConfigureSharePointOrganizationReaderPayload{}
-	this.ClientId = clientId
 	return &this
 }
 
@@ -43,28 +41,68 @@ func NewConfigureSharePointOrganizationReaderPayloadWithDefaults() *ConfigureSha
 	return &this
 }
 
-// GetClientId returns the ClientId field value
+// GetClientId returns the ClientId field value if set, zero value otherwise.
 func (o *ConfigureSharePointOrganizationReaderPayload) GetClientId() string {
-	if o == nil {
+	if o == nil || IsNil(o.ClientId) {
 		var ret string
 		return ret
 	}
-
-	return o.ClientId
+	return *o.ClientId
 }
 
-// GetClientIdOk returns a tuple with the ClientId field value
+// GetClientIdOk returns a tuple with the ClientId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ConfigureSharePointOrganizationReaderPayload) GetClientIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.ClientId) {
 		return nil, false
 	}
-	return &o.ClientId, true
+	return o.ClientId, true
 }
 
-// SetClientId sets field value
+// HasClientId returns a boolean if a field has been set.
+func (o *ConfigureSharePointOrganizationReaderPayload) HasClientId() bool {
+	if o != nil && !IsNil(o.ClientId) {
+		return true
+	}
+
+	return false
+}
+
+// SetClientId gets a reference to the given string and assigns it to the ClientId field.
 func (o *ConfigureSharePointOrganizationReaderPayload) SetClientId(v string) {
-	o.ClientId = v
+	o.ClientId = &v
+}
+
+// GetReaderKind returns the ReaderKind field value if set, zero value otherwise.
+func (o *ConfigureSharePointOrganizationReaderPayload) GetReaderKind() string {
+	if o == nil || IsNil(o.ReaderKind) {
+		var ret string
+		return ret
+	}
+	return *o.ReaderKind
+}
+
+// GetReaderKindOk returns a tuple with the ReaderKind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConfigureSharePointOrganizationReaderPayload) GetReaderKindOk() (*string, bool) {
+	if o == nil || IsNil(o.ReaderKind) {
+		return nil, false
+	}
+	return o.ReaderKind, true
+}
+
+// HasReaderKind returns a boolean if a field has been set.
+func (o *ConfigureSharePointOrganizationReaderPayload) HasReaderKind() bool {
+	if o != nil && !IsNil(o.ReaderKind) {
+		return true
+	}
+
+	return false
+}
+
+// SetReaderKind gets a reference to the given string and assigns it to the ReaderKind field.
+func (o *ConfigureSharePointOrganizationReaderPayload) SetReaderKind(v string) {
+	o.ReaderKind = &v
 }
 
 func (o ConfigureSharePointOrganizationReaderPayload) MarshalJSON() ([]byte, error) {
@@ -77,50 +115,13 @@ func (o ConfigureSharePointOrganizationReaderPayload) MarshalJSON() ([]byte, err
 
 func (o ConfigureSharePointOrganizationReaderPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["client_id"] = o.ClientId
+	if !IsNil(o.ClientId) {
+		toSerialize["client_id"] = o.ClientId
+	}
+	if !IsNil(o.ReaderKind) {
+		toSerialize["reader_kind"] = o.ReaderKind
+	}
 	return toSerialize, nil
-}
-
-func (o *ConfigureSharePointOrganizationReaderPayload) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"client_id",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err
-	}
-
-	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
-	// A required property that is not nullable cannot be null: it would decode as its zero value.
-	for _, requiredProperty := range []string{"client_id"} {
-		if allProperties[requiredProperty] == nil {
-			return fmt.Errorf("required property %v is null", requiredProperty)
-		}
-	}
-
-	varConfigureSharePointOrganizationReaderPayload := _ConfigureSharePointOrganizationReaderPayload{}
-
-	err = json.Unmarshal(data, &varConfigureSharePointOrganizationReaderPayload)
-
-	if err != nil {
-		return err
-	}
-
-	*o = ConfigureSharePointOrganizationReaderPayload(varConfigureSharePointOrganizationReaderPayload)
-
-	return err
 }
 
 type NullableConfigureSharePointOrganizationReaderPayload struct {

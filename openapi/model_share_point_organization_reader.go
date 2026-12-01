@@ -20,10 +20,11 @@ var _ MappedNullable = &SharePointOrganizationReader{}
 
 // SharePointOrganizationReader struct for SharePointOrganizationReader
 type SharePointOrganizationReader struct {
-	ClientId string `json:"client_id"`
-	Issuer   string `json:"issuer"`
-	Subject  string `json:"subject"`
-	Audience string `json:"audience"`
+	ClientId   string  `json:"client_id"`
+	ReaderKind *string `json:"reader_kind,omitempty"`
+	Issuer     *string `json:"issuer,omitempty"`
+	Subject    *string `json:"subject,omitempty"`
+	Audience   *string `json:"audience,omitempty"`
 }
 
 type _SharePointOrganizationReader SharePointOrganizationReader
@@ -32,12 +33,9 @@ type _SharePointOrganizationReader SharePointOrganizationReader
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSharePointOrganizationReader(clientId string, issuer string, subject string, audience string) *SharePointOrganizationReader {
+func NewSharePointOrganizationReader(clientId string) *SharePointOrganizationReader {
 	this := SharePointOrganizationReader{}
 	this.ClientId = clientId
-	this.Issuer = issuer
-	this.Subject = subject
-	this.Audience = audience
 	return &this
 }
 
@@ -73,76 +71,132 @@ func (o *SharePointOrganizationReader) SetClientId(v string) {
 	o.ClientId = v
 }
 
-// GetIssuer returns the Issuer field value
-func (o *SharePointOrganizationReader) GetIssuer() string {
-	if o == nil {
+// GetReaderKind returns the ReaderKind field value if set, zero value otherwise.
+func (o *SharePointOrganizationReader) GetReaderKind() string {
+	if o == nil || IsNil(o.ReaderKind) {
 		var ret string
 		return ret
 	}
-
-	return o.Issuer
+	return *o.ReaderKind
 }
 
-// GetIssuerOk returns a tuple with the Issuer field value
+// GetReaderKindOk returns a tuple with the ReaderKind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SharePointOrganizationReader) GetReaderKindOk() (*string, bool) {
+	if o == nil || IsNil(o.ReaderKind) {
+		return nil, false
+	}
+	return o.ReaderKind, true
+}
+
+// HasReaderKind returns a boolean if a field has been set.
+func (o *SharePointOrganizationReader) HasReaderKind() bool {
+	if o != nil && !IsNil(o.ReaderKind) {
+		return true
+	}
+
+	return false
+}
+
+// SetReaderKind gets a reference to the given string and assigns it to the ReaderKind field.
+func (o *SharePointOrganizationReader) SetReaderKind(v string) {
+	o.ReaderKind = &v
+}
+
+// GetIssuer returns the Issuer field value if set, zero value otherwise.
+func (o *SharePointOrganizationReader) GetIssuer() string {
+	if o == nil || IsNil(o.Issuer) {
+		var ret string
+		return ret
+	}
+	return *o.Issuer
+}
+
+// GetIssuerOk returns a tuple with the Issuer field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *SharePointOrganizationReader) GetIssuerOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Issuer) {
 		return nil, false
 	}
-	return &o.Issuer, true
+	return o.Issuer, true
 }
 
-// SetIssuer sets field value
+// HasIssuer returns a boolean if a field has been set.
+func (o *SharePointOrganizationReader) HasIssuer() bool {
+	if o != nil && !IsNil(o.Issuer) {
+		return true
+	}
+
+	return false
+}
+
+// SetIssuer gets a reference to the given string and assigns it to the Issuer field.
 func (o *SharePointOrganizationReader) SetIssuer(v string) {
-	o.Issuer = v
+	o.Issuer = &v
 }
 
-// GetSubject returns the Subject field value
+// GetSubject returns the Subject field value if set, zero value otherwise.
 func (o *SharePointOrganizationReader) GetSubject() string {
-	if o == nil {
+	if o == nil || IsNil(o.Subject) {
 		var ret string
 		return ret
 	}
-
-	return o.Subject
+	return *o.Subject
 }
 
-// GetSubjectOk returns a tuple with the Subject field value
+// GetSubjectOk returns a tuple with the Subject field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *SharePointOrganizationReader) GetSubjectOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Subject) {
 		return nil, false
 	}
-	return &o.Subject, true
+	return o.Subject, true
 }
 
-// SetSubject sets field value
+// HasSubject returns a boolean if a field has been set.
+func (o *SharePointOrganizationReader) HasSubject() bool {
+	if o != nil && !IsNil(o.Subject) {
+		return true
+	}
+
+	return false
+}
+
+// SetSubject gets a reference to the given string and assigns it to the Subject field.
 func (o *SharePointOrganizationReader) SetSubject(v string) {
-	o.Subject = v
+	o.Subject = &v
 }
 
-// GetAudience returns the Audience field value
+// GetAudience returns the Audience field value if set, zero value otherwise.
 func (o *SharePointOrganizationReader) GetAudience() string {
-	if o == nil {
+	if o == nil || IsNil(o.Audience) {
 		var ret string
 		return ret
 	}
-
-	return o.Audience
+	return *o.Audience
 }
 
-// GetAudienceOk returns a tuple with the Audience field value
+// GetAudienceOk returns a tuple with the Audience field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *SharePointOrganizationReader) GetAudienceOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Audience) {
 		return nil, false
 	}
-	return &o.Audience, true
+	return o.Audience, true
 }
 
-// SetAudience sets field value
+// HasAudience returns a boolean if a field has been set.
+func (o *SharePointOrganizationReader) HasAudience() bool {
+	if o != nil && !IsNil(o.Audience) {
+		return true
+	}
+
+	return false
+}
+
+// SetAudience gets a reference to the given string and assigns it to the Audience field.
 func (o *SharePointOrganizationReader) SetAudience(v string) {
-	o.Audience = v
+	o.Audience = &v
 }
 
 func (o SharePointOrganizationReader) MarshalJSON() ([]byte, error) {
@@ -156,9 +210,18 @@ func (o SharePointOrganizationReader) MarshalJSON() ([]byte, error) {
 func (o SharePointOrganizationReader) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["client_id"] = o.ClientId
-	toSerialize["issuer"] = o.Issuer
-	toSerialize["subject"] = o.Subject
-	toSerialize["audience"] = o.Audience
+	if !IsNil(o.ReaderKind) {
+		toSerialize["reader_kind"] = o.ReaderKind
+	}
+	if !IsNil(o.Issuer) {
+		toSerialize["issuer"] = o.Issuer
+	}
+	if !IsNil(o.Subject) {
+		toSerialize["subject"] = o.Subject
+	}
+	if !IsNil(o.Audience) {
+		toSerialize["audience"] = o.Audience
+	}
 	return toSerialize, nil
 }
 
@@ -168,9 +231,6 @@ func (o *SharePointOrganizationReader) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"client_id",
-		"issuer",
-		"subject",
-		"audience",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -188,7 +248,7 @@ func (o *SharePointOrganizationReader) UnmarshalJSON(data []byte) (err error) {
 	}
 
 	// A required property that is not nullable cannot be null: it would decode as its zero value.
-	for _, requiredProperty := range []string{"client_id", "issuer", "subject", "audience"} {
+	for _, requiredProperty := range []string{"client_id"} {
 		if allProperties[requiredProperty] == nil {
 			return fmt.Errorf("required property %v is null", requiredProperty)
 		}
