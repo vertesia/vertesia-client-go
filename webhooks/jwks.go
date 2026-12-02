@@ -88,6 +88,8 @@ const (
 	// key set while new fetches fail. Past it, a removed key would otherwise stay trusted.
 	DefaultJWKSMaxStale = 24 * time.Hour
 	maxJWKSBytes        = 1 << 20
+	// fetchTimeout bounds a fetch that no caller waits for any more.
+	fetchTimeout = 30 * time.Second
 )
 
 // JWKSProviderOptions configure a JWKSProvider. Every field is optional.
@@ -100,7 +102,7 @@ type JWKSProviderOptions struct {
 	Fetch JWKSFetcher
 	// CacheTTL defaults to DefaultJWKSCacheTTL.
 	CacheTTL time.Duration
-	// MinRefreshInterval defaults to DefaultJWKSMinRefreshInterval; it is never more than CacheTTL.
+	// MinRefreshInterval defaults to DefaultJWKSMinRefreshInterval.
 	MinRefreshInterval time.Duration
 	// MaxStale defaults to DefaultJWKSMaxStale; it is never less than CacheTTL.
 	MaxStale time.Duration
@@ -163,8 +165,6 @@ func NewJWKSProvider(jwksURL string, opts *JWKSProviderOptions) *JWKSProvider {
 	if provider.maxStale <= 0 {
 		provider.maxStale = DefaultJWKSMaxStale
 	}
-	// A refresh never returns a key set older than the cache TTL, hence than MaxStale.
-	provider.minRefreshInterval = min(provider.minRefreshInterval, provider.ttl)
 	provider.maxStale = max(provider.maxStale, provider.ttl)
 	if provider.now == nil {
 		provider.now = time.Now
@@ -205,14 +205,16 @@ func httpFetcher(client *http.Client, jwksURL string) JWKSFetcher {
 	checked := *client
 	next := client.CheckRedirect
 	checked.CheckRedirect = func(request *http.Request, via []*http.Request) error {
+		if next != nil {
+			if err := next(request, via); err != nil {
+				return err
+			}
+		} else if len(via) >= 10 {
+			return errors.New("webhooks: the JWKS redirected too many times")
+		}
+		// Checked after the caller's hook, which may rewrite the destination.
 		if !trustedURL(request.URL, allowLoopbackHTTP) {
 			return errors.New("webhooks: the JWKS redirected to a URL that does not use HTTPS")
-		}
-		if next != nil {
-			return next(request, via)
-		}
-		if len(via) >= 10 {
-			return errors.New("webhooks: the JWKS redirected too many times")
 		}
 		return nil
 	}
@@ -266,7 +268,7 @@ func (p *JWKSProvider) Refresh(ctx context.Context) (*JWKS, error) {
 }
 
 func (p *JWKSProvider) get(ctx context.Context, refresh bool) (*JWKS, error) {
-	if jwks, ok := p.cached(refresh); ok {
+	if jwks, ok := p.fresh(refresh); ok {
 		return jwks, nil
 	}
 	if !refresh {
@@ -284,49 +286,66 @@ func (p *JWKSProvider) get(ctx context.Context, refresh bool) (*JWKS, error) {
 	} else if err := p.acquire(ctx); err != nil {
 		return nil, err
 	}
-	defer func() { <-p.fetching }()
+	release := true
+	defer func() {
+		if release {
+			<-p.fetching
+		}
+	}()
 
 	// Another caller may have fetched while this one waited.
-	if jwks, ok := p.cached(refresh); ok {
+	if jwks, ok := p.fresh(refresh); ok {
 		return jwks, nil
 	}
 	p.mu.Lock()
-	recent := !p.attemptedAt.IsZero() && p.now().Sub(p.attemptedAt) < p.minRefreshInterval
-	if recent {
-		jwks, err := p.jwks, p.fetchErr
+	if !p.attemptedAt.IsZero() && p.now().Sub(p.attemptedAt) < p.minRefreshInterval {
+		// No new attempt yet. A refresh reports the error of the last one, so that the receiver
+		// answers with a 5xx and Vertesia retries.
+		err := p.fetchErr
 		p.mu.Unlock()
-		if refresh {
-			if err != nil {
-				return nil, err
-			}
-			return jwks, nil
+		if refresh && err != nil {
+			return nil, err
 		}
 		return p.usable()
 	}
-	previousAttempt := p.attemptedAt
 	p.attemptedAt = p.now()
 	p.mu.Unlock()
 
-	jwks, err := p.load(ctx)
-	p.mu.Lock()
-	if err != nil && ctx.Err() != nil {
-		// The caller gave up: that says nothing of the STS, so the next caller may fetch at once.
-		p.attemptedAt = previousAttempt
-	} else {
+	// The fetch is shared: it runs to its end, within fetchTimeout, even when this caller gives up,
+	// so that a caller that disconnects can neither waste the attempt nor bypass the rate limit.
+	release = false
+	done := make(chan fetchResult, 1)
+	go func() {
+		defer func() { <-p.fetching }()
+		fetchCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), fetchTimeout)
+		defer cancel()
+		jwks, err := p.load(fetchCtx)
+		p.mu.Lock()
 		p.fetchErr = err
+		if err == nil {
+			p.jwks = jwks
+			p.fetchedAt = p.now()
+		}
+		p.mu.Unlock()
+		done <- fetchResult{jwks, err}
+	}()
+	select {
+	case result := <-done:
+		if result.err == nil || refresh {
+			return result.jwks, result.err
+		}
+		if stale, err := p.usable(); err == nil {
+			return stale, nil
+		}
+		return nil, result.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
 	}
-	if err == nil {
-		p.jwks = jwks
-		p.fetchedAt = p.now()
-	}
-	p.mu.Unlock()
-	if err == nil || refresh {
-		return jwks, err
-	}
-	if stale, staleErr := p.usable(); staleErr == nil {
-		return stale, nil
-	}
-	return nil, err
+}
+
+type fetchResult struct {
+	jwks *JWKS
+	err  error
 }
 
 func (p *JWKSProvider) acquire(ctx context.Context) error {
@@ -338,19 +357,19 @@ func (p *JWKSProvider) acquire(ctx context.Context) error {
 	}
 }
 
-// cached returns the key set when it can be used without fetching: younger than the cache TTL,
-// or, for a refresh, than the minimum refresh interval.
-func (p *JWKSProvider) cached(refresh bool) (*JWKS, bool) {
+// fresh returns the key set when it can be used without fetching: younger than the cache TTL, or,
+// for a refresh, fetched successfully less than MinRefreshInterval ago (and younger than MaxStale).
+func (p *JWKSProvider) fresh(refresh bool) (*JWKS, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.jwks == nil {
 		return nil, false
 	}
-	limit := p.ttl
+	age := p.now().Sub(p.fetchedAt)
 	if refresh {
-		limit = p.minRefreshInterval
+		return p.jwks, p.fetchErr == nil && age < p.minRefreshInterval && age < p.maxStale
 	}
-	return p.jwks, p.now().Sub(p.fetchedAt) < limit
+	return p.jwks, age < p.ttl
 }
 
 // usable returns the key set while it is younger than MaxStale, else the error of the last fetch.

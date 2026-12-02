@@ -265,7 +265,8 @@ func checkTimestamp(value string, now time.Time, tolerance time.Duration) (int64
 	if now.IsZero() {
 		now = time.Now()
 	}
-	if tolerance <= 0 {
+	// Zero means the default; a negative tolerance (a configuration error) accepts nothing.
+	if tolerance == 0 {
 		tolerance = DefaultTolerance
 	}
 	difference := now.Unix() - timestamp

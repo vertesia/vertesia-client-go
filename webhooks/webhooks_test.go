@@ -497,25 +497,65 @@ func TestJWKSProviderChecksEveryRedirectHop(t *testing.T) {
 	}
 }
 
-func TestJWKSProviderCancelledFetchIsNotAnAttempt(t *testing.T) {
+func TestJWKSProviderFetchOutlivesItsCaller(t *testing.T) {
 	key := newSigner(t, "sts:1")
 	var fetches atomic.Int32
+	release := make(chan struct{})
 	provider := NewJWKSProvider("", &JWKSProviderOptions{
 		Fetch: func(ctx context.Context) ([]byte, error) {
 			fetches.Add(1)
+			<-release
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
 			return jwksJSON(t, key), nil
 		},
 	})
-	cancelled, cancel := context.WithCancel(context.Background())
-	cancel()
-	if _, err := provider.Keys(cancelled); err == nil {
-		t.Fatal("error expected")
+	// The caller gives up; the fetch goes on, and the next caller gets its result.
+	gone, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
+	defer cancel()
+	if _, err := provider.Keys(gone); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("error: %v", err)
 	}
-	if _, err := provider.Keys(context.Background()); err != nil || fetches.Load() != 2 {
+	close(release)
+	if _, err := provider.Keys(context.Background()); err != nil || fetches.Load() != 1 {
 		t.Fatalf("%v, %d fetches", err, fetches.Load())
+	}
+}
+
+func TestJWKSProviderShortTTLKeepsTheRateLimit(t *testing.T) {
+	key := newSigner(t, "sts:1")
+	var fetches atomic.Int32
+	c := &clock{now: time.Unix(1_800_000_000, 0)}
+	provider := NewJWKSProvider("", &JWKSProviderOptions{
+		Fetch: func(context.Context) ([]byte, error) {
+			fetches.Add(1)
+			return jwksJSON(t, key), nil
+		},
+		CacheTTL: time.Nanosecond,
+		Now:      c.Now,
+	})
+	for range 3 {
+		c.now = c.now.Add(time.Second)
+		if _, err := provider.Keys(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := provider.Refresh(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if fetches.Load() != 1 {
+		t.Fatalf("%d fetches, want 1", fetches.Load())
+	}
+}
+
+func TestNegativeToleranceAcceptsNothing(t *testing.T) {
+	vectors, _ := loadVectors(t)
+	vector := vectors.HMACSignature[0]
+	result := VerifyHMACSignature(vector.Secret, []byte(vector.Body), rawHeader(vector.Headers),
+		HMACOptions{Now: time.Unix(vector.Now, 0), Tolerance: -time.Second})
+	if result.Reason != ReasonTimestampOutOfTolerance {
+		t.Fatalf("%+v", result)
 	}
 }
 
