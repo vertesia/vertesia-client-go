@@ -95,6 +95,8 @@ func invalid(reason Reason) Result {
 type KeyOptions struct {
 	// ExpectedProjectID rejects a request signed for another project. Strongly recommended:
 	// every Vertesia project's webhooks are signed by the same regional key.
+	// An empty string skips the check: when you read the ID from configuration, refuse to start
+	// without it.
 	ExpectedProjectID string
 	// ExpectedAccountID rejects a request signed for another account.
 	ExpectedAccountID string
@@ -187,7 +189,7 @@ type HMACOptions struct {
 // VerifyHMACSignature verifies the HMAC signature of a delivery of a signed event subscription:
 // X-Vertesia-Signature is "v1=" and the hex HMAC-SHA256, keyed by the subscription signing secret
 // exactly as Vertesia showed it (whsec_ prefix included), of
-// "<X-Vertesia-Timestamp>.<X-Vertesia-Delivery-Id>.<raw body>".
+// "<X-Vertesia-Timestamp>.<X-Vertesia-Delivery-Id>.<raw body>". An empty secret never verifies.
 func VerifyHMACSignature(secret string, body []byte, header http.Header, opts HMACOptions) Result {
 	signatureHeader := headerValue(header, HeaderHMACSignature)
 	timestampHeader := headerValue(header, HeaderHMACTimestamp)
@@ -202,6 +204,11 @@ func VerifyHMACSignature(secret string, body []byte, header http.Header, opts HM
 	timestamp, reason := checkTimestamp(timestampHeader, opts.Now, opts.Tolerance)
 	if reason != "" {
 		return invalid(reason)
+	}
+	// No secret means a misconfigured receiver: never verify with an empty key. A delivery id never
+	// holds a dot, and one would make the boundary between it and the body ambiguous.
+	if secret == "" || strings.Contains(deliveryID, ".") {
+		return invalid(ReasonInvalidSignature)
 	}
 	provided, err := hex.DecodeString(signature)
 	if err != nil {

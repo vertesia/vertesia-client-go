@@ -4,15 +4,20 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strconv"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -301,19 +306,166 @@ func TestJWKSProviderCache(t *testing.T) {
 	if err != nil || jwks.find("sts:1") == nil || fetches.Load() != 2 {
 		t.Fatalf("stale keys: %v, %d fetches", err, fetches.Load())
 	}
-	// A failed refresh is an error, so that the receiver answers with a 5xx and Vertesia retries.
-	if _, err := provider.Refresh(ctx); err == nil {
-		t.Fatal("refresh error expected")
+	// A refresh right after the failed fetch does not fetch again, and reports its error, so that
+	// the receiver answers with a 5xx and Vertesia retries.
+	if _, err := provider.Refresh(ctx); err == nil || fetches.Load() != 2 {
+		t.Fatalf("refresh: %v, %d fetches", err, fetches.Load())
+	}
+	c.now = c.now.Add(DefaultJWKSMinRefreshInterval)
+	if _, err := provider.Refresh(ctx); err == nil || fetches.Load() != 3 {
+		t.Fatalf("refresh: %v, %d fetches", err, fetches.Load())
+	}
+
+	// Past MaxStale, the key set is no longer used.
+	c.now = c.now.Add(DefaultJWKSMaxStale)
+	if _, err := provider.Keys(ctx); err == nil || fetches.Load() != 4 {
+		t.Fatalf("expired keys: %v, %d fetches", err, fetches.Load())
 	}
 }
 
-func TestJWKSProviderFirstFetchError(t *testing.T) {
+func TestJWKSProviderRateLimitsFailedFetches(t *testing.T) {
+	var fetches atomic.Int32
+	c := &clock{now: time.Unix(1_800_000_000, 0)}
 	provider := NewJWKSProvider("", &JWKSProviderOptions{
-		Fetch: func(context.Context) ([]byte, error) { return []byte(`{"not":"a jwks"}`), nil },
+		Fetch: func(context.Context) ([]byte, error) {
+			fetches.Add(1)
+			return []byte(`{"not":"a jwks"}`), nil
+		},
+		Now: c.Now,
 	})
-	verifier := &Verifier{Keys: provider}
-	if _, err := verifier.Verify(context.Background(), nil, http.Header{}); err == nil {
+	ctx := context.Background()
+	for range 3 {
+		if _, err := provider.Keys(ctx); err == nil {
+			t.Fatal("error expected")
+		}
+		if _, err := provider.Refresh(ctx); err == nil {
+			t.Fatal("error expected")
+		}
+	}
+	if fetches.Load() != 1 {
+		t.Fatalf("%d fetches, want 1", fetches.Load())
+	}
+	c.now = c.now.Add(DefaultJWKSMinRefreshInterval)
+	if _, err := provider.Keys(ctx); err == nil || fetches.Load() != 2 {
+		t.Fatalf("%v, %d fetches", err, fetches.Load())
+	}
+}
+
+func TestVerifierChecksHeadersBeforeFetching(t *testing.T) {
+	var fetches atomic.Int32
+	key := newSigner(t, "sts:1")
+	verifier := &Verifier{
+		Keys: NewJWKSProvider("", &JWKSProviderOptions{
+			Fetch: func(context.Context) ([]byte, error) {
+				fetches.Add(1)
+				return nil, errors.New("unavailable")
+			},
+		}),
+		ExpectedProjectID: "project-1",
+	}
+	body := []byte("{}")
+	result, err := verifier.Verify(context.Background(), body, http.Header{})
+	if err != nil || result.Reason != ReasonMissingHeader {
+		t.Fatalf("%+v %v", result, err)
+	}
+	other := &Verifier{Keys: verifier.Keys, ExpectedProjectID: "project-2"}
+	result, err = other.Verify(context.Background(), body, key.sign(t, body, time.Now()))
+	if err != nil || result.Reason != ReasonProjectMismatch || fetches.Load() != 0 {
+		t.Fatalf("%+v %v, %d fetches", result, err, fetches.Load())
+	}
+	// A well-formed request needs the key set: its fetch error is returned.
+	if _, err := verifier.Verify(context.Background(), body, key.sign(t, body, time.Now())); err == nil {
 		t.Fatal("error expected")
+	}
+}
+
+func TestJWKSProviderServesCacheDuringRefresh(t *testing.T) {
+	key := newSigner(t, "sts:1")
+	c := &clock{now: time.Unix(1_800_000_000, 0)}
+	var mu sync.Mutex
+	block := make(chan struct{})
+	entered := make(chan struct{})
+	first := true
+	provider := NewJWKSProvider("", &JWKSProviderOptions{
+		Fetch: func(context.Context) ([]byte, error) {
+			mu.Lock()
+			wait := !first
+			first = false
+			mu.Unlock()
+			if wait {
+				close(entered)
+				<-block
+			}
+			return jwksJSON(t, key), nil
+		},
+		Now: func() time.Time {
+			mu.Lock()
+			defer mu.Unlock()
+			return c.now
+		},
+	})
+	ctx := context.Background()
+	if _, err := provider.Keys(ctx); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	c.now = c.now.Add(DefaultJWKSMinRefreshInterval)
+	mu.Unlock()
+	done := make(chan error)
+	go func() {
+		_, err := provider.Refresh(ctx)
+		done <- err
+	}()
+	<-entered
+	// While the refresh waits on the STS, the cached key set is still served at once.
+	for range 100 {
+		if _, err := provider.Keys(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A second refresh waits for the first, and honors its context.
+	waiting, cancel := context.WithTimeout(ctx, 10*time.Millisecond)
+	defer cancel()
+	if _, err := provider.Refresh(waiting); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("refresh: %v", err)
+	}
+	close(block)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestJWKSProviderRequiresHTTPS(t *testing.T) {
+	provider := NewSTSJWKSProvider("http://sts.example.com", nil)
+	if _, err := provider.Keys(context.Background()); err == nil || !strings.Contains(err.Error(), "HTTPS") {
+		t.Fatalf("error: %v", err)
+	}
+	for raw, want := range map[string]bool{
+		"https://sts.us1.vertesia.io": true,
+		"http://127.0.0.1:8080":       true,
+		"http://[::1]:8080":           true,
+		"http://localhost":            true,
+		"http://sts.us1.vertesia.io":  false,
+		"ftp://127.0.0.1":             false,
+	} {
+		u, _ := url.Parse(raw)
+		if trustedURL(u) != want {
+			t.Errorf("trustedURL(%s) != %v", raw, want)
+		}
+	}
+}
+
+func TestHMACEmptySecret(t *testing.T) {
+	body := []byte("{}")
+	mac := hmac.New(sha256.New, nil)
+	mac.Write([]byte("1800000000.delivery-1.{}"))
+	header := http.Header{}
+	header.Set(HeaderHMACSignature, "v1="+hex.EncodeToString(mac.Sum(nil)))
+	header.Set(HeaderHMACTimestamp, "1800000000")
+	header.Set(HeaderDeliveryID, "delivery-1")
+	result := VerifyHMACSignature("", body, header, HMACOptions{Now: time.Unix(1_800_000_000, 0)})
+	if result.Valid || result.Reason != ReasonInvalidSignature {
+		t.Fatalf("%+v", result)
 	}
 }
 

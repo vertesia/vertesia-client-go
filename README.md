@@ -341,6 +341,10 @@ Every webhook Vertesia sends, event-subscription deliveries and workflow notific
 `webhooks` package verifies that signature with the public keys the STS publishes; it needs no
 secret and uses only the standard library.
 
+Requests sent before your region signs webhooks carry no signature headers and fail with
+`missing_header`: check that your deliveries carry `X-Vertesia-Webhook-Signature` before you turn
+the check on.
+
 ```go
 import "github.com/vertesia/vertesia-client-go/webhooks"
 
@@ -374,7 +378,9 @@ http.HandleFunc("/vertesia/webhook", func(w http.ResponseWriter, r *http.Request
   signed by the same regional key, so a valid signature alone only proves the request came from Vertesia.
 - Timestamps more than 15 minutes from your clock are rejected; set `Tolerance` to change that.
 - `NewSTSJWKSProvider` caches the key set for an hour and fetches it again when a request names a key
-  it does not know (the STS rotates its keys), at most once every 30 seconds. Use the STS of your
+  it does not know (the STS rotates its keys), at most once every 30 seconds, failed attempts included. While the STS cannot be reached it keeps using
+  the last key set for up to 24 hours. It reads the key set over HTTPS only (or plain HTTP to a
+  loopback address). Use the STS of your
   region, such as `https://sts.us1.vertesia.io`. Pass `JWKSProviderOptions.Fetch`, or use
   `webhooks.StaticKeys`, to supply the key set yourself in tests.
 

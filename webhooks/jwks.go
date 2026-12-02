@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -78,15 +80,20 @@ type JWKSFetcher func(ctx context.Context) ([]byte, error)
 const (
 	// DefaultJWKSCacheTTL is how long a JWKSProvider keeps a key set before fetching it again.
 	DefaultJWKSCacheTTL = time.Hour
-	// DefaultJWKSMinRefreshInterval is the least time between two fetches of a JWKSProvider, so
-	// that requests naming unknown keys cannot make it fetch the key set on every request.
+	// DefaultJWKSMinRefreshInterval is the least time between two fetch attempts of a JWKSProvider,
+	// failed or not, so that requests naming unknown keys, or an unreachable STS, cannot make it
+	// fetch the key set on every request.
 	DefaultJWKSMinRefreshInterval = 30 * time.Second
-	maxJWKSBytes                  = 1 << 20
+	// DefaultJWKSMaxStale is how long after its last successful fetch a JWKSProvider keeps using a
+	// key set while new fetches fail. Past it, a removed key would otherwise stay trusted.
+	DefaultJWKSMaxStale = 24 * time.Hour
+	maxJWKSBytes        = 1 << 20
 )
 
 // JWKSProviderOptions configure a JWKSProvider. Every field is optional.
 type JWKSProviderOptions struct {
-	// HTTPClient fetches the key set. Defaults to a client with a 10-second timeout.
+	// HTTPClient fetches the key set. Defaults to a client with a 10-second timeout. Whatever the
+	// client, the key set is only read over HTTPS, or plain HTTP to a loopback address.
 	HTTPClient *http.Client
 	// Fetch replaces the HTTP fetch, for tests or a custom transport.
 	Fetch JWKSFetcher
@@ -94,23 +101,35 @@ type JWKSProviderOptions struct {
 	CacheTTL time.Duration
 	// MinRefreshInterval defaults to DefaultJWKSMinRefreshInterval.
 	MinRefreshInterval time.Duration
+	// MaxStale defaults to DefaultJWKSMaxStale; it is never less than CacheTTL.
+	MaxStale time.Duration
 	// Now defaults to time.Now.
 	Now func() time.Time
 }
 
 // JWKSProvider is a KeySource that fetches the STS JWKS and caches it. It fetches the key set
 // again when the cache expires, and when a request names an unknown key (the STS rotates its
-// keys), at most once per MinRefreshInterval. When a scheduled fetch fails, it keeps serving the
-// key set it has. It is safe for concurrent use.
+// keys), at most once per MinRefreshInterval, failed attempts included. When a scheduled fetch
+// fails, it keeps serving the key set it has for up to MaxStale after its last successful fetch.
+// Reading a cached key set never waits for a fetch in progress. It is safe for concurrent use.
+//
+// The key sets it returns are shared: do not modify them.
 type JWKSProvider struct {
 	fetch              JWKSFetcher
 	ttl                time.Duration
 	minRefreshInterval time.Duration
+	maxStale           time.Duration
 	now                func() time.Time
 
-	mu        sync.Mutex
-	jwks      *JWKS
-	fetchedAt time.Time
+	// fetching holds a token while a fetch runs, so that fetches are serialized and waiting for
+	// one honors the context.
+	fetching chan struct{}
+
+	mu          sync.Mutex
+	jwks        *JWKS
+	fetchedAt   time.Time // last successful fetch
+	attemptedAt time.Time // last fetch attempt, failed or not
+	fetchErr    error     // error of the last attempt, nil when it succeeded
 }
 
 // NewJWKSProvider returns a provider of the key set at jwksURL, such as
@@ -123,7 +142,9 @@ func NewJWKSProvider(jwksURL string, opts *JWKSProviderOptions) *JWKSProvider {
 		fetch:              opts.Fetch,
 		ttl:                opts.CacheTTL,
 		minRefreshInterval: opts.MinRefreshInterval,
+		maxStale:           opts.MaxStale,
 		now:                opts.Now,
+		fetching:           make(chan struct{}, 1),
 	}
 	if provider.fetch == nil {
 		client := opts.HTTPClient
@@ -138,6 +159,10 @@ func NewJWKSProvider(jwksURL string, opts *JWKSProviderOptions) *JWKSProvider {
 	if provider.minRefreshInterval <= 0 {
 		provider.minRefreshInterval = DefaultJWKSMinRefreshInterval
 	}
+	if provider.maxStale <= 0 {
+		provider.maxStale = DefaultJWKSMaxStale
+	}
+	provider.maxStale = max(provider.maxStale, provider.ttl)
 	if provider.now == nil {
 		provider.now = time.Now
 	}
@@ -149,11 +174,31 @@ func NewSTSJWKSProvider(stsURL string, opts *JWKSProviderOptions) *JWKSProvider 
 	return NewJWKSProvider(strings.TrimRight(stsURL, "/")+"/.well-known/jwks.json", opts)
 }
 
+// trustedURL reports whether a key set may be read from u: over HTTPS, or plain HTTP to a
+// loopback address for local tests.
+func trustedURL(u *url.URL) bool {
+	switch u.Scheme {
+	case "https":
+		return true
+	case "http":
+		host := u.Hostname()
+		if host == "localhost" {
+			return true
+		}
+		ip := net.ParseIP(host)
+		return ip != nil && ip.IsLoopback()
+	}
+	return false
+}
+
 func httpFetcher(client *http.Client, jwksURL string) JWKSFetcher {
 	return func(ctx context.Context) ([]byte, error) {
 		request, err := http.NewRequestWithContext(ctx, http.MethodGet, jwksURL, nil)
 		if err != nil {
 			return nil, fmt.Errorf("webhooks: JWKS request: %w", err)
+		}
+		if !trustedURL(request.URL) {
+			return nil, fmt.Errorf("webhooks: the JWKS URL must use HTTPS: %s", jwksURL)
 		}
 		request.Header.Set("Accept", "application/json")
 		response, err := client.Do(request)
@@ -161,12 +206,19 @@ func httpFetcher(client *http.Client, jwksURL string) JWKSFetcher {
 			return nil, fmt.Errorf("webhooks: fetch JWKS: %w", err)
 		}
 		defer response.Body.Close()
+		// A redirect must not downgrade the key set to an unauthenticated connection.
+		if !trustedURL(response.Request.URL) {
+			return nil, fmt.Errorf("webhooks: the JWKS was redirected to %s", response.Request.URL.Redacted())
+		}
 		if response.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("webhooks: fetch JWKS: HTTP %d", response.StatusCode)
 		}
-		data, err := io.ReadAll(io.LimitReader(response.Body, maxJWKSBytes))
+		data, err := io.ReadAll(io.LimitReader(response.Body, maxJWKSBytes+1))
 		if err != nil {
 			return nil, fmt.Errorf("webhooks: read JWKS: %w", err)
+		}
+		if len(data) > maxJWKSBytes {
+			return nil, errors.New("webhooks: the JWKS is too large")
 		}
 		return data, nil
 	}
@@ -174,29 +226,108 @@ func httpFetcher(client *http.Client, jwksURL string) JWKSFetcher {
 
 // Keys returns the cached key set, fetching it when there is none or it expired.
 func (p *JWKSProvider) Keys(ctx context.Context) (*JWKS, error) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.jwks != nil && p.now().Sub(p.fetchedAt) < p.ttl {
-		return p.jwks, nil
-	}
-	jwks, err := p.load(ctx)
-	if err != nil {
-		if p.jwks != nil {
-			return p.jwks, nil
-		}
-		return nil, err
-	}
-	return jwks, nil
+	return p.get(ctx, false)
 }
 
-// Refresh fetches the key set again, unless the last fetch is more recent than MinRefreshInterval.
+// Refresh fetches the key set again, unless the last attempt is more recent than
+// MinRefreshInterval. It returns an error when that attempt failed.
 func (p *JWKSProvider) Refresh(ctx context.Context) (*JWKS, error) {
+	return p.get(ctx, true)
+}
+
+func (p *JWKSProvider) get(ctx context.Context, refresh bool) (*JWKS, error) {
+	if jwks, ok := p.cached(refresh); ok {
+		return jwks, nil
+	}
+	if !refresh {
+		// While another caller fetches, serve the expired key set rather than wait.
+		select {
+		case p.fetching <- struct{}{}:
+		default:
+			if jwks, err := p.usable(); err == nil {
+				return jwks, nil
+			}
+			if err := p.acquire(ctx); err != nil {
+				return nil, err
+			}
+		}
+	} else if err := p.acquire(ctx); err != nil {
+		return nil, err
+	}
+	defer func() { <-p.fetching }()
+
+	// Another caller may have fetched while this one waited.
+	if jwks, ok := p.cached(refresh); ok {
+		return jwks, nil
+	}
+	p.mu.Lock()
+	recent := !p.attemptedAt.IsZero() && p.now().Sub(p.attemptedAt) < p.minRefreshInterval
+	if recent {
+		jwks, err := p.jwks, p.fetchErr
+		p.mu.Unlock()
+		if refresh {
+			if err != nil {
+				return nil, err
+			}
+			return jwks, nil
+		}
+		return p.usable()
+	}
+	p.attemptedAt = p.now()
+	p.mu.Unlock()
+
+	jwks, err := p.load(ctx)
+	p.mu.Lock()
+	p.fetchErr = err
+	if err == nil {
+		p.jwks = jwks
+		p.fetchedAt = p.now()
+	}
+	p.mu.Unlock()
+	if err == nil || refresh {
+		return jwks, err
+	}
+	if stale, staleErr := p.usable(); staleErr == nil {
+		return stale, nil
+	}
+	return nil, err
+}
+
+func (p *JWKSProvider) acquire(ctx context.Context) error {
+	select {
+	case p.fetching <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// cached returns the key set when it can be used without fetching: younger than the cache TTL,
+// or, for a refresh, than the minimum refresh interval.
+func (p *JWKSProvider) cached(refresh bool) (*JWKS, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.jwks != nil && p.now().Sub(p.fetchedAt) < p.minRefreshInterval {
+	if p.jwks == nil {
+		return nil, false
+	}
+	limit := p.ttl
+	if refresh {
+		limit = p.minRefreshInterval
+	}
+	return p.jwks, p.now().Sub(p.fetchedAt) < limit
+}
+
+// usable returns the key set while it is younger than MaxStale, else the error of the last fetch.
+func (p *JWKSProvider) usable() (*JWKS, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.jwks != nil && p.now().Sub(p.fetchedAt) < p.maxStale {
 		return p.jwks, nil
 	}
-	return p.load(ctx)
+	if p.fetchErr != nil {
+		return nil, p.fetchErr
+	}
+	return nil, errors.New("webhooks: no JWKS available")
 }
 
 func (p *JWKSProvider) load(ctx context.Context) (*JWKS, error) {
@@ -204,13 +335,7 @@ func (p *JWKSProvider) load(ctx context.Context) (*JWKS, error) {
 	if err != nil {
 		return nil, err
 	}
-	jwks, err := ParseJWKS(data)
-	if err != nil {
-		return nil, err
-	}
-	p.jwks = jwks
-	p.fetchedAt = p.now()
-	return jwks, nil
+	return ParseJWKS(data)
 }
 
 // Verifier verifies the public-key signature of webhook requests with the keys of a KeySource.
@@ -219,6 +344,8 @@ type Verifier struct {
 	Keys KeySource
 	// ExpectedProjectID rejects a request signed for another project. Strongly recommended:
 	// every Vertesia project's webhooks are signed by the same regional key.
+	// An empty string skips the check: when you read the ID from configuration, refuse to start
+	// without it.
 	ExpectedProjectID string
 	// ExpectedAccountID rejects a request signed for another account.
 	ExpectedAccountID string
@@ -242,6 +369,10 @@ func (v *Verifier) Verify(ctx context.Context, body []byte, header http.Header) 
 	}
 	if v.Now != nil {
 		opts.Now = v.Now()
+	}
+	// Reject what fails without a key first, so that such requests never make the key source fetch.
+	if result := VerifyKeySignature(body, header, nil, opts); result.Reason != ReasonUnknownKey {
+		return result, nil
 	}
 	jwks, err := v.Keys.Keys(ctx)
 	if err != nil {

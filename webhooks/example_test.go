@@ -37,7 +37,7 @@ func ExampleVerifier() {
 
 func ExampleVerifyHMACSignature() {
 	handler := func(w http.ResponseWriter, r *http.Request) {
-		body, err := io.ReadAll(r.Body)
+		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
 		if err != nil {
 			http.Error(w, "bad request", http.StatusBadRequest)
 			return
