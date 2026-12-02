@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateSecretRequest{}
 
 // CreateSecretRequest struct for CreateSecretRequest
 type CreateSecretRequest struct {
-	Kind     SecretKind                    `json:"kind"`
-	Metadata WebsiteCredentialMetadata     `json:"metadata"`
+	Kind SecretKind `json:"kind"`
+	// Required for website_credential, refused for tool_secret.
+	Metadata *WebsiteCredentialMetadata    `json:"metadata,omitempty"`
 	Secret   *WebsiteCredentialSecretInput `json:"secret,omitempty"`
+	// Required for tool_secret, refused for website_credential.
+	ToolSecret *CreateToolSecret `json:"tool_secret,omitempty"`
 }
 
 type _CreateSecretRequest CreateSecretRequest
@@ -31,10 +34,9 @@ type _CreateSecretRequest CreateSecretRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateSecretRequest(kind SecretKind, metadata WebsiteCredentialMetadata) *CreateSecretRequest {
+func NewCreateSecretRequest(kind SecretKind) *CreateSecretRequest {
 	this := CreateSecretRequest{}
 	this.Kind = kind
-	this.Metadata = metadata
 	return &this
 }
 
@@ -70,28 +72,36 @@ func (o *CreateSecretRequest) SetKind(v SecretKind) {
 	o.Kind = v
 }
 
-// GetMetadata returns the Metadata field value
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
 func (o *CreateSecretRequest) GetMetadata() WebsiteCredentialMetadata {
-	if o == nil {
+	if o == nil || IsNil(o.Metadata) {
 		var ret WebsiteCredentialMetadata
 		return ret
 	}
-
-	return o.Metadata
+	return *o.Metadata
 }
 
-// GetMetadataOk returns a tuple with the Metadata field value
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateSecretRequest) GetMetadataOk() (*WebsiteCredentialMetadata, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Metadata) {
 		return nil, false
 	}
-	return &o.Metadata, true
+	return o.Metadata, true
 }
 
-// SetMetadata sets field value
+// HasMetadata returns a boolean if a field has been set.
+func (o *CreateSecretRequest) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given WebsiteCredentialMetadata and assigns it to the Metadata field.
 func (o *CreateSecretRequest) SetMetadata(v WebsiteCredentialMetadata) {
-	o.Metadata = v
+	o.Metadata = &v
 }
 
 // GetSecret returns the Secret field value if set, zero value otherwise.
@@ -126,6 +136,38 @@ func (o *CreateSecretRequest) SetSecret(v WebsiteCredentialSecretInput) {
 	o.Secret = &v
 }
 
+// GetToolSecret returns the ToolSecret field value if set, zero value otherwise.
+func (o *CreateSecretRequest) GetToolSecret() CreateToolSecret {
+	if o == nil || IsNil(o.ToolSecret) {
+		var ret CreateToolSecret
+		return ret
+	}
+	return *o.ToolSecret
+}
+
+// GetToolSecretOk returns a tuple with the ToolSecret field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateSecretRequest) GetToolSecretOk() (*CreateToolSecret, bool) {
+	if o == nil || IsNil(o.ToolSecret) {
+		return nil, false
+	}
+	return o.ToolSecret, true
+}
+
+// HasToolSecret returns a boolean if a field has been set.
+func (o *CreateSecretRequest) HasToolSecret() bool {
+	if o != nil && !IsNil(o.ToolSecret) {
+		return true
+	}
+
+	return false
+}
+
+// SetToolSecret gets a reference to the given CreateToolSecret and assigns it to the ToolSecret field.
+func (o *CreateSecretRequest) SetToolSecret(v CreateToolSecret) {
+	o.ToolSecret = &v
+}
+
 func (o CreateSecretRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -137,9 +179,14 @@ func (o CreateSecretRequest) MarshalJSON() ([]byte, error) {
 func (o CreateSecretRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["kind"] = o.Kind
-	toSerialize["metadata"] = o.Metadata
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
+	}
 	if !IsNil(o.Secret) {
 		toSerialize["secret"] = o.Secret
+	}
+	if !IsNil(o.ToolSecret) {
+		toSerialize["tool_secret"] = o.ToolSecret
 	}
 	return toSerialize, nil
 }
@@ -150,7 +197,6 @@ func (o *CreateSecretRequest) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"kind",
-		"metadata",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -168,7 +214,7 @@ func (o *CreateSecretRequest) UnmarshalJSON(data []byte) (err error) {
 	}
 
 	// A required property that is not nullable cannot be null: it would decode as its zero value.
-	for _, requiredProperty := range []string{"kind", "metadata"} {
+	for _, requiredProperty := range []string{"kind"} {
 		if allProperties[requiredProperty] == nil {
 			return fmt.Errorf("required property %v is null", requiredProperty)
 		}

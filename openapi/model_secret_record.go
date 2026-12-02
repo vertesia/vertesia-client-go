@@ -31,6 +31,7 @@ type SecretRecord struct {
 	CreatedAt            *string                  `json:"created_at,omitempty"`
 	UpdatedAt            *string                  `json:"updated_at,omitempty"`
 	Details              *WebsiteCredentialRecord `json:"details,omitempty"`
+	ToolSecret           *ToolSecretDetails       `json:"tool_secret,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -371,6 +372,38 @@ func (o *SecretRecord) SetDetails(v WebsiteCredentialRecord) {
 	o.Details = &v
 }
 
+// GetToolSecret returns the ToolSecret field value if set, zero value otherwise.
+func (o *SecretRecord) GetToolSecret() ToolSecretDetails {
+	if o == nil || IsNil(o.ToolSecret) {
+		var ret ToolSecretDetails
+		return ret
+	}
+	return *o.ToolSecret
+}
+
+// GetToolSecretOk returns a tuple with the ToolSecret field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SecretRecord) GetToolSecretOk() (*ToolSecretDetails, bool) {
+	if o == nil || IsNil(o.ToolSecret) {
+		return nil, false
+	}
+	return o.ToolSecret, true
+}
+
+// HasToolSecret returns a boolean if a field has been set.
+func (o *SecretRecord) HasToolSecret() bool {
+	if o != nil && !IsNil(o.ToolSecret) {
+		return true
+	}
+
+	return false
+}
+
+// SetToolSecret gets a reference to the given ToolSecretDetails and assigns it to the ToolSecret field.
+func (o *SecretRecord) SetToolSecret(v ToolSecretDetails) {
+	o.ToolSecret = &v
+}
+
 func (o SecretRecord) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -403,6 +436,9 @@ func (o SecretRecord) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
+	}
+	if !IsNil(o.ToolSecret) {
+		toSerialize["tool_secret"] = o.ToolSecret
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -469,6 +505,7 @@ func (o *SecretRecord) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "updated_at")
 		delete(additionalProperties, "details")
+		delete(additionalProperties, "tool_secret")
 		o.AdditionalProperties = additionalProperties
 	}
 

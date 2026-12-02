@@ -26,6 +26,8 @@ type UpdateSecretRequest struct {
 	ClearPassword       *bool                            `json:"clear_password,omitempty"`
 	ClearTotp           *bool                            `json:"clear_totp,omitempty"`
 	ClearOauth          *bool                            `json:"clear_oauth,omitempty"`
+	// Changes to a tool_secret. The website_credential fields are refused for one.
+	ToolSecret *UpdateToolSecret `json:"tool_secret,omitempty"`
 }
 
 // NewUpdateSecretRequest instantiates a new UpdateSecretRequest object
@@ -269,6 +271,38 @@ func (o *UpdateSecretRequest) SetClearOauth(v bool) {
 	o.ClearOauth = &v
 }
 
+// GetToolSecret returns the ToolSecret field value if set, zero value otherwise.
+func (o *UpdateSecretRequest) GetToolSecret() UpdateToolSecret {
+	if o == nil || IsNil(o.ToolSecret) {
+		var ret UpdateToolSecret
+		return ret
+	}
+	return *o.ToolSecret
+}
+
+// GetToolSecretOk returns a tuple with the ToolSecret field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateSecretRequest) GetToolSecretOk() (*UpdateToolSecret, bool) {
+	if o == nil || IsNil(o.ToolSecret) {
+		return nil, false
+	}
+	return o.ToolSecret, true
+}
+
+// HasToolSecret returns a boolean if a field has been set.
+func (o *UpdateSecretRequest) HasToolSecret() bool {
+	if o != nil && !IsNil(o.ToolSecret) {
+		return true
+	}
+
+	return false
+}
+
+// SetToolSecret gets a reference to the given UpdateToolSecret and assigns it to the ToolSecret field.
+func (o *UpdateSecretRequest) SetToolSecret(v UpdateToolSecret) {
+	o.ToolSecret = &v
+}
+
 func (o UpdateSecretRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -299,6 +333,9 @@ func (o UpdateSecretRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ClearOauth) {
 		toSerialize["clear_oauth"] = o.ClearOauth
+	}
+	if !IsNil(o.ToolSecret) {
+		toSerialize["tool_secret"] = o.ToolSecret
 	}
 	return toSerialize, nil
 }

@@ -1214,7 +1214,7 @@ func (r ApiGetOAuthProviderTokenRequest) Execute() (*OAuthProviderAccessTokenRes
 /*
 GetOAuthProviderToken Get an OAuth provider token
 
-Returns an access token for the configured OAuth provider. A client_credentials provider can be asked for a scope other than its default_scopes, from its allowed_scopes; the token of each scope set is cached apart.
+Returns the caller's OAuth provider token. During migration, accounts that still allow legacy client_credentials access can request a scope from allowed_scopes. The token of each scope set is cached separately.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id

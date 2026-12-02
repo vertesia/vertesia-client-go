@@ -15,18 +15,20 @@ import (
 	"fmt"
 )
 
-// SecretKind the model 'SecretKind'
+// SecretKind website_credential: a login a browser-use agent fills into a page. tool_secret: an opaque value the platform delivers to the tools of the allowed apps when an agent calls them; nobody can read it back.
 type SecretKind string
 
 // List of SecretKind
 const (
 	SECRETKIND_WEBSITE_CREDENTIAL       SecretKind = "website_credential"
+	SECRETKIND_TOOL_SECRET              SecretKind = "tool_secret"
 	SECRETKIND_UNKNOWN_DEFAULT_OPEN_API SecretKind = "unknown_default_open_api"
 )
 
 // All allowed values of SecretKind enum
 var AllowedSecretKindEnumValues = []SecretKind{
 	"website_credential",
+	"tool_secret",
 	"unknown_default_open_api",
 }
 
