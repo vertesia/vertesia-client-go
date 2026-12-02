@@ -107,8 +107,12 @@ type AgentRun struct {
 	// Human-readable interaction name
 	InteractionName *string        `json:"interaction_name,omitempty"`
 	InteractionRef  InteractionRef `json:"interactionRef"`
-	// Resolved environment reference (name resolved from `config.environment` id). Populated by the list endpoint; may be absent on other endpoints or when the id cannot be resolved, in which case consumers should fall back to `config.environment`.
+	// Resolved environment reference (name resolved from the `config.environment` id, or from `resolved_environment` when the run did not name one). Populated by the list endpoint; may be absent on other endpoints or when the id cannot be resolved, in which case consumers should fall back to `config.environment` or `resolved_environment`.
 	EnvironmentRef *ResourceRef `json:"environmentRef,omitempty"`
+	// Environment the run resolved to when it started, for example from an inference profile when `config` names no environment. Absent until the run has started, and on runs started before it was recorded.
+	ResolvedEnvironment *string `json:"resolved_environment,omitempty"`
+	// Model the run resolved to when it started, for example from an inference profile when `config` names no model. Absent until the run has started, and on runs started before it was recorded. `config.model`, when set, is the model of later turns.
+	ResolvedModel *string `json:"resolved_model,omitempty"`
 	// Conversation topic (longer description from topic analysis)
 	Topic *string `json:"topic,omitempty"`
 	// Whether automatic conversation title/topic generation is enabled for this run.
@@ -1480,6 +1484,70 @@ func (o *AgentRun) SetEnvironmentRef(v ResourceRef) {
 	o.EnvironmentRef = &v
 }
 
+// GetResolvedEnvironment returns the ResolvedEnvironment field value if set, zero value otherwise.
+func (o *AgentRun) GetResolvedEnvironment() string {
+	if o == nil || IsNil(o.ResolvedEnvironment) {
+		var ret string
+		return ret
+	}
+	return *o.ResolvedEnvironment
+}
+
+// GetResolvedEnvironmentOk returns a tuple with the ResolvedEnvironment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentRun) GetResolvedEnvironmentOk() (*string, bool) {
+	if o == nil || IsNil(o.ResolvedEnvironment) {
+		return nil, false
+	}
+	return o.ResolvedEnvironment, true
+}
+
+// HasResolvedEnvironment returns a boolean if a field has been set.
+func (o *AgentRun) HasResolvedEnvironment() bool {
+	if o != nil && !IsNil(o.ResolvedEnvironment) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolvedEnvironment gets a reference to the given string and assigns it to the ResolvedEnvironment field.
+func (o *AgentRun) SetResolvedEnvironment(v string) {
+	o.ResolvedEnvironment = &v
+}
+
+// GetResolvedModel returns the ResolvedModel field value if set, zero value otherwise.
+func (o *AgentRun) GetResolvedModel() string {
+	if o == nil || IsNil(o.ResolvedModel) {
+		var ret string
+		return ret
+	}
+	return *o.ResolvedModel
+}
+
+// GetResolvedModelOk returns a tuple with the ResolvedModel field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentRun) GetResolvedModelOk() (*string, bool) {
+	if o == nil || IsNil(o.ResolvedModel) {
+		return nil, false
+	}
+	return o.ResolvedModel, true
+}
+
+// HasResolvedModel returns a boolean if a field has been set.
+func (o *AgentRun) HasResolvedModel() bool {
+	if o != nil && !IsNil(o.ResolvedModel) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolvedModel gets a reference to the given string and assigns it to the ResolvedModel field.
+func (o *AgentRun) SetResolvedModel(v string) {
+	o.ResolvedModel = &v
+}
+
 // GetTopic returns the Topic field value if set, zero value otherwise.
 func (o *AgentRun) GetTopic() string {
 	if o == nil || IsNil(o.Topic) {
@@ -1950,6 +2018,12 @@ func (o AgentRun) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EnvironmentRef) {
 		toSerialize["environmentRef"] = o.EnvironmentRef
 	}
+	if !IsNil(o.ResolvedEnvironment) {
+		toSerialize["resolved_environment"] = o.ResolvedEnvironment
+	}
+	if !IsNil(o.ResolvedModel) {
+		toSerialize["resolved_model"] = o.ResolvedModel
+	}
 	if !IsNil(o.Topic) {
 		toSerialize["topic"] = o.Topic
 	}
@@ -2088,6 +2162,8 @@ func (o *AgentRun) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "interaction_name")
 		delete(additionalProperties, "interactionRef")
 		delete(additionalProperties, "environmentRef")
+		delete(additionalProperties, "resolved_environment")
+		delete(additionalProperties, "resolved_model")
 		delete(additionalProperties, "topic")
 		delete(additionalProperties, "generate_topic")
 		delete(additionalProperties, "generate_lessons")
