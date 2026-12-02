@@ -552,10 +552,39 @@ func TestJWKSProviderShortTTLKeepsTheRateLimit(t *testing.T) {
 func TestNegativeToleranceAcceptsNothing(t *testing.T) {
 	vectors, _ := loadVectors(t)
 	vector := vectors.HMACSignature[0]
-	result := VerifyHMACSignature(vector.Secret, []byte(vector.Body), rawHeader(vector.Headers),
-		HMACOptions{Now: time.Unix(vector.Now, 0), Tolerance: -time.Second})
-	if result.Reason != ReasonTimestampOutOfTolerance {
-		t.Fatalf("%+v", result)
+	// The vector's timestamp equals its clock: even -500ms, which truncates to 0 seconds, rejects it.
+	for _, tolerance := range []time.Duration{-time.Second, -500 * time.Millisecond} {
+		result := VerifyHMACSignature(vector.Secret, []byte(vector.Body), rawHeader(vector.Headers),
+			HMACOptions{Now: time.Unix(vector.Now, 0), Tolerance: tolerance})
+		if result.Reason != ReasonTimestampOutOfTolerance {
+			t.Fatalf("%v: %+v", tolerance, result)
+		}
+	}
+}
+
+func TestVerifierRejectsMalformedSignaturesBeforeFetching(t *testing.T) {
+	var fetches atomic.Int32
+	key := newSigner(t, "sts:1")
+	verifier := &Verifier{
+		Keys: NewJWKSProvider("", &JWKSProviderOptions{
+			Fetch: func(context.Context) ([]byte, error) {
+				fetches.Add(1)
+				return nil, errors.New("unavailable")
+			},
+		}),
+		ExpectedProjectID: "project-1",
+	}
+	body := []byte("{}")
+	for _, signature := range []string{"v1a=***", "v1a=" + base64.RawURLEncoding.EncodeToString(make([]byte, 63))} {
+		header := key.sign(t, body, time.Now())
+		header.Set(HeaderSignature, signature)
+		result, err := verifier.Verify(context.Background(), body, header)
+		if err != nil || result.Reason != ReasonInvalidSignature {
+			t.Fatalf("%s: %+v %v", signature, result, err)
+		}
+	}
+	if fetches.Load() != 0 {
+		t.Fatalf("%d fetches, want 0", fetches.Load())
 	}
 }
 

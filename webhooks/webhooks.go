@@ -265,7 +265,11 @@ func checkTimestamp(value string, now time.Time, tolerance time.Duration) (int64
 	if now.IsZero() {
 		now = time.Now()
 	}
-	// Zero means the default; a negative tolerance (a configuration error) accepts nothing.
+	// Zero means the default; a negative tolerance (a configuration error) accepts nothing. Checked
+	// before the conversion to seconds, which would truncate -500ms to 0.
+	if tolerance < 0 {
+		return 0, ReasonTimestampOutOfTolerance
+	}
 	if tolerance == 0 {
 		tolerance = DefaultTolerance
 	}
@@ -277,6 +281,13 @@ func checkTimestamp(value string, now time.Time, tolerance time.Duration) (int64
 		return 0, ReasonTimestampOutOfTolerance
 	}
 	return timestamp, ""
+}
+
+// wellFormedSignature reports whether signature is the base64url of 64 bytes, the r || s form of
+// ES256.
+func wellFormedSignature(signature string) bool {
+	raw, err := decodeBase64URL(signature)
+	return err == nil && len(raw) == 64
 }
 
 // decodeBase64URL decodes base64url, with or without padding.

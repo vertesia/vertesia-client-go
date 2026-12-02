@@ -425,9 +425,15 @@ func (v *Verifier) Verify(ctx context.Context, body []byte, header http.Header) 
 	if v.Now != nil {
 		opts.Now = v.Now()
 	}
-	// Reject what fails without a key first, so that such requests never make the key source fetch.
+	// Reject what fails without a key first, so that such requests never make the key source fetch:
+	// the headers, timestamp and tenant, then the shape of the signature, which VerifyKeySignature
+	// decodes only once it has the key (the reasons follow the TypeScript order).
 	if result := VerifyKeySignature(body, header, nil, opts); result.Reason != ReasonUnknownKey {
 		return result, nil
+	}
+	signature, _ := splitSignature(headerValue(header, HeaderSignature), KeySignatureVersion)
+	if !wellFormedSignature(signature) {
+		return invalid(ReasonInvalidSignature), nil
 	}
 	jwks, err := v.Keys.Keys(ctx)
 	if err != nil {
