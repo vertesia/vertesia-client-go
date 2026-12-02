@@ -93,13 +93,14 @@ const (
 // JWKSProviderOptions configure a JWKSProvider. Every field is optional.
 type JWKSProviderOptions struct {
 	// HTTPClient fetches the key set. Defaults to a client with a 10-second timeout. Whatever the
-	// client, the key set is only read over HTTPS, or plain HTTP to a loopback address.
+	// client, the key set is only read over HTTPS, redirects included, or over plain HTTP to a
+	// loopback address when the configured URL is one.
 	HTTPClient *http.Client
 	// Fetch replaces the HTTP fetch, for tests or a custom transport.
 	Fetch JWKSFetcher
 	// CacheTTL defaults to DefaultJWKSCacheTTL.
 	CacheTTL time.Duration
-	// MinRefreshInterval defaults to DefaultJWKSMinRefreshInterval.
+	// MinRefreshInterval defaults to DefaultJWKSMinRefreshInterval; it is never more than CacheTTL.
 	MinRefreshInterval time.Duration
 	// MaxStale defaults to DefaultJWKSMaxStale; it is never less than CacheTTL.
 	MaxStale time.Duration
@@ -162,6 +163,8 @@ func NewJWKSProvider(jwksURL string, opts *JWKSProviderOptions) *JWKSProvider {
 	if provider.maxStale <= 0 {
 		provider.maxStale = DefaultJWKSMaxStale
 	}
+	// A refresh never returns a key set older than the cache TTL, hence than MaxStale.
+	provider.minRefreshInterval = min(provider.minRefreshInterval, provider.ttl)
 	provider.maxStale = max(provider.maxStale, provider.ttl)
 	if provider.now == nil {
 		provider.now = time.Now
@@ -174,42 +177,69 @@ func NewSTSJWKSProvider(stsURL string, opts *JWKSProviderOptions) *JWKSProvider 
 	return NewJWKSProvider(strings.TrimRight(stsURL, "/")+"/.well-known/jwks.json", opts)
 }
 
-// trustedURL reports whether a key set may be read from u: over HTTPS, or plain HTTP to a
-// loopback address for local tests.
-func trustedURL(u *url.URL) bool {
+// trustedURL reports whether a key set may be read from u: over HTTPS, or, when the configured URL
+// itself is plain HTTP to a loopback address (local tests), over plain HTTP to a loopback address.
+func trustedURL(u *url.URL, allowLoopbackHTTP bool) bool {
 	switch u.Scheme {
 	case "https":
 		return true
 	case "http":
-		host := u.Hostname()
-		if host == "localhost" {
-			return true
-		}
-		ip := net.ParseIP(host)
-		return ip != nil && ip.IsLoopback()
+		return allowLoopbackHTTP && isLoopback(u.Hostname())
 	}
 	return false
 }
 
+func isLoopback(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
 func httpFetcher(client *http.Client, jwksURL string) JWKSFetcher {
+	initial, parseErr := url.Parse(jwksURL)
+	allowLoopbackHTTP := parseErr == nil && initial.Scheme == "http"
+	// Check every redirect hop before following it: a plain HTTP hop could choose the server whose
+	// keys are trusted. The client is copied so that the caller's own is left as it is.
+	checked := *client
+	next := client.CheckRedirect
+	checked.CheckRedirect = func(request *http.Request, via []*http.Request) error {
+		if !trustedURL(request.URL, allowLoopbackHTTP) {
+			return errors.New("webhooks: the JWKS redirected to a URL that does not use HTTPS")
+		}
+		if next != nil {
+			return next(request, via)
+		}
+		if len(via) >= 10 {
+			return errors.New("webhooks: the JWKS redirected too many times")
+		}
+		return nil
+	}
 	return func(ctx context.Context) ([]byte, error) {
+		// The errors leave the URL out: a custom one may carry credentials.
+		if parseErr != nil {
+			return nil, errors.New("webhooks: invalid JWKS URL")
+		}
+		if !trustedURL(initial, allowLoopbackHTTP) {
+			return nil, errors.New("webhooks: the JWKS URL must use HTTPS")
+		}
 		request, err := http.NewRequestWithContext(ctx, http.MethodGet, jwksURL, nil)
 		if err != nil {
-			return nil, fmt.Errorf("webhooks: JWKS request: %w", err)
-		}
-		if !trustedURL(request.URL) {
-			return nil, fmt.Errorf("webhooks: the JWKS URL must use HTTPS: %s", jwksURL)
+			return nil, errors.New("webhooks: invalid JWKS URL")
 		}
 		request.Header.Set("Accept", "application/json")
-		response, err := client.Do(request)
+		// A refresh is for a key the last key set did not have: never a cached copy.
+		request.Header.Set("Cache-Control", "no-cache")
+		response, err := checked.Do(request)
 		if err != nil {
+			var urlErr *url.Error
+			if errors.As(err, &urlErr) {
+				err = urlErr.Err
+			}
 			return nil, fmt.Errorf("webhooks: fetch JWKS: %w", err)
 		}
 		defer response.Body.Close()
-		// A redirect must not downgrade the key set to an unauthenticated connection.
-		if !trustedURL(response.Request.URL) {
-			return nil, fmt.Errorf("webhooks: the JWKS was redirected to %s", response.Request.URL.Redacted())
-		}
 		if response.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("webhooks: fetch JWKS: HTTP %d", response.StatusCode)
 		}
@@ -273,12 +303,18 @@ func (p *JWKSProvider) get(ctx context.Context, refresh bool) (*JWKS, error) {
 		}
 		return p.usable()
 	}
+	previousAttempt := p.attemptedAt
 	p.attemptedAt = p.now()
 	p.mu.Unlock()
 
 	jwks, err := p.load(ctx)
 	p.mu.Lock()
-	p.fetchErr = err
+	if err != nil && ctx.Err() != nil {
+		// The caller gave up: that says nothing of the STS, so the next caller may fetch at once.
+		p.attemptedAt = previousAttempt
+	} else {
+		p.fetchErr = err
+	}
 	if err == nil {
 		p.jwks = jwks
 		p.fetchedAt = p.now()

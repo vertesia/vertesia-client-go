@@ -408,8 +408,9 @@ func TestJWKSProviderServesCacheDuringRefresh(t *testing.T) {
 	if _, err := provider.Keys(ctx); err != nil {
 		t.Fatal(err)
 	}
+	// The cache expired: readers get the expired key set without waiting for the fetch in flight.
 	mu.Lock()
-	c.now = c.now.Add(DefaultJWKSMinRefreshInterval)
+	c.now = c.now.Add(DefaultJWKSCacheTTL)
 	mu.Unlock()
 	done := make(chan error)
 	go func() {
@@ -417,7 +418,7 @@ func TestJWKSProviderServesCacheDuringRefresh(t *testing.T) {
 		done <- err
 	}()
 	<-entered
-	// While the refresh waits on the STS, the cached key set is still served at once.
+	// While the refresh waits on the STS, the expired key set is still served at once.
 	for range 100 {
 		if _, err := provider.Keys(ctx); err != nil {
 			t.Fatal(err)
@@ -449,11 +450,78 @@ func TestJWKSProviderRequiresHTTPS(t *testing.T) {
 		"ftp://127.0.0.1":             false,
 	} {
 		u, _ := url.Parse(raw)
-		if trustedURL(u) != want {
+		if trustedURL(u, true) != want {
 			t.Errorf("trustedURL(%s) != %v", raw, want)
 		}
 	}
+	// An HTTPS URL never redirects to plain HTTP, even to a loopback address.
+	if loopback, _ := url.Parse("http://127.0.0.1"); trustedURL(loopback, false) {
+		t.Error("loopback HTTP trusted from an HTTPS URL")
+	}
 }
+
+func TestJWKSProviderChecksEveryRedirectHop(t *testing.T) {
+	key := newSigner(t, "sts:1")
+	var final *httptest.Server
+	final = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/hop":
+			// A plain HTTP hop to a host that is not a loopback address.
+			http.Redirect(w, r, "http://sts.example.invalid/jwks", http.StatusFound)
+		case "/jwks":
+			_, _ = w.Write(jwksJSON(t, key))
+		}
+	}))
+	defer final.Close()
+	var hops atomic.Int32
+	client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		hops.Add(1)
+		if r.URL.Host == "sts.example.invalid" {
+			t.Errorf("followed the plain HTTP hop to %s", r.URL)
+		}
+		target := *r.URL
+		target.Scheme, target.Host = "http", final.Listener.Addr().String()
+		forwarded := r.Clone(r.Context())
+		forwarded.URL, forwarded.Host, forwarded.RequestURI = &target, "", ""
+		return http.DefaultTransport.RoundTrip(forwarded)
+	})}
+	provider := NewJWKSProvider("https://sts.example.com/hop", &JWKSProviderOptions{HTTPClient: client})
+	if _, err := provider.Keys(context.Background()); err == nil || !strings.Contains(err.Error(), "HTTPS") {
+		t.Fatalf("error: %v", err)
+	}
+	if hops.Load() != 1 {
+		t.Fatalf("%d hops, want 1", hops.Load())
+	}
+	if client.CheckRedirect != nil {
+		t.Fatal("the caller's client was changed")
+	}
+}
+
+func TestJWKSProviderCancelledFetchIsNotAnAttempt(t *testing.T) {
+	key := newSigner(t, "sts:1")
+	var fetches atomic.Int32
+	provider := NewJWKSProvider("", &JWKSProviderOptions{
+		Fetch: func(ctx context.Context) ([]byte, error) {
+			fetches.Add(1)
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			return jwksJSON(t, key), nil
+		},
+	})
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := provider.Keys(cancelled); err == nil {
+		t.Fatal("error expected")
+	}
+	if _, err := provider.Keys(context.Background()); err != nil || fetches.Load() != 2 {
+		t.Fatalf("%v, %d fetches", err, fetches.Load())
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func TestHMACEmptySecret(t *testing.T) {
 	body := []byte("{}")
