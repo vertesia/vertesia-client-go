@@ -44,9 +44,13 @@ type AppInstallation struct {
 	// OAuth bindings created at install time via oauth_providers provisioning. Maps provider key → OAuth provider ObjectId. Multiple collections sharing the same provider all resolve to the same OAuth provider.
 	ProviderBindings []AppInstallationProviderBinding `json:"provider_bindings,omitempty"`
 	// Per-installation override of the manifest's access_control policy. When set, takes precedence over the manifest value. When undefined, the manifest value (or 'all' default) applies.
-	AccessControl        *AppAccessControl `json:"access_control,omitempty"`
-	CreatedAt            string            `json:"created_at"`
-	UpdatedAt            string            `json:"updated_at"`
+	AccessControl *AppAccessControl `json:"access_control,omitempty"`
+	// Who installed the app, as a principal reference such as `user:<id>` or `apikey:<id>`. Set by the server. Absent for installations created before it was recorded.
+	CreatedBy *string `json:"created_by,omitempty"`
+	// Who last changed the installation, as a principal reference. Set by the server. Absent when no change was attributed.
+	UpdatedBy            *string `json:"updated_by,omitempty"`
+	CreatedAt            string  `json:"created_at"`
+	UpdatedAt            string  `json:"updated_at"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -659,6 +663,70 @@ func (o *AppInstallation) SetAccessControl(v AppAccessControl) {
 	o.AccessControl = &v
 }
 
+// GetCreatedBy returns the CreatedBy field value if set, zero value otherwise.
+func (o *AppInstallation) GetCreatedBy() string {
+	if o == nil || IsNil(o.CreatedBy) {
+		var ret string
+		return ret
+	}
+	return *o.CreatedBy
+}
+
+// GetCreatedByOk returns a tuple with the CreatedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppInstallation) GetCreatedByOk() (*string, bool) {
+	if o == nil || IsNil(o.CreatedBy) {
+		return nil, false
+	}
+	return o.CreatedBy, true
+}
+
+// HasCreatedBy returns a boolean if a field has been set.
+func (o *AppInstallation) HasCreatedBy() bool {
+	if o != nil && !IsNil(o.CreatedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatedBy gets a reference to the given string and assigns it to the CreatedBy field.
+func (o *AppInstallation) SetCreatedBy(v string) {
+	o.CreatedBy = &v
+}
+
+// GetUpdatedBy returns the UpdatedBy field value if set, zero value otherwise.
+func (o *AppInstallation) GetUpdatedBy() string {
+	if o == nil || IsNil(o.UpdatedBy) {
+		var ret string
+		return ret
+	}
+	return *o.UpdatedBy
+}
+
+// GetUpdatedByOk returns a tuple with the UpdatedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppInstallation) GetUpdatedByOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdatedBy) {
+		return nil, false
+	}
+	return o.UpdatedBy, true
+}
+
+// HasUpdatedBy returns a boolean if a field has been set.
+func (o *AppInstallation) HasUpdatedBy() bool {
+	if o != nil && !IsNil(o.UpdatedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedBy gets a reference to the given string and assigns it to the UpdatedBy field.
+func (o *AppInstallation) SetUpdatedBy(v string) {
+	o.UpdatedBy = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *AppInstallation) GetCreatedAt() string {
 	if o == nil {
@@ -768,6 +836,12 @@ func (o AppInstallation) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccessControl) {
 		toSerialize["access_control"] = o.AccessControl
 	}
+	if !IsNil(o.CreatedBy) {
+		toSerialize["created_by"] = o.CreatedBy
+	}
+	if !IsNil(o.UpdatedBy) {
+		toSerialize["updated_by"] = o.UpdatedBy
+	}
 	toSerialize["created_at"] = o.CreatedAt
 	toSerialize["updated_at"] = o.UpdatedAt
 
@@ -843,6 +917,8 @@ func (o *AppInstallation) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "oauth_bindings")
 		delete(additionalProperties, "provider_bindings")
 		delete(additionalProperties, "access_control")
+		delete(additionalProperties, "created_by")
+		delete(additionalProperties, "updated_by")
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "updated_at")
 		o.AdditionalProperties = additionalProperties

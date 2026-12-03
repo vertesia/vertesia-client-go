@@ -45,20 +45,23 @@ type AppVersionRecord struct {
 	Description        *string            `json:"description,omitempty"`
 	Storage            *AppVersionStorage `json:"storage,omitempty"`
 	// Exact Git commit used to build this immutable version.
-	SourceCommit         *string                `json:"source_commit,omitempty"`
-	Urls                 *AppVersionUrls        `json:"urls,omitempty"`
-	Manifest             map[string]interface{} `json:"manifest,omitempty"`
-	Files                []string               `json:"files,omitempty"`
-	FileCount            *float32               `json:"file_count,omitempty"`
-	SourceFileCount      *float32               `json:"source_file_count,omitempty"`
-	ScreenshotArtifact   *string                `json:"screenshot_artifact,omitempty"`
-	Checks               []string               `json:"checks,omitempty"`
-	CreatedBy            *string                `json:"created_by,omitempty"`
-	CreatedAt            string                 `json:"created_at"`
-	UpdatedAt            string                 `json:"updated_at"`
-	BuiltAt              *string                `json:"built_at,omitempty"`
-	CheckedAt            *string                `json:"checked_at,omitempty"`
-	ExpiresAt            *string                `json:"expires_at,omitempty"`
+	SourceCommit       *string                `json:"source_commit,omitempty"`
+	Urls               *AppVersionUrls        `json:"urls,omitempty"`
+	Manifest           map[string]interface{} `json:"manifest,omitempty"`
+	Files              []string               `json:"files,omitempty"`
+	FileCount          *float32               `json:"file_count,omitempty"`
+	SourceFileCount    *float32               `json:"source_file_count,omitempty"`
+	ScreenshotArtifact *string                `json:"screenshot_artifact,omitempty"`
+	Checks             []string               `json:"checks,omitempty"`
+	// Who recorded the version, as a principal reference. For a build an agent ran on a user's behalf, that user. Older versions may hold the build agent's token ref instead, which names that user after its fourth `:`.
+	CreatedBy *string `json:"created_by,omitempty"`
+	// Who last changed the version record (a promotion, for example), as a principal reference. Absent when no change was attributed.
+	UpdatedBy            *string `json:"updated_by,omitempty"`
+	CreatedAt            string  `json:"created_at"`
+	UpdatedAt            string  `json:"updated_at"`
+	BuiltAt              *string `json:"built_at,omitempty"`
+	CheckedAt            *string `json:"checked_at,omitempty"`
+	ExpiresAt            *string `json:"expires_at,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -956,6 +959,38 @@ func (o *AppVersionRecord) SetCreatedBy(v string) {
 	o.CreatedBy = &v
 }
 
+// GetUpdatedBy returns the UpdatedBy field value if set, zero value otherwise.
+func (o *AppVersionRecord) GetUpdatedBy() string {
+	if o == nil || IsNil(o.UpdatedBy) {
+		var ret string
+		return ret
+	}
+	return *o.UpdatedBy
+}
+
+// GetUpdatedByOk returns a tuple with the UpdatedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppVersionRecord) GetUpdatedByOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdatedBy) {
+		return nil, false
+	}
+	return o.UpdatedBy, true
+}
+
+// HasUpdatedBy returns a boolean if a field has been set.
+func (o *AppVersionRecord) HasUpdatedBy() bool {
+	if o != nil && !IsNil(o.UpdatedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedBy gets a reference to the given string and assigns it to the UpdatedBy field.
+func (o *AppVersionRecord) SetUpdatedBy(v string) {
+	o.UpdatedBy = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *AppVersionRecord) GetCreatedAt() string {
 	if o == nil {
@@ -1181,6 +1216,9 @@ func (o AppVersionRecord) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedBy) {
 		toSerialize["created_by"] = o.CreatedBy
 	}
+	if !IsNil(o.UpdatedBy) {
+		toSerialize["updated_by"] = o.UpdatedBy
+	}
 	toSerialize["created_at"] = o.CreatedAt
 	toSerialize["updated_at"] = o.UpdatedAt
 	if !IsNil(o.BuiltAt) {
@@ -1280,6 +1318,7 @@ func (o *AppVersionRecord) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "screenshot_artifact")
 		delete(additionalProperties, "checks")
 		delete(additionalProperties, "created_by")
+		delete(additionalProperties, "updated_by")
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "updated_at")
 		delete(additionalProperties, "built_at")
