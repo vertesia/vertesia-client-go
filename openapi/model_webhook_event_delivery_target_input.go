@@ -21,14 +21,20 @@ var _ MappedNullable = &WebhookEventDeliveryTargetInput{}
 
 // WebhookEventDeliveryTargetInput struct for WebhookEventDeliveryTargetInput
 type WebhookEventDeliveryTargetInput struct {
-	// Request rotation of the stored signing secret on update.
+	// Request a new signing secret on update. The previous one keeps signing beside it for a day, so the receiver can switch without missing a delivery. A subscription still signed in the earlier format (`X-Vertesia-Signature` header) moves to Standard Webhooks at once, with no overlap: have the receiver accept both formats before rotating.
 	RotateSigningSecret *bool  `json:"rotate_signing_secret,omitempty"`
 	Type                string `json:"type"`
 	Url                 string `json:"url"`
 	// Server-managed: ignored on write, echoed back from a read.
 	HasSecret *bool `json:"has_secret,omitempty"`
 	// Server-managed: ignored on write, echoed back from a read.
-	SecretLabel          *string                `json:"secret_label,omitempty"`
+	SecretLabel *string `json:"secret_label,omitempty"`
+	// Server-managed: ignored on write.
+	SecretGeneration *float32 `json:"secret_generation,omitempty"`
+	// Server-managed: ignored on write.
+	PreviousSecretGeneration *float32 `json:"previous_secret_generation,omitempty"`
+	// Server-managed: ignored on write.
+	PreviousSecretUntil  *string                `json:"previous_secret_until,omitempty"`
 	SigningMode          *WebhookSigningMode    `json:"signing_mode,omitempty"`
 	PayloadMode          *WebhookPayloadMode    `json:"payload_mode,omitempty"`
 	Headers              map[string]string      `json:"headers,omitempty"`
@@ -215,6 +221,102 @@ func (o *WebhookEventDeliveryTargetInput) HasSecretLabel() bool {
 // SetSecretLabel gets a reference to the given string and assigns it to the SecretLabel field.
 func (o *WebhookEventDeliveryTargetInput) SetSecretLabel(v string) {
 	o.SecretLabel = &v
+}
+
+// GetSecretGeneration returns the SecretGeneration field value if set, zero value otherwise.
+func (o *WebhookEventDeliveryTargetInput) GetSecretGeneration() float32 {
+	if o == nil || IsNil(o.SecretGeneration) {
+		var ret float32
+		return ret
+	}
+	return *o.SecretGeneration
+}
+
+// GetSecretGenerationOk returns a tuple with the SecretGeneration field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookEventDeliveryTargetInput) GetSecretGenerationOk() (*float32, bool) {
+	if o == nil || IsNil(o.SecretGeneration) {
+		return nil, false
+	}
+	return o.SecretGeneration, true
+}
+
+// HasSecretGeneration returns a boolean if a field has been set.
+func (o *WebhookEventDeliveryTargetInput) HasSecretGeneration() bool {
+	if o != nil && !IsNil(o.SecretGeneration) {
+		return true
+	}
+
+	return false
+}
+
+// SetSecretGeneration gets a reference to the given float32 and assigns it to the SecretGeneration field.
+func (o *WebhookEventDeliveryTargetInput) SetSecretGeneration(v float32) {
+	o.SecretGeneration = &v
+}
+
+// GetPreviousSecretGeneration returns the PreviousSecretGeneration field value if set, zero value otherwise.
+func (o *WebhookEventDeliveryTargetInput) GetPreviousSecretGeneration() float32 {
+	if o == nil || IsNil(o.PreviousSecretGeneration) {
+		var ret float32
+		return ret
+	}
+	return *o.PreviousSecretGeneration
+}
+
+// GetPreviousSecretGenerationOk returns a tuple with the PreviousSecretGeneration field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookEventDeliveryTargetInput) GetPreviousSecretGenerationOk() (*float32, bool) {
+	if o == nil || IsNil(o.PreviousSecretGeneration) {
+		return nil, false
+	}
+	return o.PreviousSecretGeneration, true
+}
+
+// HasPreviousSecretGeneration returns a boolean if a field has been set.
+func (o *WebhookEventDeliveryTargetInput) HasPreviousSecretGeneration() bool {
+	if o != nil && !IsNil(o.PreviousSecretGeneration) {
+		return true
+	}
+
+	return false
+}
+
+// SetPreviousSecretGeneration gets a reference to the given float32 and assigns it to the PreviousSecretGeneration field.
+func (o *WebhookEventDeliveryTargetInput) SetPreviousSecretGeneration(v float32) {
+	o.PreviousSecretGeneration = &v
+}
+
+// GetPreviousSecretUntil returns the PreviousSecretUntil field value if set, zero value otherwise.
+func (o *WebhookEventDeliveryTargetInput) GetPreviousSecretUntil() string {
+	if o == nil || IsNil(o.PreviousSecretUntil) {
+		var ret string
+		return ret
+	}
+	return *o.PreviousSecretUntil
+}
+
+// GetPreviousSecretUntilOk returns a tuple with the PreviousSecretUntil field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookEventDeliveryTargetInput) GetPreviousSecretUntilOk() (*string, bool) {
+	if o == nil || IsNil(o.PreviousSecretUntil) {
+		return nil, false
+	}
+	return o.PreviousSecretUntil, true
+}
+
+// HasPreviousSecretUntil returns a boolean if a field has been set.
+func (o *WebhookEventDeliveryTargetInput) HasPreviousSecretUntil() bool {
+	if o != nil && !IsNil(o.PreviousSecretUntil) {
+		return true
+	}
+
+	return false
+}
+
+// SetPreviousSecretUntil gets a reference to the given string and assigns it to the PreviousSecretUntil field.
+func (o *WebhookEventDeliveryTargetInput) SetPreviousSecretUntil(v string) {
+	o.PreviousSecretUntil = &v
 }
 
 // GetSigningMode returns the SigningMode field value if set, zero value otherwise.
@@ -463,6 +565,15 @@ func (o WebhookEventDeliveryTargetInput) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.SecretLabel) {
 		toSerialize["secret_label"] = o.SecretLabel
 	}
+	if !IsNil(o.SecretGeneration) {
+		toSerialize["secret_generation"] = o.SecretGeneration
+	}
+	if !IsNil(o.PreviousSecretGeneration) {
+		toSerialize["previous_secret_generation"] = o.PreviousSecretGeneration
+	}
+	if !IsNil(o.PreviousSecretUntil) {
+		toSerialize["previous_secret_until"] = o.PreviousSecretUntil
+	}
 	if !IsNil(o.SigningMode) {
 		toSerialize["signing_mode"] = o.SigningMode
 	}
@@ -554,6 +665,9 @@ func (o *WebhookEventDeliveryTargetInput) UnmarshalJSON(data []byte) (err error)
 		delete(additionalProperties, "url")
 		delete(additionalProperties, "has_secret")
 		delete(additionalProperties, "secret_label")
+		delete(additionalProperties, "secret_generation")
+		delete(additionalProperties, "previous_secret_generation")
+		delete(additionalProperties, "previous_secret_until")
 		delete(additionalProperties, "signing_mode")
 		delete(additionalProperties, "payload_mode")
 		delete(additionalProperties, "headers")

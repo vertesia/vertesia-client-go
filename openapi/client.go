@@ -100,6 +100,8 @@ type APIClient struct {
 
 	InteractionsAPI *InteractionsAPIService
 
+	NotificationSigningAPI *NotificationSigningAPIService
+
 	NotificationsAPI *NotificationsAPIService
 
 	OAuthAPI *OAuthAPIService
@@ -209,6 +211,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.InferenceProfilesAPI = (*InferenceProfilesAPIService)(&c.common)
 	c.InteractionRunsAPI = (*InteractionRunsAPIService)(&c.common)
 	c.InteractionsAPI = (*InteractionsAPIService)(&c.common)
+	c.NotificationSigningAPI = (*NotificationSigningAPIService)(&c.common)
 	c.NotificationsAPI = (*NotificationsAPIService)(&c.common)
 	c.OAuthAPI = (*OAuthAPIService)(&c.common)
 	c.OAuthClientsAPI = (*OAuthClientsAPIService)(&c.common)

@@ -194,7 +194,7 @@ func (r ApiDeleteEventSubscriptionRequest) Execute() (*DeleteCountResult, *http.
 /*
 DeleteEventSubscription Delete an event subscription
 
-Deletes an event subscription. Queued deliveries are cancelled, since nothing can start them once the subscription is gone; deliveries already running are left to finish and report normally. Both remain visible for the operational retention window.
+Deletes an event subscription. Queued deliveries are cancelled, since nothing can start them once the subscription is gone; deliveries already running are left to finish and report normally, except those of a signed webhook subscription that have not sent their request yet: its signing secrets are deleted with it, so they fail. Both remain visible for the operational retention window.
 
 **Required permissions:** `workflow:admin`
 

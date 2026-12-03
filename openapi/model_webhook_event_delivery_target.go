@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // checks if the WebhookEventDeliveryTarget type satisfies the MappedNullable interface at compile time
@@ -26,7 +27,13 @@ type WebhookEventDeliveryTarget struct {
 	// Server-managed: whether a signing secret is stored. Set by the server, never by callers.
 	HasSecret bool `json:"has_secret"`
 	// Server-managed: label of the active signing secret.
-	SecretLabel          *string                `json:"secret_label,omitempty"`
+	SecretLabel *string `json:"secret_label,omitempty"`
+	// Server-managed: the generation of the current signing secret, which signs every delivery.
+	SecretGeneration *int32 `json:"secret_generation,omitempty"`
+	// Server-managed: the generation a rotation replaced, which also signs until `previous_secret_until`.
+	PreviousSecretGeneration *int32 `json:"previous_secret_generation,omitempty"`
+	// Server-managed: until when the previous secret also signs, after a rotation.
+	PreviousSecretUntil  *time.Time             `json:"previous_secret_until,omitempty"`
 	SigningMode          *WebhookSigningMode    `json:"signing_mode,omitempty"`
 	PayloadMode          *WebhookPayloadMode    `json:"payload_mode,omitempty"`
 	Headers              map[string]string      `json:"headers,omitempty"`
@@ -174,6 +181,102 @@ func (o *WebhookEventDeliveryTarget) HasSecretLabel() bool {
 // SetSecretLabel gets a reference to the given string and assigns it to the SecretLabel field.
 func (o *WebhookEventDeliveryTarget) SetSecretLabel(v string) {
 	o.SecretLabel = &v
+}
+
+// GetSecretGeneration returns the SecretGeneration field value if set, zero value otherwise.
+func (o *WebhookEventDeliveryTarget) GetSecretGeneration() int32 {
+	if o == nil || IsNil(o.SecretGeneration) {
+		var ret int32
+		return ret
+	}
+	return *o.SecretGeneration
+}
+
+// GetSecretGenerationOk returns a tuple with the SecretGeneration field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookEventDeliveryTarget) GetSecretGenerationOk() (*int32, bool) {
+	if o == nil || IsNil(o.SecretGeneration) {
+		return nil, false
+	}
+	return o.SecretGeneration, true
+}
+
+// HasSecretGeneration returns a boolean if a field has been set.
+func (o *WebhookEventDeliveryTarget) HasSecretGeneration() bool {
+	if o != nil && !IsNil(o.SecretGeneration) {
+		return true
+	}
+
+	return false
+}
+
+// SetSecretGeneration gets a reference to the given int32 and assigns it to the SecretGeneration field.
+func (o *WebhookEventDeliveryTarget) SetSecretGeneration(v int32) {
+	o.SecretGeneration = &v
+}
+
+// GetPreviousSecretGeneration returns the PreviousSecretGeneration field value if set, zero value otherwise.
+func (o *WebhookEventDeliveryTarget) GetPreviousSecretGeneration() int32 {
+	if o == nil || IsNil(o.PreviousSecretGeneration) {
+		var ret int32
+		return ret
+	}
+	return *o.PreviousSecretGeneration
+}
+
+// GetPreviousSecretGenerationOk returns a tuple with the PreviousSecretGeneration field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookEventDeliveryTarget) GetPreviousSecretGenerationOk() (*int32, bool) {
+	if o == nil || IsNil(o.PreviousSecretGeneration) {
+		return nil, false
+	}
+	return o.PreviousSecretGeneration, true
+}
+
+// HasPreviousSecretGeneration returns a boolean if a field has been set.
+func (o *WebhookEventDeliveryTarget) HasPreviousSecretGeneration() bool {
+	if o != nil && !IsNil(o.PreviousSecretGeneration) {
+		return true
+	}
+
+	return false
+}
+
+// SetPreviousSecretGeneration gets a reference to the given int32 and assigns it to the PreviousSecretGeneration field.
+func (o *WebhookEventDeliveryTarget) SetPreviousSecretGeneration(v int32) {
+	o.PreviousSecretGeneration = &v
+}
+
+// GetPreviousSecretUntil returns the PreviousSecretUntil field value if set, zero value otherwise.
+func (o *WebhookEventDeliveryTarget) GetPreviousSecretUntil() time.Time {
+	if o == nil || IsNil(o.PreviousSecretUntil) {
+		var ret time.Time
+		return ret
+	}
+	return *o.PreviousSecretUntil
+}
+
+// GetPreviousSecretUntilOk returns a tuple with the PreviousSecretUntil field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookEventDeliveryTarget) GetPreviousSecretUntilOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.PreviousSecretUntil) {
+		return nil, false
+	}
+	return o.PreviousSecretUntil, true
+}
+
+// HasPreviousSecretUntil returns a boolean if a field has been set.
+func (o *WebhookEventDeliveryTarget) HasPreviousSecretUntil() bool {
+	if o != nil && !IsNil(o.PreviousSecretUntil) {
+		return true
+	}
+
+	return false
+}
+
+// SetPreviousSecretUntil gets a reference to the given time.Time and assigns it to the PreviousSecretUntil field.
+func (o *WebhookEventDeliveryTarget) SetPreviousSecretUntil(v time.Time) {
+	o.PreviousSecretUntil = &v
 }
 
 // GetSigningMode returns the SigningMode field value if set, zero value otherwise.
@@ -417,6 +520,15 @@ func (o WebhookEventDeliveryTarget) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SecretLabel) {
 		toSerialize["secret_label"] = o.SecretLabel
 	}
+	if !IsNil(o.SecretGeneration) {
+		toSerialize["secret_generation"] = o.SecretGeneration
+	}
+	if !IsNil(o.PreviousSecretGeneration) {
+		toSerialize["previous_secret_generation"] = o.PreviousSecretGeneration
+	}
+	if !IsNil(o.PreviousSecretUntil) {
+		toSerialize["previous_secret_until"] = o.PreviousSecretUntil
+	}
 	if !IsNil(o.SigningMode) {
 		toSerialize["signing_mode"] = o.SigningMode
 	}
@@ -508,6 +620,9 @@ func (o *WebhookEventDeliveryTarget) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "url")
 		delete(additionalProperties, "has_secret")
 		delete(additionalProperties, "secret_label")
+		delete(additionalProperties, "secret_generation")
+		delete(additionalProperties, "previous_secret_generation")
+		delete(additionalProperties, "previous_secret_until")
 		delete(additionalProperties, "signing_mode")
 		delete(additionalProperties, "payload_mode")
 		delete(additionalProperties, "headers")

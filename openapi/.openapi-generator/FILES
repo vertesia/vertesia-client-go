@@ -24,6 +24,7 @@ api_files.go
 api_inference_profiles.go
 api_interaction_runs.go
 api_interactions.go
+api_notification_signing.go
 api_notifications.go
 api_o_auth.go
 api_o_auth_clients.go
@@ -872,6 +873,8 @@ model_notification_occurrence_ack.go
 model_notification_payload.go
 model_notification_preferences.go
 model_notification_ref.go
+model_notification_signing.go
+model_notification_signing_mutation_response.go
 model_notification_update_result.go
 model_nova_canvas_options.go
 model_o_auth_auth_status.go
