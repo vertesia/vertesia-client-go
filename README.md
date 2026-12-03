@@ -336,68 +336,40 @@ normal error messages. Waiting for another renewal honors the caller's context c
 
 ## Verify webhooks from Vertesia
 
-Every webhook Vertesia sends, event-subscription deliveries and workflow notifications
-(`notify_endpoints`) alike, is signed with the key of the region's token server (STS). The
-`webhooks` package verifies that signature with the public keys the STS publishes; it needs no
-secret and uses only the standard library.
+Vertesia signs webhooks with [Standard Webhooks](https://www.standardwebhooks.com): the deliveries of event
+subscriptions with signing enabled, and the workflow notifications (`notify_endpoints`) of a project that signs its
+notifications. Verify them with the Standard Webhooks library and the `whsec_` secret Vertesia returned when the
+subscription was created or the secret rotated; a project's notifications all share the project's notification
+secret. During a rotation a request carries one signature per active secret, and either verifies.
 
-Requests sent before your region signs webhooks carry no signature headers and fail with
-`missing_header`: check that your deliveries carry `X-Vertesia-Webhook-Signature` before you turn
-the check on.
+An event subscription signed before Vertesia adopted Standard Webhooks keeps its earlier `X-Vertesia-Signature`
+header until its secret is rotated, and that first rotation switches formats at once, with no overlap: deploy a
+receiver that accepts either format before rotating.
 
 ```go
-import "github.com/vertesia/vertesia-client-go/webhooks"
+import standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 
-verifier := &webhooks.Verifier{
-    Keys:              webhooks.NewSTSJWKSProvider("https://sts.us1.vertesia.io", nil),
-    ExpectedProjectID: "your-project-id",
-}
-
-http.HandleFunc("/vertesia/webhook", func(w http.ResponseWriter, r *http.Request) {
-    body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
+// NewVertesiaWebhookHandler fails on a missing or malformed secret, before the server takes any request.
+func NewVertesiaWebhookHandler(secret string) (http.HandlerFunc, error) { // secret: whsec_...
+    wh, err := standardwebhooks.NewWebhook(secret)
     if err != nil {
-        http.Error(w, "bad request", http.StatusBadRequest)
-        return
+        return nil, err
     }
-    result, err := verifier.Verify(r.Context(), body, r.Header)
-    if err != nil { // the key set could not be fetched: let Vertesia retry
-        http.Error(w, "unavailable", http.StatusServiceUnavailable)
-        return
-    }
-    if !result.Valid { // result.Reason: missing_header, project_mismatch, invalid_signature...
-        http.Error(w, "invalid signature", http.StatusUnauthorized)
-        return
-    }
-    // result.DeliveryID is stable across retries: deduplicate on it.
-    // Parse body only now.
-})
+    return func(w http.ResponseWriter, r *http.Request) {
+        // Bound the read: the request is not authenticated until its signature is verified.
+        body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
+        if err != nil {
+            http.Error(w, "request body too large or unreadable", http.StatusBadRequest)
+            return
+        }
+        if err := wh.Verify(body, r.Header); err != nil {
+            http.Error(w, "invalid signature", http.StatusUnauthorized)
+            return
+        }
+        // Handle the JSON body.
+    }, nil
+}
 ```
 
-- Pass the raw body bytes. JSON that was parsed and serialized again does not verify.
-- Set `ExpectedProjectID` (and `ExpectedAccountID` if you like): every Vertesia project's webhooks are
-  signed by the same regional key, so a valid signature alone only proves the request came from Vertesia.
-- Timestamps more than 15 minutes from your clock are rejected; set `Tolerance` to change that.
-- `NewSTSJWKSProvider` caches the key set for an hour and fetches it again when a request names a key
-  it does not know (the STS rotates its keys), at most once every 30 seconds, failed attempts included. While the STS cannot be reached it keeps using
-  the last key set for up to 24 hours. It reads the key set over HTTPS only (or plain HTTP to a
-  loopback address). Use the STS of your
-  region, such as `https://sts.us1.vertesia.io`. Pass `JWKSProviderOptions.Fetch`, or use
-  `webhooks.StaticKeys`, to supply the key set yourself in tests.
-
-The signature is ES256 (the 64-byte `r || s` form, base64url) over
-`v1a.<X-Vertesia-Webhook-Timestamp>.<X-Vertesia-Delivery-Id>.<X-Vertesia-Account-Id>.<X-Vertesia-Project-Id>.<hex SHA-256 of the body>`,
-by the JWKS key named by `X-Vertesia-Webhook-Key-Id`. `webhooks.VerifyKeySignature` checks one request
-against a key set you already hold.
-
-### HMAC signature of signed event subscriptions
-
-An event subscription with signing enabled also carries `X-Vertesia-Signature: v1=<hex>`, the
-HMAC-SHA256 of `<X-Vertesia-Timestamp>.<X-Vertesia-Delivery-Id>.<raw body>` keyed by the subscription
-signing secret, exactly as Vertesia showed it (`whsec_` prefix included):
-
-```go
-result := webhooks.VerifyHMACSignature(secret, body, r.Header, webhooks.HMACOptions{})
-```
-
-The tests in `webhooks/` check both schemes against the test vectors shared by the Vertesia SDKs
-(`webhooks/testdata/webhook-signature-vectors.json`, generated in `vertesia/composableai`).
+Pass the raw request body exactly as received. The `webhook-id` header stays the same across retries, so deduplicate
+on it.
