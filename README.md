@@ -345,26 +345,31 @@ active secret, and either verifies.
 ```go
 import standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 
-wh, err := standardwebhooks.NewWebhook(os.Getenv("VERTESIA_WEBHOOK_SECRET")) // whsec_...
-
-func handle(w http.ResponseWriter, r *http.Request) {
-    if challenge := r.Header.Get(standardwebhooks.HeaderWebhookChallenge); challenge != "" {
-        // Endpoint verification, not a webhook: answer the challenge and ignore the body.
-        w.Header().Set(standardwebhooks.HeaderWebhookChallengeResponse, wh.EndpointVerificationResponse(challenge))
-        w.WriteHeader(http.StatusNoContent)
-        return
-    }
-    // Bound the read: the request is not authenticated until its signature is verified.
-    body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
+// NewVertesiaWebhookHandler fails on a missing or malformed secret, before the server takes any request.
+func NewVertesiaWebhookHandler(secret string) (http.HandlerFunc, error) { // secret: whsec_...
+    wh, err := standardwebhooks.NewWebhook(secret)
     if err != nil {
-        http.Error(w, "request body too large or unreadable", http.StatusBadRequest)
-        return
+        return nil, err
     }
-    if err := wh.Verify(body, r.Header); err != nil {
-        http.Error(w, "invalid signature", http.StatusUnauthorized)
-        return
-    }
-    // Handle the JSON body.
+    return func(w http.ResponseWriter, r *http.Request) {
+        if challenge := r.Header.Get(standardwebhooks.HeaderWebhookChallenge); challenge != "" {
+            // Endpoint verification, not a webhook: answer the challenge and ignore the body.
+            w.Header().Set(standardwebhooks.HeaderWebhookChallengeResponse, wh.EndpointVerificationResponse(challenge))
+            w.WriteHeader(http.StatusNoContent)
+            return
+        }
+        // Bound the read: the request is not authenticated until its signature is verified.
+        body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
+        if err != nil {
+            http.Error(w, "request body too large or unreadable", http.StatusBadRequest)
+            return
+        }
+        if err := wh.Verify(body, r.Header); err != nil {
+            http.Error(w, "invalid signature", http.StatusUnauthorized)
+            return
+        }
+        // Handle the JSON body.
+    }, nil
 }
 ```
 
