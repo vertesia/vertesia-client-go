@@ -354,7 +354,12 @@ func handle(w http.ResponseWriter, r *http.Request) {
         w.WriteHeader(http.StatusNoContent)
         return
     }
-    body, _ := io.ReadAll(r.Body)
+    // Bound the read: the request is not authenticated until its signature is verified.
+    body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
+    if err != nil {
+        http.Error(w, "request body too large or unreadable", http.StatusBadRequest)
+        return
+    }
     if err := wh.Verify(body, r.Header); err != nil {
         http.Error(w, "invalid signature", http.StatusUnauthorized)
         return
