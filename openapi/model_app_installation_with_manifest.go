@@ -44,9 +44,13 @@ type AppInstallationWithManifest struct {
 	ProviderBindings []AppInstallationProviderBinding `json:"provider_bindings,omitempty"`
 	// Per-installation override of the manifest's access_control policy. When set, takes precedence over the manifest value. When undefined, the manifest value (or 'all' default) applies.
 	AccessControl *AppAccessControl `json:"access_control,omitempty"`
-	CreatedAt     string            `json:"created_at"`
-	UpdatedAt     string            `json:"updated_at"`
-	Manifest      AppManifest       `json:"manifest"`
+	// Who installed the app, as a principal reference such as `user:<id>` or `apikey:<id>`. Set by the server. Absent for installations created before it was recorded.
+	CreatedBy *string `json:"created_by,omitempty"`
+	// Who last changed the installation, as a principal reference. Set by the server. Absent when no change was attributed.
+	UpdatedBy *string     `json:"updated_by,omitempty"`
+	CreatedAt string      `json:"created_at"`
+	UpdatedAt string      `json:"updated_at"`
+	Manifest  AppManifest `json:"manifest"`
 	// Computed by the server: ids of MCP tool collections for this installation that require OAuth. Accounts for all three signals: manifest auth:'oauth', manifest oauth_app, and oauth_bindings. Populated by the GET /installations/all endpoint.
 	OauthCollectionIds   []string `json:"oauth_collection_ids,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -637,6 +641,70 @@ func (o *AppInstallationWithManifest) SetAccessControl(v AppAccessControl) {
 	o.AccessControl = &v
 }
 
+// GetCreatedBy returns the CreatedBy field value if set, zero value otherwise.
+func (o *AppInstallationWithManifest) GetCreatedBy() string {
+	if o == nil || IsNil(o.CreatedBy) {
+		var ret string
+		return ret
+	}
+	return *o.CreatedBy
+}
+
+// GetCreatedByOk returns a tuple with the CreatedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppInstallationWithManifest) GetCreatedByOk() (*string, bool) {
+	if o == nil || IsNil(o.CreatedBy) {
+		return nil, false
+	}
+	return o.CreatedBy, true
+}
+
+// HasCreatedBy returns a boolean if a field has been set.
+func (o *AppInstallationWithManifest) HasCreatedBy() bool {
+	if o != nil && !IsNil(o.CreatedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatedBy gets a reference to the given string and assigns it to the CreatedBy field.
+func (o *AppInstallationWithManifest) SetCreatedBy(v string) {
+	o.CreatedBy = &v
+}
+
+// GetUpdatedBy returns the UpdatedBy field value if set, zero value otherwise.
+func (o *AppInstallationWithManifest) GetUpdatedBy() string {
+	if o == nil || IsNil(o.UpdatedBy) {
+		var ret string
+		return ret
+	}
+	return *o.UpdatedBy
+}
+
+// GetUpdatedByOk returns a tuple with the UpdatedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppInstallationWithManifest) GetUpdatedByOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdatedBy) {
+		return nil, false
+	}
+	return o.UpdatedBy, true
+}
+
+// HasUpdatedBy returns a boolean if a field has been set.
+func (o *AppInstallationWithManifest) HasUpdatedBy() bool {
+	if o != nil && !IsNil(o.UpdatedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedBy gets a reference to the given string and assigns it to the UpdatedBy field.
+func (o *AppInstallationWithManifest) SetUpdatedBy(v string) {
+	o.UpdatedBy = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *AppInstallationWithManifest) GetCreatedAt() string {
 	if o == nil {
@@ -801,6 +869,12 @@ func (o AppInstallationWithManifest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccessControl) {
 		toSerialize["access_control"] = o.AccessControl
 	}
+	if !IsNil(o.CreatedBy) {
+		toSerialize["created_by"] = o.CreatedBy
+	}
+	if !IsNil(o.UpdatedBy) {
+		toSerialize["updated_by"] = o.UpdatedBy
+	}
 	toSerialize["created_at"] = o.CreatedAt
 	toSerialize["updated_at"] = o.UpdatedAt
 	toSerialize["manifest"] = o.Manifest
@@ -879,6 +953,8 @@ func (o *AppInstallationWithManifest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "oauth_bindings")
 		delete(additionalProperties, "provider_bindings")
 		delete(additionalProperties, "access_control")
+		delete(additionalProperties, "created_by")
+		delete(additionalProperties, "updated_by")
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "updated_at")
 		delete(additionalProperties, "manifest")

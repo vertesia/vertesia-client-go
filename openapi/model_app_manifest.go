@@ -70,7 +70,11 @@ type AppManifest struct {
 	AccessControl *AppAccessControl `json:"access_control,omitempty"`
 	Id            string            `json:"id"`
 	// The owning account. Undefined for apps imported from a master region.
-	Account              *string `json:"account,omitempty"`
+	Account *string `json:"account,omitempty"`
+	// Who created the app, as a principal reference such as `user:<id>` or `apikey:<id>`. When an agent created it on a user's behalf, this is that user. Set by the server when the app is created and never changed: it is not part of a create or update request, and a request that sends it is rejected. Absent for apps whose creator was not recorded, and for apps the caller's account does not own.
+	CreatedBy *string `json:"created_by,omitempty"`
+	// Who last changed the app record (its manifest, a promotion or a deployment alias), as a principal reference such as `user:<id>` or `apikey:<id>`. Set by the server: it is not part of a create or update request. Absent when no change was attributed, and for apps the caller's account does not own.
+	UpdatedBy            *string `json:"updated_by,omitempty"`
 	CreatedAt            string  `json:"created_at"`
 	UpdatedAt            string  `json:"updated_at"`
 	AdditionalProperties map[string]interface{}
@@ -972,6 +976,70 @@ func (o *AppManifest) SetAccount(v string) {
 	o.Account = &v
 }
 
+// GetCreatedBy returns the CreatedBy field value if set, zero value otherwise.
+func (o *AppManifest) GetCreatedBy() string {
+	if o == nil || IsNil(o.CreatedBy) {
+		var ret string
+		return ret
+	}
+	return *o.CreatedBy
+}
+
+// GetCreatedByOk returns a tuple with the CreatedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppManifest) GetCreatedByOk() (*string, bool) {
+	if o == nil || IsNil(o.CreatedBy) {
+		return nil, false
+	}
+	return o.CreatedBy, true
+}
+
+// HasCreatedBy returns a boolean if a field has been set.
+func (o *AppManifest) HasCreatedBy() bool {
+	if o != nil && !IsNil(o.CreatedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatedBy gets a reference to the given string and assigns it to the CreatedBy field.
+func (o *AppManifest) SetCreatedBy(v string) {
+	o.CreatedBy = &v
+}
+
+// GetUpdatedBy returns the UpdatedBy field value if set, zero value otherwise.
+func (o *AppManifest) GetUpdatedBy() string {
+	if o == nil || IsNil(o.UpdatedBy) {
+		var ret string
+		return ret
+	}
+	return *o.UpdatedBy
+}
+
+// GetUpdatedByOk returns a tuple with the UpdatedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppManifest) GetUpdatedByOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdatedBy) {
+		return nil, false
+	}
+	return o.UpdatedBy, true
+}
+
+// HasUpdatedBy returns a boolean if a field has been set.
+func (o *AppManifest) HasUpdatedBy() bool {
+	if o != nil && !IsNil(o.UpdatedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedBy gets a reference to the given string and assigns it to the UpdatedBy field.
+func (o *AppManifest) SetUpdatedBy(v string) {
+	o.UpdatedBy = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *AppManifest) GetCreatedAt() string {
 	if o == nil {
@@ -1101,6 +1169,12 @@ func (o AppManifest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+	if !IsNil(o.CreatedBy) {
+		toSerialize["created_by"] = o.CreatedBy
+	}
+	if !IsNil(o.UpdatedBy) {
+		toSerialize["updated_by"] = o.UpdatedBy
+	}
 	toSerialize["created_at"] = o.CreatedAt
 	toSerialize["updated_at"] = o.UpdatedAt
 
@@ -1191,6 +1265,8 @@ func (o *AppManifest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "access_control")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "account")
+		delete(additionalProperties, "created_by")
+		delete(additionalProperties, "updated_by")
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "updated_at")
 		o.AdditionalProperties = additionalProperties
