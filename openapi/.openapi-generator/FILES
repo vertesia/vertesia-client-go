@@ -486,6 +486,7 @@ model_create_snapshot_payload.go
 model_create_table_payload.go
 model_create_tables_payload.go
 model_create_task_payload.go
+model_create_tool_secret.go
 model_create_upload_session_payload.go
 model_create_user_group_payload.go
 model_create_user_payload.go
@@ -1239,6 +1240,9 @@ model_tool_inspection.go
 model_tool_reference.go
 model_tool_result.go
 model_tool_result_meta.go
+model_tool_secret_approval_target.go
+model_tool_secret_approval_targets_response.go
+model_tool_secret_details.go
 model_tool_source.go
 model_tool_token_usage.go
 model_tool_usage.go
@@ -1288,6 +1292,7 @@ model_update_project_payload.go
 model_update_schema_payload.go
 model_update_secret_request.go
 model_update_task_payload.go
+model_update_tool_secret.go
 model_update_user_group_payload.go
 model_update_user_payload.go
 model_update_view_experience_request.go
