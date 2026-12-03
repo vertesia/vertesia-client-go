@@ -337,10 +337,10 @@ normal error messages. Waiting for another renewal honors the caller's context c
 ## Verify webhooks from Vertesia
 
 Vertesia signs webhooks with [Standard Webhooks](https://www.standardwebhooks.com): the deliveries of event
-subscriptions with signing enabled, and workflow notifications (`notify_endpoints`) sent to a registered notification
-endpoint. Verify them with the Standard Webhooks library and the `whsec_` secret Vertesia returned when the
-subscription or the endpoint was created or its secret rotated. During a rotation a request carries one signature per
-active secret, and either verifies.
+subscriptions with signing enabled, and the workflow notifications (`notify_endpoints`) of a project that signs its
+notifications. Verify them with the Standard Webhooks library and the `whsec_` secret Vertesia returned when the
+subscription was created or the secret rotated; a project's notifications all share the project's notification
+secret. During a rotation a request carries one signature per active secret, and either verifies.
 
 An event subscription signed before Vertesia adopted Standard Webhooks keeps its earlier `X-Vertesia-Signature`
 header until its secret is rotated, and that first rotation switches formats at once, with no overlap: deploy a
@@ -356,12 +356,6 @@ func NewVertesiaWebhookHandler(secret string) (http.HandlerFunc, error) { // sec
         return nil, err
     }
     return func(w http.ResponseWriter, r *http.Request) {
-        if challenge := r.Header.Get(standardwebhooks.HeaderWebhookChallenge); challenge != "" {
-            // Endpoint verification, not a webhook: answer the challenge and ignore the body.
-            w.Header().Set(standardwebhooks.HeaderWebhookChallengeResponse, wh.EndpointVerificationResponse(challenge))
-            w.WriteHeader(http.StatusNoContent)
-            return
-        }
         // Bound the read: the request is not authenticated until its signature is verified.
         body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
         if err != nil {
@@ -378,5 +372,4 @@ func NewVertesiaWebhookHandler(secret string) (http.HandlerFunc, error) { // sec
 ```
 
 Pass the raw request body exactly as received. The `webhook-id` header stays the same across retries, so deduplicate
-on it. To check a notification endpoint, Vertesia sends a signed request with a `webhook-challenge` header; answer it
-as above, then nothing else is needed.
+on it.
