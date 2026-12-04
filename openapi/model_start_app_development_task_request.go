@@ -30,6 +30,8 @@ type StartAppDevelopmentTaskRequest struct {
 	BuildVersion *bool `json:"build_version,omitempty"`
 	// Token budget for the whole task, shared by the App Builder run and every step of its development process. Field-wise it overrides the project's `configuration.agent.budget`; `limit_tokens` <= 0 runs the task without a budget.
 	Budget *AgentBudgetConfiguration `json:"budget,omitempty"`
+	// How the App Builder run approves side-effecting tool actions. Defaults to the platform default for interactive runs; it can be changed while the run is open.
+	ToolApprovalMode *AgentToolApprovalMode `json:"tool_approval_mode,omitempty"`
 }
 
 type _StartAppDevelopmentTaskRequest StartAppDevelopmentTaskRequest
@@ -204,6 +206,38 @@ func (o *StartAppDevelopmentTaskRequest) SetBudget(v AgentBudgetConfiguration) {
 	o.Budget = &v
 }
 
+// GetToolApprovalMode returns the ToolApprovalMode field value if set, zero value otherwise.
+func (o *StartAppDevelopmentTaskRequest) GetToolApprovalMode() AgentToolApprovalMode {
+	if o == nil || IsNil(o.ToolApprovalMode) {
+		var ret AgentToolApprovalMode
+		return ret
+	}
+	return *o.ToolApprovalMode
+}
+
+// GetToolApprovalModeOk returns a tuple with the ToolApprovalMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *StartAppDevelopmentTaskRequest) GetToolApprovalModeOk() (*AgentToolApprovalMode, bool) {
+	if o == nil || IsNil(o.ToolApprovalMode) {
+		return nil, false
+	}
+	return o.ToolApprovalMode, true
+}
+
+// HasToolApprovalMode returns a boolean if a field has been set.
+func (o *StartAppDevelopmentTaskRequest) HasToolApprovalMode() bool {
+	if o != nil && !IsNil(o.ToolApprovalMode) {
+		return true
+	}
+
+	return false
+}
+
+// SetToolApprovalMode gets a reference to the given AgentToolApprovalMode and assigns it to the ToolApprovalMode field.
+func (o *StartAppDevelopmentTaskRequest) SetToolApprovalMode(v AgentToolApprovalMode) {
+	o.ToolApprovalMode = &v
+}
+
 func (o StartAppDevelopmentTaskRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -226,6 +260,9 @@ func (o StartAppDevelopmentTaskRequest) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.Budget) {
 		toSerialize["budget"] = o.Budget
+	}
+	if !IsNil(o.ToolApprovalMode) {
+		toSerialize["tool_approval_mode"] = o.ToolApprovalMode
 	}
 	return toSerialize, nil
 }
