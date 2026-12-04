@@ -19,7 +19,7 @@ import (
 // checks if the CreateDelegationGrantPayload type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateDelegationGrantPayload{}
 
-// CreateDelegationGrantPayload struct for CreateDelegationGrantPayload
+// CreateDelegationGrantPayload Deprecated: the platform creates a schedule’s grant when the schedule is saved. Removed in the next release.
 type CreateDelegationGrantPayload struct {
 	ScheduleId         string       `json:"schedule_id"`
 	Subject            string       `json:"subject"`

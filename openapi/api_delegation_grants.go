@@ -47,10 +47,12 @@ func (r ApiCreateDelegationGrantRequest) Execute() (*DelegationGrant, *http.Resp
 /*
 CreateDelegationGrant Authorize a scheduled user execution
 
-**Required permissions:** `schedule:delegate`
+Deprecated: the platform creates a schedule’s grant when the schedule is saved, and this route answers 410. Removed in the next release.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateDelegationGrantRequest
+
+Deprecated
 */
 func (a *DelegationGrantsAPIService) CreateDelegationGrant(ctx context.Context) ApiCreateDelegationGrantRequest {
 	return ApiCreateDelegationGrantRequest{
@@ -62,6 +64,8 @@ func (a *DelegationGrantsAPIService) CreateDelegationGrant(ctx context.Context) 
 // Execute executes the request
 //
 //	@return DelegationGrant
+//
+// Deprecated
 func (a *DelegationGrantsAPIService) CreateDelegationGrantExecute(r ApiCreateDelegationGrantRequest) (*DelegationGrant, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
