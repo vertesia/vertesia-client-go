@@ -32,7 +32,8 @@ type CreateUserPayload struct {
 	// The address the user signs in with. Matched case-insensitively against existing users, so repeating a request returns the same user.
 	Email string `json:"email"`
 	// IDs of groups of the current account to add the user to.
-	Groups               []string `json:"groups,omitempty"`
+	Groups               []string               `json:"groups,omitempty"`
+	FederationIdentity   *IamFederationIdentity `json:"federation_identity,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -304,6 +305,38 @@ func (o *CreateUserPayload) SetGroups(v []string) {
 	o.Groups = v
 }
 
+// GetFederationIdentity returns the FederationIdentity field value if set, zero value otherwise.
+func (o *CreateUserPayload) GetFederationIdentity() IamFederationIdentity {
+	if o == nil || IsNil(o.FederationIdentity) {
+		var ret IamFederationIdentity
+		return ret
+	}
+	return *o.FederationIdentity
+}
+
+// GetFederationIdentityOk returns a tuple with the FederationIdentity field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateUserPayload) GetFederationIdentityOk() (*IamFederationIdentity, bool) {
+	if o == nil || IsNil(o.FederationIdentity) {
+		return nil, false
+	}
+	return o.FederationIdentity, true
+}
+
+// HasFederationIdentity returns a boolean if a field has been set.
+func (o *CreateUserPayload) HasFederationIdentity() bool {
+	if o != nil && !IsNil(o.FederationIdentity) {
+		return true
+	}
+
+	return false
+}
+
+// SetFederationIdentity gets a reference to the given IamFederationIdentity and assigns it to the FederationIdentity field.
+func (o *CreateUserPayload) SetFederationIdentity(v IamFederationIdentity) {
+	o.FederationIdentity = &v
+}
+
 func (o CreateUserPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -335,6 +368,9 @@ func (o CreateUserPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize["email"] = o.Email
 	if !IsNil(o.Groups) {
 		toSerialize["groups"] = o.Groups
+	}
+	if !IsNil(o.FederationIdentity) {
+		toSerialize["federation_identity"] = o.FederationIdentity
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -394,6 +430,7 @@ func (o *CreateUserPayload) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "compartments")
 		delete(additionalProperties, "email")
 		delete(additionalProperties, "groups")
+		delete(additionalProperties, "federation_identity")
 		o.AdditionalProperties = additionalProperties
 	}
 
