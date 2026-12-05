@@ -22,6 +22,162 @@ import (
 // UsersAPIService UsersAPI service
 type UsersAPIService service
 
+type ApiBindIamUserFederationIdentityRequest struct {
+	ctx                                  context.Context
+	ApiService                           *UsersAPIService
+	userId                               string
+	xApiVersion                          *string
+	bindIamUserFederationIdentityPayload *BindIamUserFederationIdentityPayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiBindIamUserFederationIdentityRequest) XApiVersion(xApiVersion string) ApiBindIamUserFederationIdentityRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiBindIamUserFederationIdentityRequest) BindIamUserFederationIdentityPayload(bindIamUserFederationIdentityPayload BindIamUserFederationIdentityPayload) ApiBindIamUserFederationIdentityRequest {
+	r.bindIamUserFederationIdentityPayload = &bindIamUserFederationIdentityPayload
+	return r
+}
+
+func (r ApiBindIamUserFederationIdentityRequest) Execute() (*User, *http.Response, error) {
+	return r.ApiService.BindIamUserFederationIdentityExecute(r)
+}
+
+/*
+BindIamUserFederationIdentity Bind a federation identity to an IAM-provisioned user
+
+Binds the signed IDP claim value for a federation connection to an IAM user provisioned by the current account. An organization administrator or an account provisioning token can bind it. An administrator session may set previous_external_id to correct a binding if its current value still matches. Repeating the same binding returns the user.
+
+**Required permissions:** `account:admin`
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param userId
+	@return ApiBindIamUserFederationIdentityRequest
+*/
+func (a *UsersAPIService) BindIamUserFederationIdentity(ctx context.Context, userId string) ApiBindIamUserFederationIdentityRequest {
+	return ApiBindIamUserFederationIdentityRequest{
+		ApiService: a,
+		ctx:        ctx,
+		userId:     userId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return User
+func (a *UsersAPIService) BindIamUserFederationIdentityExecute(r ApiBindIamUserFederationIdentityRequest) (*User, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPut
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *User
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "UsersAPIService.BindIamUserFederationIdentity")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/iam/users/{userId}/federation-identity"
+	localVarPath = strings.Replace(localVarPath, "{"+"userId"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.bindIamUserFederationIdentityPayload == nil {
+		return localVarReturnValue, nil, reportError("bindIamUserFederationIdentityPayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.bindIamUserFederationIdentityPayload
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiCreateUserRequest struct {
 	ctx               context.Context
 	ApiService        *UsersAPIService
@@ -47,7 +203,7 @@ func (r ApiCreateUserRequest) Execute() (*User, *http.Response, error) {
 /*
 CreateUser Add a user to the current account
 
-Adds a user to the current account with the member role, without sending an invitation. First sign-in uses the Firebase tenant or configured customer SSO provider (saml.* or oidc.*) of the provisioning account, without requiring email_verified to be true. Shared providers such as microsoft.com require a verified email and account configuration. A tenant login must match the configured Firebase tenant; provider IDs apply only to default-scope logins. Google and deployment OIDC providers with email adoption enabled require a verified email. Accounts without a configured directory require Google for first sign-in. When a user exists, it is added to the account and its profile is left unchanged. Project roles are granted separately, through access control entries. Requires an account administrator or a SCIM provisioning API key.
+Adds a user to the current account with the member role, without sending an invitation. First sign-in uses the Firebase tenant or configured customer SSO provider (saml.* or oidc.*) of the provisioning account, without requiring email_verified to be true. Shared providers such as microsoft.com require a verified email and account configuration. A tenant login must match the configured Firebase tenant; provider IDs apply only to default-scope logins. Google and deployment OIDC providers with email adoption enabled require a verified email. Accounts without a configured directory require Google for first sign-in. When a user exists, it is added to the account and its profile is left unchanged. Project roles are granted separately, through access control entries. Requires an account administrator, account provisioning token, or SCIM provisioning API key. An administrator session or account provisioning token may also set a federation identity when creating the user. To bind an existing IAM user, use BindIamUserFederationIdentity.
 
 **Required permissions:** Any of `account:admin`, `account:user:manage`
 

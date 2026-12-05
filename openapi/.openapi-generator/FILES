@@ -290,6 +290,7 @@ model_bedrock_nova_options.go
 model_bedrock_palmyra_options.go
 model_begin_share_point_organization_link_payload.go
 model_billing_method.go
+model_bind_iam_user_federation_identity_payload.go
 model_box_content_source.go
 model_branch_definition.go
 model_branch_join_policy.go
@@ -723,6 +724,7 @@ model_held_mcp_reconnect.go
 model_http_timeout_options.go
 model_human_task_definition.go
 model_i_create_project_payload.go
+model_iam_federation_identity.go
 model_image_result.go
 model_imagen_mask_mode.go
 model_imagen_options.go
