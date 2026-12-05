@@ -30,6 +30,8 @@ type ServiceAccountTokenRequest struct {
 	Roles     []SystemRoles     `json:"roles,omitempty"`
 	Name      *string           `json:"name,omitempty"`
 	Email     *string           `json:"email,omitempty"`
+	// Latest expiry of the token, in seconds since the epoch. The token expires at this time or at the end of the default service account token lifetime, whichever comes first.
+	ExpiresAt *int32 `json:"expires_at,omitempty"`
 }
 
 type _ServiceAccountTokenRequest ServiceAccountTokenRequest
@@ -298,6 +300,38 @@ func (o *ServiceAccountTokenRequest) SetEmail(v string) {
 	o.Email = &v
 }
 
+// GetExpiresAt returns the ExpiresAt field value if set, zero value otherwise.
+func (o *ServiceAccountTokenRequest) GetExpiresAt() int32 {
+	if o == nil || IsNil(o.ExpiresAt) {
+		var ret int32
+		return ret
+	}
+	return *o.ExpiresAt
+}
+
+// GetExpiresAtOk returns a tuple with the ExpiresAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServiceAccountTokenRequest) GetExpiresAtOk() (*int32, bool) {
+	if o == nil || IsNil(o.ExpiresAt) {
+		return nil, false
+	}
+	return o.ExpiresAt, true
+}
+
+// HasExpiresAt returns a boolean if a field has been set.
+func (o *ServiceAccountTokenRequest) HasExpiresAt() bool {
+	if o != nil && !IsNil(o.ExpiresAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetExpiresAt gets a reference to the given int32 and assigns it to the ExpiresAt field.
+func (o *ServiceAccountTokenRequest) SetExpiresAt(v int32) {
+	o.ExpiresAt = &v
+}
+
 func (o ServiceAccountTokenRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -325,6 +359,9 @@ func (o ServiceAccountTokenRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
+	}
+	if !IsNil(o.ExpiresAt) {
+		toSerialize["expires_at"] = o.ExpiresAt
 	}
 	return toSerialize, nil
 }
