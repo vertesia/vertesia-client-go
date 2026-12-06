@@ -31,6 +31,8 @@ type NamedInteractionExecutionPayload struct {
 	Conversation interface{} `json:"conversation,omitempty"`
 	// The tools to be used in the execution
 	ToolDefinitions []ToolDefinition `json:"tool_definitions,omitempty"`
+	// Tools that may be offered in a later turn of the conversation, for example the tools a skill unlocks. They cannot be called until a later request lists them in the tools. Declaring them in advance keeps the prompt cache of Claude on Amazon Bedrock, Vertex AI and Microsoft Foundry when one is offered; other models ignore them, and so does every request of a conversation after the one that first declares its tools.
+	StandbyToolDefinitions []ToolDefinition `json:"standby_tool_definitions,omitempty"`
 	// The workflow related to this Interaction Run.
 	Workflow *ExecutionRunWorkflow `json:"workflow,omitempty"`
 	// Only used by ad-hoc interactions which defines the prompt in the execution payload itself These are temporary interactions using \"tmp:\" suffix.
@@ -330,6 +332,38 @@ func (o *NamedInteractionExecutionPayload) SetToolDefinitions(v []ToolDefinition
 	o.ToolDefinitions = v
 }
 
+// GetStandbyToolDefinitions returns the StandbyToolDefinitions field value if set, zero value otherwise.
+func (o *NamedInteractionExecutionPayload) GetStandbyToolDefinitions() []ToolDefinition {
+	if o == nil || IsNil(o.StandbyToolDefinitions) {
+		var ret []ToolDefinition
+		return ret
+	}
+	return o.StandbyToolDefinitions
+}
+
+// GetStandbyToolDefinitionsOk returns a tuple with the StandbyToolDefinitions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NamedInteractionExecutionPayload) GetStandbyToolDefinitionsOk() ([]ToolDefinition, bool) {
+	if o == nil || IsNil(o.StandbyToolDefinitions) {
+		return nil, false
+	}
+	return o.StandbyToolDefinitions, true
+}
+
+// HasStandbyToolDefinitions returns a boolean if a field has been set.
+func (o *NamedInteractionExecutionPayload) HasStandbyToolDefinitions() bool {
+	if o != nil && !IsNil(o.StandbyToolDefinitions) {
+		return true
+	}
+
+	return false
+}
+
+// SetStandbyToolDefinitions gets a reference to the given []ToolDefinition and assigns it to the StandbyToolDefinitions field.
+func (o *NamedInteractionExecutionPayload) SetStandbyToolDefinitions(v []ToolDefinition) {
+	o.StandbyToolDefinitions = v
+}
+
 // GetWorkflow returns the Workflow field value if set, zero value otherwise.
 func (o *NamedInteractionExecutionPayload) GetWorkflow() ExecutionRunWorkflow {
 	if o == nil || IsNil(o.Workflow) {
@@ -483,6 +517,9 @@ func (o NamedInteractionExecutionPayload) ToMap() (map[string]interface{}, error
 	}
 	if !IsNil(o.ToolDefinitions) {
 		toSerialize["tool_definitions"] = o.ToolDefinitions
+	}
+	if !IsNil(o.StandbyToolDefinitions) {
+		toSerialize["standby_tool_definitions"] = o.StandbyToolDefinitions
 	}
 	if !IsNil(o.Workflow) {
 		toSerialize["workflow"] = o.Workflow
