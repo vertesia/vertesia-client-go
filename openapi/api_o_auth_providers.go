@@ -27,11 +27,18 @@ type ApiAuthorizeOAuthProviderRequest struct {
 	ApiService  *OAuthProvidersAPIService
 	id          string
 	xApiVersion *string
+	resource    *string
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
 func (r ApiAuthorizeOAuthProviderRequest) XApiVersion(xApiVersion string) ApiAuthorizeOAuthProviderRequest {
 	r.xApiVersion = &xApiVersion
+	return r
+}
+
+// The RFC 8707 resource of the grant, such as the endpoint of a remote agent that only accepts tokens issued for it. A grant made for a resource is kept apart from the provider&#39;s other grants: authorizing makes it, and the status and disconnect of the same resource read and remove it. Without it, the provider&#39;s shared grant.
+func (r ApiAuthorizeOAuthProviderRequest) Resource(resource string) ApiAuthorizeOAuthProviderRequest {
+	r.resource = &resource
 	return r
 }
 
@@ -42,7 +49,7 @@ func (r ApiAuthorizeOAuthProviderRequest) Execute() (*OAuthProviderAuthorizeResp
 /*
 AuthorizeOAuthProvider Initiate OAuth provider authorization
 
-Starts the OAuth 2.0 authorization flow for the current user.
+Starts the OAuth 2.0 authorization flow for the current user. With `resource`, the grant is made for that RFC 8707 resource and kept apart from the provider's other grants.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id The OAuth provider ID, as 24 hexadecimal characters.
@@ -89,6 +96,9 @@ func (a *OAuthProvidersAPIService) AuthorizeOAuthProviderExecute(r ApiAuthorizeO
 		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
 	}
 
+	if r.resource != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resource", r.resource, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -627,7 +637,7 @@ func (r ApiDisconnectOAuthProviderRequest) Execute() (*SuccessResponse, *http.Re
 /*
 DisconnectOAuthProvider Disconnect an OAuth provider
 
-Revokes and deletes stored tokens for an OAuth provider.
+Revokes and deletes stored tokens for an OAuth provider: the project token of a client credentials provider, the user's grant bound to no resource otherwise.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id The OAuth provider ID, as 24 hexadecimal characters.
@@ -674,6 +684,160 @@ func (a *OAuthProvidersAPIService) DisconnectOAuthProviderExecute(r ApiDisconnec
 		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
 	}
 
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiDisconnectOAuthProviderResourceGrantRequest struct {
+	ctx         context.Context
+	ApiService  *OAuthProvidersAPIService
+	id          string
+	resource    *string
+	xApiVersion *string
+}
+
+// The RFC 8707 resource whose grant is removed, leaving the provider&#39;s other grants.
+func (r ApiDisconnectOAuthProviderResourceGrantRequest) Resource(resource string) ApiDisconnectOAuthProviderResourceGrantRequest {
+	r.resource = &resource
+	return r
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiDisconnectOAuthProviderResourceGrantRequest) XApiVersion(xApiVersion string) ApiDisconnectOAuthProviderResourceGrantRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiDisconnectOAuthProviderResourceGrantRequest) Execute() (*SuccessResponse, *http.Response, error) {
+	return r.ApiService.DisconnectOAuthProviderResourceGrantExecute(r)
+}
+
+/*
+DisconnectOAuthProviderResourceGrant Disconnect the grant of an OAuth provider made for a resource
+
+Revokes and deletes the user's grant made for `resource`, leaving the provider's other grants. Only for a per-user OAuth provider.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id The OAuth provider ID, as 24 hexadecimal characters.
+	@return ApiDisconnectOAuthProviderResourceGrantRequest
+*/
+func (a *OAuthProvidersAPIService) DisconnectOAuthProviderResourceGrant(ctx context.Context, id string) ApiDisconnectOAuthProviderResourceGrantRequest {
+	return ApiDisconnectOAuthProviderResourceGrantRequest{
+		ApiService: a,
+		ctx:        ctx,
+		id:         id,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SuccessResponse
+func (a *OAuthProvidersAPIService) DisconnectOAuthProviderResourceGrantExecute(r ApiDisconnectOAuthProviderResourceGrantRequest) (*SuccessResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodDelete
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SuccessResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "OAuthProvidersAPIService.DisconnectOAuthProviderResourceGrant")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/oauth-providers/{id}/resource-grant"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.resource == nil {
+		return localVarReturnValue, nil, reportError("resource is required and must be specified")
+	}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "resource", r.resource, "form", "")
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -1050,11 +1214,18 @@ type ApiGetOAuthProviderStatusRequest struct {
 	ApiService  *OAuthProvidersAPIService
 	id          string
 	xApiVersion *string
+	resource    *string
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
 func (r ApiGetOAuthProviderStatusRequest) XApiVersion(xApiVersion string) ApiGetOAuthProviderStatusRequest {
 	r.xApiVersion = &xApiVersion
+	return r
+}
+
+// The RFC 8707 resource of the grant, such as the endpoint of a remote agent that only accepts tokens issued for it. A grant made for a resource is kept apart from the provider&#39;s other grants: authorizing makes it, and the status and disconnect of the same resource read and remove it. Without it, the provider&#39;s shared grant.
+func (r ApiGetOAuthProviderStatusRequest) Resource(resource string) ApiGetOAuthProviderStatusRequest {
+	r.resource = &resource
 	return r
 }
 
@@ -1065,7 +1236,7 @@ func (r ApiGetOAuthProviderStatusRequest) Execute() (*OAuthProviderAuthStatus, *
 /*
 GetOAuthProviderStatus Get OAuth provider status
 
-Returns authentication status for the provider in the current project or user context.
+Returns authentication status for the provider in the current project or user context. With `resource`, the status of the user's grant made for that resource.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id The OAuth provider ID, as 24 hexadecimal characters.
@@ -1112,6 +1283,9 @@ func (a *OAuthProvidersAPIService) GetOAuthProviderStatusExecute(r ApiGetOAuthPr
 		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
 	}
 
+	if r.resource != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "resource", r.resource, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 

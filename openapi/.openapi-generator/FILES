@@ -53,6 +53,13 @@ api_workflow_rules.go
 api_workflow_runs.go
 client.go
 configuration.go
+model_a2_a_agent_card_summary.go
+model_a2_a_agent_skill_summary.go
+model_a2_a_connection.go
+model_a2_a_connection_status.go
+model_a2_a_input_required_policy.go
+model_a2_a_node_config.go
+model_a2_a_tool_collection_object.go
 model_abac_scope.go
 model_abort_upload_session_payload.go
 model_abort_upload_session_response.go
@@ -222,6 +229,7 @@ model_app_version_storage.go
 model_app_version_target.go
 model_app_version_urls.go
 model_app_widget_info.go
+model_approve_a2_a_connection_payload.go
 model_approve_share_point_library_payload.go
 model_approve_share_point_library_payload_any_of.go
 model_approve_share_point_library_payload_any_of_1.go
@@ -681,6 +689,7 @@ model_extraction_repair.go
 model_extraction_report.go
 model_extraction_validation_error.go
 model_facet_spec.go
+model_fetch_a2_a_agent_card_payload.go
 model_file_bucket_response.go
 model_file_list_response.go
 model_file_metadata_response.go

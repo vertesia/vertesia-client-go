@@ -30,6 +30,8 @@ type TaskSource struct {
 	RequestId *string `json:"request_id,omitempty"`
 	// For a tool approval task, the approval key (`tool_name:target`) the decision applies to.
 	ApprovalKey *string `json:"approval_key,omitempty"`
+	// For a task asking the person running a process to connect their account to a remote A2A agent: the namespace of that agent. Completing the task tells the process to try the agent again.
+	A2aAgent *string `json:"a2a_agent,omitempty"`
 }
 
 type _TaskSource TaskSource
@@ -261,6 +263,38 @@ func (o *TaskSource) SetApprovalKey(v string) {
 	o.ApprovalKey = &v
 }
 
+// GetA2aAgent returns the A2aAgent field value if set, zero value otherwise.
+func (o *TaskSource) GetA2aAgent() string {
+	if o == nil || IsNil(o.A2aAgent) {
+		var ret string
+		return ret
+	}
+	return *o.A2aAgent
+}
+
+// GetA2aAgentOk returns a tuple with the A2aAgent field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TaskSource) GetA2aAgentOk() (*string, bool) {
+	if o == nil || IsNil(o.A2aAgent) {
+		return nil, false
+	}
+	return o.A2aAgent, true
+}
+
+// HasA2aAgent returns a boolean if a field has been set.
+func (o *TaskSource) HasA2aAgent() bool {
+	if o != nil && !IsNil(o.A2aAgent) {
+		return true
+	}
+
+	return false
+}
+
+// SetA2aAgent gets a reference to the given string and assigns it to the A2aAgent field.
+func (o *TaskSource) SetA2aAgent(v string) {
+	o.A2aAgent = &v
+}
+
 func (o TaskSource) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -287,6 +321,9 @@ func (o TaskSource) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ApprovalKey) {
 		toSerialize["approval_key"] = o.ApprovalKey
+	}
+	if !IsNil(o.A2aAgent) {
+		toSerialize["a2a_agent"] = o.A2aAgent
 	}
 	return toSerialize, nil
 }

@@ -22,6 +22,8 @@ type OAuthProviderAuthorizeResponse struct {
 	AuthorizationUrl *string `json:"authorization_url,omitempty"`
 	State            *string `json:"state,omitempty"`
 	Connected        *bool   `json:"connected,omitempty"`
+	// The RFC 8707 resource the grant is made for, echoed when one was requested. A server that does not bind grants to a resource omits it: a client that asked for one must then not start the flow.
+	Resource *string `json:"resource,omitempty"`
 }
 
 // NewOAuthProviderAuthorizeResponse instantiates a new OAuthProviderAuthorizeResponse object
@@ -137,6 +139,38 @@ func (o *OAuthProviderAuthorizeResponse) SetConnected(v bool) {
 	o.Connected = &v
 }
 
+// GetResource returns the Resource field value if set, zero value otherwise.
+func (o *OAuthProviderAuthorizeResponse) GetResource() string {
+	if o == nil || IsNil(o.Resource) {
+		var ret string
+		return ret
+	}
+	return *o.Resource
+}
+
+// GetResourceOk returns a tuple with the Resource field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OAuthProviderAuthorizeResponse) GetResourceOk() (*string, bool) {
+	if o == nil || IsNil(o.Resource) {
+		return nil, false
+	}
+	return o.Resource, true
+}
+
+// HasResource returns a boolean if a field has been set.
+func (o *OAuthProviderAuthorizeResponse) HasResource() bool {
+	if o != nil && !IsNil(o.Resource) {
+		return true
+	}
+
+	return false
+}
+
+// SetResource gets a reference to the given string and assigns it to the Resource field.
+func (o *OAuthProviderAuthorizeResponse) SetResource(v string) {
+	o.Resource = &v
+}
+
 func (o OAuthProviderAuthorizeResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -155,6 +189,9 @@ func (o OAuthProviderAuthorizeResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.Connected) {
 		toSerialize["connected"] = o.Connected
+	}
+	if !IsNil(o.Resource) {
+		toSerialize["resource"] = o.Resource
 	}
 	return toSerialize, nil
 }

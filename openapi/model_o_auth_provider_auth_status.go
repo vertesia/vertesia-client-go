@@ -25,6 +25,8 @@ type OAuthProviderAuthStatus struct {
 	Authenticated     bool    `json:"authenticated"`
 	ExpiresAt         *string `json:"expires_at,omitempty"`
 	Scope             *string `json:"scope,omitempty"`
+	// The RFC 8707 resource the grant was bound to when it was made, if any.
+	Resource *string `json:"resource,omitempty"`
 }
 
 type _OAuthProviderAuthStatus OAuthProviderAuthStatus
@@ -185,6 +187,38 @@ func (o *OAuthProviderAuthStatus) SetScope(v string) {
 	o.Scope = &v
 }
 
+// GetResource returns the Resource field value if set, zero value otherwise.
+func (o *OAuthProviderAuthStatus) GetResource() string {
+	if o == nil || IsNil(o.Resource) {
+		var ret string
+		return ret
+	}
+	return *o.Resource
+}
+
+// GetResourceOk returns a tuple with the Resource field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OAuthProviderAuthStatus) GetResourceOk() (*string, bool) {
+	if o == nil || IsNil(o.Resource) {
+		return nil, false
+	}
+	return o.Resource, true
+}
+
+// HasResource returns a boolean if a field has been set.
+func (o *OAuthProviderAuthStatus) HasResource() bool {
+	if o != nil && !IsNil(o.Resource) {
+		return true
+	}
+
+	return false
+}
+
+// SetResource gets a reference to the given string and assigns it to the Resource field.
+func (o *OAuthProviderAuthStatus) SetResource(v string) {
+	o.Resource = &v
+}
+
 func (o OAuthProviderAuthStatus) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -203,6 +237,9 @@ func (o OAuthProviderAuthStatus) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Scope) {
 		toSerialize["scope"] = o.Scope
+	}
+	if !IsNil(o.Resource) {
+		toSerialize["resource"] = o.Resource
 	}
 	return toSerialize, nil
 }

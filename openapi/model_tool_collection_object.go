@@ -18,11 +18,19 @@ import (
 
 // ToolCollectionObject - struct for ToolCollectionObject
 type ToolCollectionObject struct {
+	A2AToolCollectionObject         *A2AToolCollectionObject
 	MCPToolCollectionObject         *MCPToolCollectionObject
 	VertesiaSDKToolCollectionObject *VertesiaSDKToolCollectionObject
 	// Raw holds a variant this client version does not know, as the server sent it.
 	// It is nil for known variants, and MarshalJSON writes it back unchanged.
 	Raw json.RawMessage `json:"-"`
+}
+
+// A2AToolCollectionObjectAsToolCollectionObject is a convenience function that returns A2AToolCollectionObject wrapped in ToolCollectionObject
+func A2AToolCollectionObjectAsToolCollectionObject(v *A2AToolCollectionObject) ToolCollectionObject {
+	return ToolCollectionObject{
+		A2AToolCollectionObject: v,
+	}
 }
 
 // MCPToolCollectionObjectAsToolCollectionObject is a convenience function that returns MCPToolCollectionObject wrapped in ToolCollectionObject
@@ -72,6 +80,16 @@ func (dst *ToolCollectionObject) UnmarshalJSON(data []byte) error {
 		}
 		dst.VertesiaSDKToolCollectionObject = &value
 		return nil
+	case "a2a":
+		var value A2AToolCollectionObject
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.A2AToolCollectionObject = &value
+		return nil
 	default:
 		// A variant added after this client was generated: keep it as the server sent it.
 		dst.Raw = append(json.RawMessage(nil), data...)
@@ -81,6 +99,10 @@ func (dst *ToolCollectionObject) UnmarshalJSON(data []byte) error {
 
 // Marshal data from the first non-nil pointers in the struct to JSON
 func (src ToolCollectionObject) MarshalJSON() ([]byte, error) {
+	if src.A2AToolCollectionObject != nil {
+		return json.Marshal(&src.A2AToolCollectionObject)
+	}
+
 	if src.MCPToolCollectionObject != nil {
 		return json.Marshal(&src.MCPToolCollectionObject)
 	}
@@ -101,6 +123,10 @@ func (obj *ToolCollectionObject) GetActualInstance() interface{} {
 	if obj == nil {
 		return nil
 	}
+	if obj.A2AToolCollectionObject != nil {
+		return obj.A2AToolCollectionObject
+	}
+
 	if obj.MCPToolCollectionObject != nil {
 		return obj.MCPToolCollectionObject
 	}
@@ -119,6 +145,10 @@ func (obj *ToolCollectionObject) GetActualInstance() interface{} {
 
 // Get the actual instance value
 func (obj ToolCollectionObject) GetActualInstanceValue() interface{} {
+	if obj.A2AToolCollectionObject != nil {
+		return *obj.A2AToolCollectionObject
+	}
+
 	if obj.MCPToolCollectionObject != nil {
 		return *obj.MCPToolCollectionObject
 	}

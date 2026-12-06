@@ -766,6 +766,7 @@ type ApiListTasksRequest struct {
 	assignee    *string
 	runId       *string
 	sourceType  *string
+	requestKey  *string
 	limit       *float32
 	offset      *float32
 }
@@ -796,6 +797,12 @@ func (r ApiListTasksRequest) SourceType(sourceType string) ApiListTasksRequest {
 	return r
 }
 
+// Only the task created for this &#x60;source.request_key&#x60;. A request key is unique in the project, so this finds at most one task, whatever closes meanwhile, without paging.
+func (r ApiListTasksRequest) RequestKey(requestKey string) ApiListTasksRequest {
+	r.requestKey = &requestKey
+	return r
+}
+
 func (r ApiListTasksRequest) Limit(limit float32) ApiListTasksRequest {
 	r.limit = &limit
 	return r
@@ -813,7 +820,7 @@ func (r ApiListTasksRequest) Execute() ([]Task, *http.Response, error) {
 /*
 ListTasks List tasks
 
-Lists durable tasks visible to the current principal, with optional filters for status, assignee, run id, and source type.
+Lists durable tasks visible to the current principal, with optional filters for status, assignee, run id, source type, and request key.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListTasksRequest
@@ -876,6 +883,9 @@ func (a *TasksAPIService) ListTasksExecute(r ApiListTasksRequest) ([]Task, *http
 	}
 	if r.sourceType != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "source_type", r.sourceType, "form", "")
+	}
+	if r.requestKey != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "request_key", r.requestKey, "form", "")
 	}
 	if r.limit != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")

@@ -24,7 +24,7 @@ type NodeDefinition struct {
 	Tool *string         `json:"tool,omitempty"`
 	// Named entry in process resources.scripts for script nodes.
 	Script *string `json:"script,omitempty"`
-	// Script execution timeout in seconds. Defaults to 300 and is capped at 600.
+	// Timeout in seconds. Script nodes: execution timeout, default 300, capped at 600. `a2a` nodes: one deadline across waiting on the remote agent and on people, default 3600, capped at 604800.
 	Timeout           *float32                      `json:"timeout,omitempty"`
 	Interaction       *string                       `json:"interaction,omitempty"`
 	Process           *string                       `json:"process,omitempty"`
@@ -63,6 +63,7 @@ type NodeDefinition struct {
 	// Model options for this node's `environment` and `model`.
 	ModelOptions         *ModelOptions                 `json:"model_options,omitempty"`
 	Task                 *HumanTaskDefinition          `json:"task,omitempty"`
+	A2a                  *A2ANodeConfig                `json:"a2a,omitempty"`
 	Foreach              *string                       `json:"foreach,omitempty"`
 	As                   *string                       `json:"as,omitempty"`
 	ItemId               *string                       `json:"item_id,omitempty"`
@@ -1082,6 +1083,38 @@ func (o *NodeDefinition) SetTask(v HumanTaskDefinition) {
 	o.Task = &v
 }
 
+// GetA2a returns the A2a field value if set, zero value otherwise.
+func (o *NodeDefinition) GetA2a() A2ANodeConfig {
+	if o == nil || IsNil(o.A2a) {
+		var ret A2ANodeConfig
+		return ret
+	}
+	return *o.A2a
+}
+
+// GetA2aOk returns a tuple with the A2a field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NodeDefinition) GetA2aOk() (*A2ANodeConfig, bool) {
+	if o == nil || IsNil(o.A2a) {
+		return nil, false
+	}
+	return o.A2a, true
+}
+
+// HasA2a returns a boolean if a field has been set.
+func (o *NodeDefinition) HasA2a() bool {
+	if o != nil && !IsNil(o.A2a) {
+		return true
+	}
+
+	return false
+}
+
+// SetA2a gets a reference to the given A2ANodeConfig and assigns it to the A2a field.
+func (o *NodeDefinition) SetA2a(v A2ANodeConfig) {
+	o.A2a = &v
+}
+
 // GetForeach returns the Foreach field value if set, zero value otherwise.
 func (o *NodeDefinition) GetForeach() string {
 	if o == nil || IsNil(o.Foreach) {
@@ -1503,6 +1536,9 @@ func (o NodeDefinition) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Task) {
 		toSerialize["task"] = o.Task
 	}
+	if !IsNil(o.A2a) {
+		toSerialize["a2a"] = o.A2a
+	}
 	if !IsNil(o.Foreach) {
 		toSerialize["foreach"] = o.Foreach
 	}
@@ -1614,6 +1650,7 @@ func (o *NodeDefinition) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "model")
 		delete(additionalProperties, "model_options")
 		delete(additionalProperties, "task")
+		delete(additionalProperties, "a2a")
 		delete(additionalProperties, "foreach")
 		delete(additionalProperties, "as")
 		delete(additionalProperties, "item_id")

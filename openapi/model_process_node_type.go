@@ -26,6 +26,7 @@ const (
 	PROCESSNODETYPE_SCRIPT                   ProcessNodeType = "script"
 	PROCESSNODETYPE_PROCESS                  ProcessNodeType = "process"
 	PROCESSNODETYPE_HUMAN_TASK               ProcessNodeType = "human_task"
+	PROCESSNODETYPE_A2A                      ProcessNodeType = "a2a"
 	PROCESSNODETYPE_FOREACH                  ProcessNodeType = "foreach"
 	PROCESSNODETYPE_BRANCH                   ProcessNodeType = "branch"
 	PROCESSNODETYPE_CONDITION                ProcessNodeType = "condition"
@@ -41,6 +42,7 @@ var AllowedProcessNodeTypeEnumValues = []ProcessNodeType{
 	"script",
 	"process",
 	"human_task",
+	"a2a",
 	"foreach",
 	"branch",
 	"condition",
