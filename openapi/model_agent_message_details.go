@@ -19,30 +19,32 @@ var _ MappedNullable = &AgentMessageDetails{}
 
 // AgentMessageDetails struct for AgentMessageDetails
 type AgentMessageDetails struct {
-	Ack                 *string                         `json:"ack,omitempty"`
-	EventClass          *string                         `json:"event_class,omitempty"`
-	Tool                *string                         `json:"tool,omitempty"`
-	Tools               []string                        `json:"tools,omitempty"`
-	ToolEvent           *string                         `json:"tool_event,omitempty"`
-	Streamed            *bool                           `json:"streamed,omitempty"`
-	DisplayRole         *string                         `json:"display_role,omitempty"`
-	ActivityId          *string                         `json:"activity_id,omitempty"`
-	ActivityGroupId     *string                         `json:"activity_group_id,omitempty"`
-	BatchId             *string                         `json:"batch_id,omitempty"`
-	ToolRunId           *string                         `json:"tool_run_id,omitempty"`
-	ToolUseId           *string                         `json:"tool_use_id,omitempty"`
-	ToolStatus          *string                         `json:"tool_status,omitempty"`
-	ToolIteration       *float32                        `json:"tool_iteration,omitempty"`
-	MessageToHuman      *string                         `json:"message_to_human,omitempty"`
-	DurationMs          *float32                        `json:"duration_ms,omitempty"`
-	Observation         interface{}                     `json:"observation,omitempty"`
-	TokenUsage          *ExecutionTokenUsage            `json:"token_usage,omitempty"`
-	CheckpointAt        *float32                        `json:"checkpoint_at,omitempty"`
-	CheckpointThreshold *float32                        `json:"checkpoint_threshold,omitempty"`
-	WorkflowRunId       *string                         `json:"workflow_run_id,omitempty"`
-	OutputFiles         []string                        `json:"outputFiles,omitempty"`
-	Files               []AgentMessageDetailsFilesInner `json:"files,omitempty"`
-	Plan                []PlanTask                      `json:"plan,omitempty"`
+	Ack                 *string              `json:"ack,omitempty"`
+	EventClass          *string              `json:"event_class,omitempty"`
+	Tool                *string              `json:"tool,omitempty"`
+	Tools               []string             `json:"tools,omitempty"`
+	ToolEvent           *string              `json:"tool_event,omitempty"`
+	Streamed            *bool                `json:"streamed,omitempty"`
+	DisplayRole         *string              `json:"display_role,omitempty"`
+	ActivityId          *string              `json:"activity_id,omitempty"`
+	ActivityGroupId     *string              `json:"activity_group_id,omitempty"`
+	BatchId             *string              `json:"batch_id,omitempty"`
+	ToolRunId           *string              `json:"tool_run_id,omitempty"`
+	ToolUseId           *string              `json:"tool_use_id,omitempty"`
+	ToolStatus          *string              `json:"tool_status,omitempty"`
+	ToolIteration       *float32             `json:"tool_iteration,omitempty"`
+	MessageToHuman      *string              `json:"message_to_human,omitempty"`
+	DurationMs          *float32             `json:"duration_ms,omitempty"`
+	Observation         interface{}          `json:"observation,omitempty"`
+	TokenUsage          *ExecutionTokenUsage `json:"token_usage,omitempty"`
+	CheckpointAt        *float32             `json:"checkpoint_at,omitempty"`
+	CheckpointThreshold *float32             `json:"checkpoint_threshold,omitempty"`
+	WorkflowRunId       *string              `json:"workflow_run_id,omitempty"`
+	// On an answer: its `[cite:…]` citations, located on their pages, in the order they appear.
+	Citations   []AnswerCitation                `json:"citations,omitempty"`
+	OutputFiles []string                        `json:"outputFiles,omitempty"`
+	Files       []AgentMessageDetailsFilesInner `json:"files,omitempty"`
+	Plan        []PlanTask                      `json:"plan,omitempty"`
 	// Deep-linkable references to resources a tool created/updated/deleted (see AgentResourceReference).
 	Resources            []AgentResourceReference `json:"resources,omitempty"`
 	StreamingId          *string                  `json:"streaming_id,omitempty"`
@@ -747,6 +749,38 @@ func (o *AgentMessageDetails) SetWorkflowRunId(v string) {
 	o.WorkflowRunId = &v
 }
 
+// GetCitations returns the Citations field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetCitations() []AnswerCitation {
+	if o == nil || IsNil(o.Citations) {
+		var ret []AnswerCitation
+		return ret
+	}
+	return o.Citations
+}
+
+// GetCitationsOk returns a tuple with the Citations field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetCitationsOk() ([]AnswerCitation, bool) {
+	if o == nil || IsNil(o.Citations) {
+		return nil, false
+	}
+	return o.Citations, true
+}
+
+// HasCitations returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasCitations() bool {
+	if o != nil && !IsNil(o.Citations) {
+		return true
+	}
+
+	return false
+}
+
+// SetCitations gets a reference to the given []AnswerCitation and assigns it to the Citations field.
+func (o *AgentMessageDetails) SetCitations(v []AnswerCitation) {
+	o.Citations = v
+}
+
 // GetOutputFiles returns the OutputFiles field value if set, zero value otherwise.
 func (o *AgentMessageDetails) GetOutputFiles() []string {
 	if o == nil || IsNil(o.OutputFiles) {
@@ -1172,6 +1206,9 @@ func (o AgentMessageDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.WorkflowRunId) {
 		toSerialize["workflow_run_id"] = o.WorkflowRunId
 	}
+	if !IsNil(o.Citations) {
+		toSerialize["citations"] = o.Citations
+	}
 	if !IsNil(o.OutputFiles) {
 		toSerialize["outputFiles"] = o.OutputFiles
 	}
@@ -1248,6 +1285,7 @@ func (o *AgentMessageDetails) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "checkpoint_at")
 		delete(additionalProperties, "checkpoint_threshold")
 		delete(additionalProperties, "workflow_run_id")
+		delete(additionalProperties, "citations")
 		delete(additionalProperties, "outputFiles")
 		delete(additionalProperties, "files")
 		delete(additionalProperties, "plan")

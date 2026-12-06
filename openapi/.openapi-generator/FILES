@@ -141,6 +141,7 @@ model_alter_table_operation.go
 model_alter_table_payload.go
 model_alter_table_rename_column_operation.go
 model_analytics_axis.go
+model_answer_citation.go
 model_answer_process_task_payload.go
 model_anthropic_claude_options.go
 model_api_key.go
@@ -219,6 +220,7 @@ model_app_source_config.go
 model_app_tool_collection.go
 model_app_ui_config.go
 model_app_ui_nav_item.go
+model_app_vanity_name_record.go
 model_app_version_git_ref_type.go
 model_app_version_git_source.go
 model_app_version_kind.go
@@ -328,6 +330,7 @@ model_catalog_search_interaction_ref.go
 model_catalog_search_result.go
 model_catalog_tag_count.go
 model_child_workflow_task.go
+model_citation_request.go
 model_collection.go
 model_collection_children_update_payload.go
 model_collection_children_update_result.go
@@ -438,6 +441,7 @@ model_content_type_intake_policy_identification.go
 model_content_type_intake_policy_locate.go
 model_content_type_intake_policy_text_conversion.go
 model_content_type_intake_policy_text_conversion_custom.go
+model_content_type_intake_policy_text_layout.go
 model_conversation_activity_state.go
 model_conversation_file.go
 model_conversation_state.go
@@ -560,6 +564,7 @@ model_data_table_for_ai.go
 model_data_table_semantic_type.go
 model_data_table_summary.go
 model_delegation_grant.go
+model_delete_app_vanity_name_response.go
 model_delete_app_version_response.go
 model_delete_by_id_result.go
 model_delete_content_object_export_response.go
@@ -651,6 +656,11 @@ model_event_semantic_condition.go
 model_event_subscription.go
 model_event_subscription_filter.go
 model_event_subscription_mutation_response.go
+model_evidence_block.go
+model_evidence_passage.go
+model_evidence_precision.go
+model_evidence_quote.go
+model_evidence_unavailable_reason.go
 model_exa_configuration.go
 model_exa_configuration_input.go
 model_exchange_app_github_authorization_request.go
@@ -1092,10 +1102,13 @@ model_rendering_template_definition.go
 model_rendering_template_definition_ref.go
 model_resend_configuration.go
 model_resend_configuration_input.go
+model_resolve_citations_payload.go
+model_resolve_citations_response.go
 model_resolve_pending_ask_request.go
 model_resolve_pending_ask_response.go
 model_resolved_catalog_interaction.go
 model_resolved_catalog_interaction_runtime.go
+model_resolved_citation.go
 model_resolved_environment_info.go
 model_resolved_interaction_execution_info.go
 model_resolved_runtime_config.go
@@ -1127,6 +1140,9 @@ model_s3_multipart_upload_session.go
 model_schema_ref.go
 model_score_aggregation_types.go
 model_search_agent_runs_response.go
+model_search_evidence_payload.go
+model_search_evidence_response.go
+model_search_evidence_response_unavailable_inner.go
 model_secret_kind.go
 model_secret_record.go
 model_semantic_column_type.go

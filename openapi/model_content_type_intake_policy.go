@@ -26,6 +26,7 @@ type ContentTypeIntakePolicy struct {
 	Identification *ContentTypeIntakePolicyIdentification `json:"identification,omitempty"`
 	Locate         *ContentTypeIntakePolicyLocate         `json:"locate,omitempty"`
 	TextConversion *ContentTypeIntakePolicyTextConversion `json:"text_conversion,omitempty"`
+	TextLayout     *ContentTypeIntakePolicyTextLayout     `json:"text_layout,omitempty"`
 	Extraction     *ContentTypeIntakePolicyExtraction     `json:"extraction,omitempty"`
 	// Handlebars template used to materialize extracted properties into object text.
 	RenderingTemplate *string `json:"rendering_template,omitempty"`
@@ -217,6 +218,38 @@ func (o *ContentTypeIntakePolicy) SetTextConversion(v ContentTypeIntakePolicyTex
 	o.TextConversion = &v
 }
 
+// GetTextLayout returns the TextLayout field value if set, zero value otherwise.
+func (o *ContentTypeIntakePolicy) GetTextLayout() ContentTypeIntakePolicyTextLayout {
+	if o == nil || IsNil(o.TextLayout) {
+		var ret ContentTypeIntakePolicyTextLayout
+		return ret
+	}
+	return *o.TextLayout
+}
+
+// GetTextLayoutOk returns a tuple with the TextLayout field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentTypeIntakePolicy) GetTextLayoutOk() (*ContentTypeIntakePolicyTextLayout, bool) {
+	if o == nil || IsNil(o.TextLayout) {
+		return nil, false
+	}
+	return o.TextLayout, true
+}
+
+// HasTextLayout returns a boolean if a field has been set.
+func (o *ContentTypeIntakePolicy) HasTextLayout() bool {
+	if o != nil && !IsNil(o.TextLayout) {
+		return true
+	}
+
+	return false
+}
+
+// SetTextLayout gets a reference to the given ContentTypeIntakePolicyTextLayout and assigns it to the TextLayout field.
+func (o *ContentTypeIntakePolicy) SetTextLayout(v ContentTypeIntakePolicyTextLayout) {
+	o.TextLayout = &v
+}
+
 // GetExtraction returns the Extraction field value if set, zero value otherwise.
 func (o *ContentTypeIntakePolicy) GetExtraction() ContentTypeIntakePolicyExtraction {
 	if o == nil || IsNil(o.Extraction) {
@@ -402,6 +435,9 @@ func (o ContentTypeIntakePolicy) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TextConversion) {
 		toSerialize["text_conversion"] = o.TextConversion
 	}
+	if !IsNil(o.TextLayout) {
+		toSerialize["text_layout"] = o.TextLayout
+	}
 	if !IsNil(o.Extraction) {
 		toSerialize["extraction"] = o.Extraction
 	}
@@ -444,6 +480,7 @@ func (o *ContentTypeIntakePolicy) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "identification")
 		delete(additionalProperties, "locate")
 		delete(additionalProperties, "text_conversion")
+		delete(additionalProperties, "text_layout")
 		delete(additionalProperties, "extraction")
 		delete(additionalProperties, "rendering_template")
 		delete(additionalProperties, "embeddings")
