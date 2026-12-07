@@ -47,7 +47,7 @@ func (r ApiCreateWorkflowDefinitionRequest) Execute() (*DSLWorkflowDefinitionRes
 /*
 CreateWorkflowDefinition Create a workflow definition
 
-Workflow definitions are deprecated. Creates a new DSL workflow definition or updates an existing one through the legacy upsert path.
+Workflow definitions are deprecated and can no longer be created or changed: this operation always fails with 410 Gone.
 
 **Required permissions:** `workflow:admin`
 
@@ -786,7 +786,7 @@ func (r ApiUpdateWorkflowDefinitionRequest) Execute() (*DSLWorkflowDefinitionRes
 /*
 UpdateWorkflowDefinition Update a workflow definition
 
-Workflow definitions are deprecated. Updates an existing DSL workflow definition.
+Workflow definitions are deprecated and can no longer be changed: this operation always fails with 410 Gone.
 
 **Required permissions:** `workflow:admin`
 
