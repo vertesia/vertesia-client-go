@@ -48,7 +48,7 @@ func (r ApiBindIamUserFederationIdentityRequest) Execute() (*User, *http.Respons
 /*
 BindIamUserFederationIdentity Bind a federation identity to an IAM-provisioned user
 
-Binds the signed IDP claim value for a federation connection to an IAM user provisioned by the current account. An organization administrator or an account provisioning token can bind it. An administrator session may set previous_external_id to correct a binding if its current value still matches. Repeating the same binding returns the user.
+Binds the signed IDP claim value for a federation connection to an IAM user provisioned by the current account. An organization administrator can bind it. An administrator session may set previous_external_id to correct a binding if its current value still matches. Repeating the same binding returns the user.
 
 **Required permissions:** `account:admin`
 
@@ -203,7 +203,7 @@ func (r ApiCreateUserRequest) Execute() (*User, *http.Response, error) {
 /*
 CreateUser Add a user to the current account
 
-Adds a user to the current account with the member role, without sending an invitation. First sign-in uses the Firebase tenant or configured customer SSO provider (saml.* or oidc.*) of the provisioning account, without requiring email_verified to be true. Shared providers such as microsoft.com require a verified email and account configuration. A tenant login must match the configured Firebase tenant; provider IDs apply only to default-scope logins. Google and deployment OIDC providers with email adoption enabled require a verified email. Accounts without a configured directory require Google for first sign-in. When a user exists, it is added to the account and its profile is left unchanged. Project roles are granted separately, through access control entries. Requires an account administrator, account provisioning token, or SCIM provisioning API key. An administrator session or account provisioning token may also set federation identities, at most one per connection, when creating the user. To bind an existing IAM user, use BindIamUserFederationIdentity.
+Adds a user to the current account with the member role, without sending an invitation. First sign-in uses the Firebase tenant or configured customer SSO provider (saml.* or oidc.*) of the provisioning account, without requiring email_verified to be true. Shared providers such as microsoft.com require a verified email and account configuration. A tenant login must match the configured Firebase tenant; provider IDs apply only to default-scope logins. Google and deployment OIDC providers with email adoption enabled require a verified email. Accounts without a configured directory require Google for first sign-in. When a user exists, it is added to the account and its profile is left unchanged. Project roles are granted separately, through access control entries. Requires an account administrator or a SCIM provisioning API key. An administrator session may also set federation identities, at most one per connection, when creating the user. To bind an existing IAM user, use BindIamUserFederationIdentity.
 
 **Required permissions:** Any of `account:admin`, `account:user:manage`
 
