@@ -2488,7 +2488,7 @@ func (r ApiListCatalogAppAgentsRequest) Execute() (*CatalogSearchResult, *http.R
 /*
 ListCatalogAppAgents List app catalog agents
 
-Searches the agents provided by an app, which is asked for its interactions. Agents are the interactions configured with `agent_runner_options.is_agent`. Returns the matching agents with their tag counts and total. `model` and `prompt` only match stored agents.
+Searches the agents provided by an app, which is asked for its interactions. Agents are the interactions configured with `agent_runner_options.is_agent`. Returns the matching agents with their tag counts and total. `model` and `prompt` only match stored agents. The `inference_profile`, `agent_runner_options.budget` and `agent_runner_options.a2a` of an interaction are the ones its definition sets, overridden by the interaction configuration of the project.
 
 **Required permissions:** `interaction:read`
 
@@ -2698,7 +2698,7 @@ func (r ApiListCatalogAppCallsRequest) Execute() (*CatalogSearchResult, *http.Re
 /*
 ListCatalogAppCalls List app catalog calls
 
-Searches the calls provided by an app, which is asked for its interactions. Calls are the interactions that are not agents: basic, tool and skill calls. Returns the matching calls with their tag counts and total. `model` and `prompt` only match stored calls.
+Searches the calls provided by an app, which is asked for its interactions. Calls are the interactions that are not agents: basic, tool and skill calls. Returns the matching calls with their tag counts and total. `model` and `prompt` only match stored calls. The `inference_profile`, `agent_runner_options.budget` and `agent_runner_options.a2a` of an interaction are the ones its definition sets, overridden by the interaction configuration of the project.
 
 **Required permissions:** `interaction:read`
 
@@ -3307,7 +3307,7 @@ func (r ApiListCatalogSystemAgentsRequest) Execute() (*CatalogSearchResult, *htt
 /*
 ListCatalogSystemAgents List system catalog agents
 
-Searches the system agents, which are defined in code by the platform. Agents are the interactions configured with `agent_runner_options.is_agent`. Returns the matching agents with their tag counts and total. `model` and `prompt` only match stored agents. The `a2a` option of an agent is the one its definition sets, overridden by the interaction configuration of the project.
+Searches the system agents, which are defined in code by the platform. Agents are the interactions configured with `agent_runner_options.is_agent`. Returns the matching agents with their tag counts and total. `model` and `prompt` only match stored agents. The `inference_profile`, `agent_runner_options.budget` and `agent_runner_options.a2a` of an interaction are the ones its definition sets, overridden by the interaction configuration of the project.
 
 **Required permissions:** `interaction:read`
 
@@ -3513,7 +3513,7 @@ func (r ApiListCatalogSystemCallsRequest) Execute() (*CatalogSearchResult, *http
 /*
 ListCatalogSystemCalls List system catalog calls
 
-Searches the system calls, which are defined in code by the platform. Calls are the interactions that are not agents: basic, tool and skill calls. Returns the matching calls with their tag counts and total. `model` and `prompt` only match stored calls.
+Searches the system calls, which are defined in code by the platform. Calls are the interactions that are not agents: basic, tool and skill calls. Returns the matching calls with their tag counts and total. `model` and `prompt` only match stored calls. The `inference_profile`, `agent_runner_options.budget` and `agent_runner_options.a2a` of an interaction are the ones its definition sets, overridden by the interaction configuration of the project.
 
 **Required permissions:** `interaction:read`
 
