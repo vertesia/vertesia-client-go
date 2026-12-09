@@ -57,7 +57,7 @@ class ReleaseCohortTest(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "release.yaml").read_text()
         calls = [
             line for line in workflow.splitlines()
-            if "run:" in line and "release_cohort.py" in line and "unittest" not in line
+            if "python" in line and "release_cohort.py" in line and "unittest" not in line
         ]
         self.assertTrue(calls)
         for line in calls:
@@ -74,6 +74,11 @@ class ReleaseCohortTest(unittest.TestCase):
             module.check_on_branch(unreviewed, "main")
         with self.assertRaisesRegex(ValueError, "is not on release/1.7"):
             module.check_on_branch(self.source, "release/1.7")
+        # The branch moving on after dispatch doesn't admit a commit that wasn't on the dispatched revision.
+        module.run("git", "update-ref", "refs/remotes/origin/main", unreviewed)
+        module.check_on_branch(self.source, "main", dispatched=self.source)
+        with self.assertRaisesRegex(ValueError, "is not on main"):
+            module.check_on_branch(unreviewed, "main", dispatched=self.source)
 
     def test_existing_tag_can_be_resumed_but_never_repointed(self):
         self.assertFalse(module.check_tag("v1.6.0", self.source))

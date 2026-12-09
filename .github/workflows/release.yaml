@@ -55,7 +55,7 @@ jobs:
         # copy of the script must not decide whether and where it is released. The checkout holds every branch.
         run: |
           root="$RUNNER_TEMP/release-tools"
-          for file in scripts/release_cohort.py scripts/test_release_cohort.py; do
+          for file in scripts/release_cohort.py scripts/test_release_cohort.py .github/workflows/release.yaml; do
             mkdir -p "$root/$(dirname "$file")"
             git show "${GITHUB_SHA}:${file}" > "$root/$file"
           done
