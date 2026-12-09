@@ -50,14 +50,24 @@ jobs:
           ref: ${{ env.SOURCE_SHA }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Use the release script of this workflow's revision
+        # The source commit can be older than this workflow, or come from anyone who can dispatch it, so its own
+        # copy of the script must not decide whether and where it is released. The checkout holds every branch.
+        run: |
+          root="$RUNNER_TEMP/release-tools"
+          for file in scripts/release_cohort.py scripts/test_release_cohort.py .github/workflows/release.yaml; do
+            mkdir -p "$root/$(dirname "$file")"
+            git show "${GITHUB_SHA}:${file}" > "$root/$file"
+          done
+          echo "RELEASE_TOOLS=$root/scripts" >> "$GITHUB_ENV"
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
           cache: true
       - name: Test release contract
-        run: python3 -m unittest discover -s scripts -p test_release_cohort.py
+        run: python3 -m unittest discover -s "$RELEASE_TOOLS" -p test_release_cohort.py
       - name: Validate cohort
-        run: python3 scripts/release_cohort.py validate --lang go
+        run: python3 "$RELEASE_TOOLS/release_cohort.py" validate --lang go
       - name: Test SDK
         run: |
           go test ./...
@@ -66,9 +76,9 @@ jobs:
         if: inputs.dry_run == false
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release_cohort.py tag --lang go
+        run: python3 "$RELEASE_TOOLS/release_cohort.py" tag --lang go
       - name: Create or resume GitHub release
         if: inputs.dry_run == false
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release_cohort.py release --lang go
+        run: python3 "$RELEASE_TOOLS/release_cohort.py" release --lang go
