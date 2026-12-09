@@ -45,10 +45,16 @@ type VertexAIGeminiOptions struct {
 	TranscriptionVocabulary     []string `json:"transcription_vocabulary,omitempty"`
 	ImageAspectRatio            *string  `json:"image_aspect_ratio,omitempty"`
 	ImageSize                   *string  `json:"image_size,omitempty"`
-	PersonGeneration            *string  `json:"person_generation,omitempty"`
-	ProminentPeople             *string  `json:"prominent_people,omitempty"`
-	OutputMimeType              *string  `json:"output_mime_type,omitempty"`
-	OutputCompressionQuality    *float32 `json:"output_compression_quality,omitempty"`
+	// Custom output width in pixels. Set together with image_height.
+	ImageWidth *int32 `json:"image_width,omitempty"`
+	// Custom output height in pixels. Set together with image_width.
+	ImageHeight              *int32   `json:"image_height,omitempty"`
+	ImageBackground          *string  `json:"image_background,omitempty"`
+	ImageTask                *string  `json:"image_task,omitempty"`
+	PersonGeneration         *string  `json:"person_generation,omitempty"`
+	ProminentPeople          *string  `json:"prominent_people,omitempty"`
+	OutputMimeType           *string  `json:"output_mime_type,omitempty"`
+	OutputCompressionQuality *float32 `json:"output_compression_quality,omitempty"`
 	// AdditionalProperties preserves unknown fields across read-edit-save.
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
@@ -809,6 +815,134 @@ func (o *VertexAIGeminiOptions) SetImageSize(v string) {
 	o.ImageSize = &v
 }
 
+// GetImageWidth returns the ImageWidth field value if set, zero value otherwise.
+func (o *VertexAIGeminiOptions) GetImageWidth() int32 {
+	if o == nil || IsNil(o.ImageWidth) {
+		var ret int32
+		return ret
+	}
+	return *o.ImageWidth
+}
+
+// GetImageWidthOk returns a tuple with the ImageWidth field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VertexAIGeminiOptions) GetImageWidthOk() (*int32, bool) {
+	if o == nil || IsNil(o.ImageWidth) {
+		return nil, false
+	}
+	return o.ImageWidth, true
+}
+
+// HasImageWidth returns a boolean if a field has been set.
+func (o *VertexAIGeminiOptions) HasImageWidth() bool {
+	if o != nil && !IsNil(o.ImageWidth) {
+		return true
+	}
+
+	return false
+}
+
+// SetImageWidth gets a reference to the given int32 and assigns it to the ImageWidth field.
+func (o *VertexAIGeminiOptions) SetImageWidth(v int32) {
+	o.ImageWidth = &v
+}
+
+// GetImageHeight returns the ImageHeight field value if set, zero value otherwise.
+func (o *VertexAIGeminiOptions) GetImageHeight() int32 {
+	if o == nil || IsNil(o.ImageHeight) {
+		var ret int32
+		return ret
+	}
+	return *o.ImageHeight
+}
+
+// GetImageHeightOk returns a tuple with the ImageHeight field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VertexAIGeminiOptions) GetImageHeightOk() (*int32, bool) {
+	if o == nil || IsNil(o.ImageHeight) {
+		return nil, false
+	}
+	return o.ImageHeight, true
+}
+
+// HasImageHeight returns a boolean if a field has been set.
+func (o *VertexAIGeminiOptions) HasImageHeight() bool {
+	if o != nil && !IsNil(o.ImageHeight) {
+		return true
+	}
+
+	return false
+}
+
+// SetImageHeight gets a reference to the given int32 and assigns it to the ImageHeight field.
+func (o *VertexAIGeminiOptions) SetImageHeight(v int32) {
+	o.ImageHeight = &v
+}
+
+// GetImageBackground returns the ImageBackground field value if set, zero value otherwise.
+func (o *VertexAIGeminiOptions) GetImageBackground() string {
+	if o == nil || IsNil(o.ImageBackground) {
+		var ret string
+		return ret
+	}
+	return *o.ImageBackground
+}
+
+// GetImageBackgroundOk returns a tuple with the ImageBackground field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VertexAIGeminiOptions) GetImageBackgroundOk() (*string, bool) {
+	if o == nil || IsNil(o.ImageBackground) {
+		return nil, false
+	}
+	return o.ImageBackground, true
+}
+
+// HasImageBackground returns a boolean if a field has been set.
+func (o *VertexAIGeminiOptions) HasImageBackground() bool {
+	if o != nil && !IsNil(o.ImageBackground) {
+		return true
+	}
+
+	return false
+}
+
+// SetImageBackground gets a reference to the given string and assigns it to the ImageBackground field.
+func (o *VertexAIGeminiOptions) SetImageBackground(v string) {
+	o.ImageBackground = &v
+}
+
+// GetImageTask returns the ImageTask field value if set, zero value otherwise.
+func (o *VertexAIGeminiOptions) GetImageTask() string {
+	if o == nil || IsNil(o.ImageTask) {
+		var ret string
+		return ret
+	}
+	return *o.ImageTask
+}
+
+// GetImageTaskOk returns a tuple with the ImageTask field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VertexAIGeminiOptions) GetImageTaskOk() (*string, bool) {
+	if o == nil || IsNil(o.ImageTask) {
+		return nil, false
+	}
+	return o.ImageTask, true
+}
+
+// HasImageTask returns a boolean if a field has been set.
+func (o *VertexAIGeminiOptions) HasImageTask() bool {
+	if o != nil && !IsNil(o.ImageTask) {
+		return true
+	}
+
+	return false
+}
+
+// SetImageTask gets a reference to the given string and assigns it to the ImageTask field.
+func (o *VertexAIGeminiOptions) SetImageTask(v string) {
+	o.ImageTask = &v
+}
+
 // GetPersonGeneration returns the PersonGeneration field value if set, zero value otherwise.
 func (o *VertexAIGeminiOptions) GetPersonGeneration() string {
 	if o == nil || IsNil(o.PersonGeneration) {
@@ -949,7 +1083,7 @@ func (o VertexAIGeminiOptions) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	// Typed fields retain precedence, including when cleared.
 	for key, value := range o.AdditionalProperties {
-		if !modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "image_aspect_ratio", "image_size", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
+		if !modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "image_aspect_ratio", "image_size", "image_width", "image_height", "image_background", "image_task", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
 			toSerialize[key] = value
 		}
 	}
@@ -1023,6 +1157,18 @@ func (o VertexAIGeminiOptions) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ImageSize) {
 		toSerialize["image_size"] = o.ImageSize
 	}
+	if !IsNil(o.ImageWidth) {
+		toSerialize["image_width"] = o.ImageWidth
+	}
+	if !IsNil(o.ImageHeight) {
+		toSerialize["image_height"] = o.ImageHeight
+	}
+	if !IsNil(o.ImageBackground) {
+		toSerialize["image_background"] = o.ImageBackground
+	}
+	if !IsNil(o.ImageTask) {
+		toSerialize["image_task"] = o.ImageTask
+	}
 	if !IsNil(o.PersonGeneration) {
 		toSerialize["person_generation"] = o.PersonGeneration
 	}
@@ -1090,7 +1236,7 @@ func (o *VertexAIGeminiOptions) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	for key := range extra {
-		if modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "image_aspect_ratio", "image_size", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
+		if modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "image_aspect_ratio", "image_size", "image_width", "image_height", "image_background", "image_task", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
 			delete(extra, key)
 		}
 	}
