@@ -208,7 +208,9 @@ annotated tag, and creates or resumes the GitHub Release. Use `release/X.Y` for
 stable versions such as `v1.6.0`, or `main` for dev versions such as
 `v1.6.0-dev.20261021.123456Z`. Dev releases are marked as prereleases.
 `dry_run=true` (the default) tests without publishing. Optional `source_sha`
-pins the exact tested commit; retries never replace a tag at another commit.
+pins the exact tested commit, which must be on the branch the workflow runs from;
+the workflow runs the release script of its own revision, not the one in `source_sha`.
+Retries never replace a tag at another commit.
 Live API tests run during upstream synchronization, before publication.
 
 ### Generated API version headers
