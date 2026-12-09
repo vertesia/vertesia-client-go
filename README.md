@@ -3,7 +3,7 @@
 Go client for the Vertesia API.
 
 ```sh
-go get github.com/vertesia/vertesia-client-go
+go get github.com/vertesia/vertesia-client-go@v1.6.0
 ```
 
 ## Quick Start
