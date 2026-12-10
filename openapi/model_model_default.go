@@ -18,10 +18,11 @@ import (
 // checks if the ModelDefault type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ModelDefault{}
 
-// ModelDefault Environment and model pair for a default configuration.
+// ModelDefault Environment and model pair for a default configuration. A missing model means the environment's default model.
 type ModelDefault struct {
 	Environment string `json:"environment"`
-	Model       string `json:"model"`
+	// Model to use. When absent, runs use the environment's default model.
+	Model *string `json:"model,omitempty"`
 }
 
 type _ModelDefault ModelDefault
@@ -30,10 +31,9 @@ type _ModelDefault ModelDefault
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewModelDefault(environment string, model string) *ModelDefault {
+func NewModelDefault(environment string) *ModelDefault {
 	this := ModelDefault{}
 	this.Environment = environment
-	this.Model = model
 	return &this
 }
 
@@ -69,28 +69,36 @@ func (o *ModelDefault) SetEnvironment(v string) {
 	o.Environment = v
 }
 
-// GetModel returns the Model field value
+// GetModel returns the Model field value if set, zero value otherwise.
 func (o *ModelDefault) GetModel() string {
-	if o == nil {
+	if o == nil || IsNil(o.Model) {
 		var ret string
 		return ret
 	}
-
-	return o.Model
+	return *o.Model
 }
 
-// GetModelOk returns a tuple with the Model field value
+// GetModelOk returns a tuple with the Model field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ModelDefault) GetModelOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Model) {
 		return nil, false
 	}
-	return &o.Model, true
+	return o.Model, true
 }
 
-// SetModel sets field value
+// HasModel returns a boolean if a field has been set.
+func (o *ModelDefault) HasModel() bool {
+	if o != nil && !IsNil(o.Model) {
+		return true
+	}
+
+	return false
+}
+
+// SetModel gets a reference to the given string and assigns it to the Model field.
 func (o *ModelDefault) SetModel(v string) {
-	o.Model = v
+	o.Model = &v
 }
 
 func (o ModelDefault) MarshalJSON() ([]byte, error) {
@@ -104,7 +112,9 @@ func (o ModelDefault) MarshalJSON() ([]byte, error) {
 func (o ModelDefault) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["environment"] = o.Environment
-	toSerialize["model"] = o.Model
+	if !IsNil(o.Model) {
+		toSerialize["model"] = o.Model
+	}
 	return toSerialize, nil
 }
 
@@ -114,7 +124,6 @@ func (o *ModelDefault) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"environment",
-		"model",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -132,7 +141,7 @@ func (o *ModelDefault) UnmarshalJSON(data []byte) (err error) {
 	}
 
 	// A required property that is not nullable cannot be null: it would decode as its zero value.
-	for _, requiredProperty := range []string{"environment", "model"} {
+	for _, requiredProperty := range []string{"environment"} {
 		if allProperties[requiredProperty] == nil {
 			return fmt.Errorf("required property %v is null", requiredProperty)
 		}
