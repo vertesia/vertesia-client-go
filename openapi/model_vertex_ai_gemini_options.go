@@ -43,8 +43,10 @@ type VertexAIGeminiOptions struct {
 	TranscriptionDiarization    *bool    `json:"transcription_diarization,omitempty"`
 	TranscriptionWordTimestamps *bool    `json:"transcription_word_timestamps,omitempty"`
 	TranscriptionVocabulary     []string `json:"transcription_vocabulary,omitempty"`
-	ImageAspectRatio            *string  `json:"image_aspect_ratio,omitempty"`
-	ImageSize                   *string  `json:"image_size,omitempty"`
+	// Resolution at which input images, video frames and PDF pages are read. Higher levels use more input tokens. ultra_high applies to images; other media are read at high.
+	MediaResolution  *string `json:"media_resolution,omitempty"`
+	ImageAspectRatio *string `json:"image_aspect_ratio,omitempty"`
+	ImageSize        *string `json:"image_size,omitempty"`
 	// Custom output width in pixels. Set together with image_height.
 	ImageWidth *int32 `json:"image_width,omitempty"`
 	// Custom output height in pixels. Set together with image_width.
@@ -751,6 +753,38 @@ func (o *VertexAIGeminiOptions) SetTranscriptionVocabulary(v []string) {
 	o.TranscriptionVocabulary = v
 }
 
+// GetMediaResolution returns the MediaResolution field value if set, zero value otherwise.
+func (o *VertexAIGeminiOptions) GetMediaResolution() string {
+	if o == nil || IsNil(o.MediaResolution) {
+		var ret string
+		return ret
+	}
+	return *o.MediaResolution
+}
+
+// GetMediaResolutionOk returns a tuple with the MediaResolution field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VertexAIGeminiOptions) GetMediaResolutionOk() (*string, bool) {
+	if o == nil || IsNil(o.MediaResolution) {
+		return nil, false
+	}
+	return o.MediaResolution, true
+}
+
+// HasMediaResolution returns a boolean if a field has been set.
+func (o *VertexAIGeminiOptions) HasMediaResolution() bool {
+	if o != nil && !IsNil(o.MediaResolution) {
+		return true
+	}
+
+	return false
+}
+
+// SetMediaResolution gets a reference to the given string and assigns it to the MediaResolution field.
+func (o *VertexAIGeminiOptions) SetMediaResolution(v string) {
+	o.MediaResolution = &v
+}
+
 // GetImageAspectRatio returns the ImageAspectRatio field value if set, zero value otherwise.
 func (o *VertexAIGeminiOptions) GetImageAspectRatio() string {
 	if o == nil || IsNil(o.ImageAspectRatio) {
@@ -1083,7 +1117,7 @@ func (o VertexAIGeminiOptions) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	// Typed fields retain precedence, including when cleared.
 	for key, value := range o.AdditionalProperties {
-		if !modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "image_aspect_ratio", "image_size", "image_width", "image_height", "image_background", "image_task", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
+		if !modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "media_resolution", "image_aspect_ratio", "image_size", "image_width", "image_height", "image_background", "image_task", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
 			toSerialize[key] = value
 		}
 	}
@@ -1150,6 +1184,9 @@ func (o VertexAIGeminiOptions) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.TranscriptionVocabulary) {
 		toSerialize["transcription_vocabulary"] = o.TranscriptionVocabulary
+	}
+	if !IsNil(o.MediaResolution) {
+		toSerialize["media_resolution"] = o.MediaResolution
 	}
 	if !IsNil(o.ImageAspectRatio) {
 		toSerialize["image_aspect_ratio"] = o.ImageAspectRatio
@@ -1236,7 +1273,7 @@ func (o *VertexAIGeminiOptions) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	for key := range extra {
-		if modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "image_aspect_ratio", "image_size", "image_width", "image_height", "image_background", "image_task", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
+		if modelOptionsIsKnownField(key, []string{"_option_id", "max_tokens", "temperature", "top_p", "top_k", "stop_sequence", "presence_penalty", "frequency_penalty", "seed", "effort", "include_thoughts", "thinking_budget_tokens", "thinking_level", "service_tier", "flex", "speech_voice", "speech_language", "transcription_language_codes", "transcription_diarization", "transcription_word_timestamps", "transcription_vocabulary", "media_resolution", "image_aspect_ratio", "image_size", "image_width", "image_height", "image_background", "image_task", "person_generation", "prominent_people", "output_mime_type", "output_compression_quality"}) {
 			delete(extra, key)
 		}
 	}

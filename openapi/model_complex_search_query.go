@@ -42,8 +42,10 @@ type ComplexSearchQuery struct {
 	// dynamicScaling rescales the weights when a particular search type is not present in the results, per object. e.g. Weights of 5,3,2 will be treated as 0,3,2 if the first search type is not present in the results. Ignored when scoreAggregation is 'smart' Default is 'on'
 	DynamicScaling *DynamicScalingTypes `json:"dynamic_scaling,omitempty"`
 	// rrf: Reciprocal Rank Fusion rsf: Reciprocal Score Fusion smart: Our own algorithm (default and recommended)
-	ScoreAggregation     *ScoreAggregationTypes `json:"score_aggregation,omitempty"`
-	Match                map[string]interface{} `json:"match,omitempty"`
+	ScoreAggregation *ScoreAggregationTypes `json:"score_aggregation,omitempty"`
+	Match            map[string]interface{} `json:"match,omitempty"`
+	// Diversify the results. Applies only with `vector`; ignored otherwise.
+	Diversity            *SearchDiversity `json:"diversity,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -771,6 +773,38 @@ func (o *ComplexSearchQuery) SetMatch(v map[string]interface{}) {
 	o.Match = v
 }
 
+// GetDiversity returns the Diversity field value if set, zero value otherwise.
+func (o *ComplexSearchQuery) GetDiversity() SearchDiversity {
+	if o == nil || IsNil(o.Diversity) {
+		var ret SearchDiversity
+		return ret
+	}
+	return *o.Diversity
+}
+
+// GetDiversityOk returns a tuple with the Diversity field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComplexSearchQuery) GetDiversityOk() (*SearchDiversity, bool) {
+	if o == nil || IsNil(o.Diversity) {
+		return nil, false
+	}
+	return o.Diversity, true
+}
+
+// HasDiversity returns a boolean if a field has been set.
+func (o *ComplexSearchQuery) HasDiversity() bool {
+	if o != nil && !IsNil(o.Diversity) {
+		return true
+	}
+
+	return false
+}
+
+// SetDiversity gets a reference to the given SearchDiversity and assigns it to the Diversity field.
+func (o *ComplexSearchQuery) SetDiversity(v SearchDiversity) {
+	o.Diversity = &v
+}
+
 func (o ComplexSearchQuery) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -847,6 +881,9 @@ func (o ComplexSearchQuery) ToMap() (map[string]interface{}, error) {
 	if o.Match != nil {
 		toSerialize["match"] = o.Match
 	}
+	if !IsNil(o.Diversity) {
+		toSerialize["diversity"] = o.Diversity
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -891,6 +928,7 @@ func (o *ComplexSearchQuery) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "dynamic_scaling")
 		delete(additionalProperties, "score_aggregation")
 		delete(additionalProperties, "match")
+		delete(additionalProperties, "diversity")
 		o.AdditionalProperties = additionalProperties
 	}
 

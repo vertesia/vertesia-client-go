@@ -1145,6 +1145,7 @@ model_s3_multipart_upload_session.go
 model_schema_ref.go
 model_score_aggregation_types.go
 model_search_agent_runs_response.go
+model_search_diversity.go
 model_search_evidence_payload.go
 model_search_evidence_response.go
 model_search_evidence_response_unavailable_inner.go
