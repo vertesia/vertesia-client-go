@@ -18,11 +18,11 @@ import (
 // checks if the InCodeViewDefinition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &InCodeViewDefinition{}
 
-// InCodeViewDefinition A View definition contributed by application code through the app package endpoint.
+// InCodeViewDefinition A View defined in code: contributed by an app through its package endpoint, or built into the platform.
 type InCodeViewDefinition struct {
-	// App-local id. The platform normalizes it to app:<app-name>:<id>.
+	// View id. An app sends its local id, which the platform normalizes to app:<app-name>:<id>; a built-in View has the id sys:<name>.
 	Id string `json:"id"`
-	// App-local name used for lookup and diagnostics.
+	// Local name used for lookup and diagnostics.
 	Name        string                      `json:"name"`
 	Title       *string                     `json:"title,omitempty"`
 	Description *string                     `json:"description,omitempty"`
