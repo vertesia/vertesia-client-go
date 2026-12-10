@@ -290,7 +290,7 @@ func TestForwardCompatRequiredPropertiesAreNotNull(t *testing.T) {
 		`{"type":"audio","value":"gs://bucket/a.wav","mime_type":null}`,
 		`{"type":"audio","value":null,"mime_type":"audio/wav"}`,
 		`[{"type":"text","value":"hello"},{"type":"audio","value":"gs://bucket/a.wav","mime_type":null}]`,
-		`{"status":"enabled","billing_method":null,"portal_url":null}`,
+		`{"error":"user_not_found","ensure_user_url":null}`,
 		`{"type":"audio","value":"gs://bucket/a.wav","mime_type":7}`,
 	} {
 		var err error
@@ -298,9 +298,9 @@ func TestForwardCompatRequiredPropertiesAreNotNull(t *testing.T) {
 		case strings.HasPrefix(body, "["):
 			var results []CompletionResult
 			err = json.Unmarshal([]byte(body), &results)
-		case strings.Contains(body, "billing_method"):
-			var status StripeBillingStatusResponse
-			err = json.Unmarshal([]byte(body), &status)
+		case strings.Contains(body, "ensure_user_url"):
+			var response OAuthLoginNotFoundResponse
+			err = json.Unmarshal([]byte(body), &response)
 		default:
 			var result CompletionResult
 			err = json.Unmarshal([]byte(body), &result)
@@ -309,13 +309,6 @@ func TestForwardCompatRequiredPropertiesAreNotNull(t *testing.T) {
 			t.Errorf("accepted %s", body)
 		}
 	}
-	// A required property that is nullable can still be null.
-	enabled := `{"status":"enabled","billing_method":"stripe","portal_url":null}`
-	var status StripeBillingStatusResponse
-	if err := json.Unmarshal([]byte(enabled), &status); err != nil {
-		t.Fatal(err)
-	}
-	assertSameJSON(t, enabled, status)
 }
 
 // The spec decides which required properties can be null, whatever their Go type: a tool call

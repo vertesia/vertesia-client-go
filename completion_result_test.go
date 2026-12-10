@@ -47,7 +47,7 @@ func TestCompletionResultGenerationPatch(t *testing.T) {
 			first[model] = patched
 		}
 	}
-	copied := []string{"completion_result_test.go", "forward_compat_test.go", "stripe_union_test.go",
+	copied := []string{"completion_result_test.go", "forward_compat_test.go", "oauth_login_union_test.go",
 		"required_nullable_write_test.go", "redirect_policy_test.go"}
 	// model_options_test.go and agent_run_response_test.go run from their own harnesses.
 	run := map[string]bool{"model_options_test.go": true, "agent_run_response_test.go": true}
