@@ -25,7 +25,7 @@ type StartAppScaffoldRequest struct {
 	Title       *string             `json:"title,omitempty"`
 	Description *string             `json:"description,omitempty"`
 	Modules     []AppScaffoldModule `json:"modules,omitempty"`
-	// The permissions the new app is allowed (its OAuth scopes), held by its app record. Defaults to sign-in only (openid, profile, offline_access), plus content:read when the app is built from a description or a development task and the caller may allow it: only a Studio session of a user who holds content:read can. The response says which scopes the app got. Existing apps keep theirs.
+	// The permissions the new app is allowed (its OAuth scopes), held by its app record. Defaults to sign-in only (openid, profile, offline_access), plus content:read when the app is built from a description or a development task and the caller may allow it: a Studio session of a user who holds content:read, or an OAuth sign-in holding both app:manage and content:read. The response says which scopes the app got. Existing apps keep theirs.
 	OauthScopes []string `json:"oauth_scopes,omitempty"`
 	// Optional Vertesia SDK version or package track for this scaffold. Overrides the deployment default.
 	AppgenPackageSpec *string `json:"appgen_package_spec,omitempty"`
