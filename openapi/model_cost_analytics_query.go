@@ -19,8 +19,8 @@ var _ MappedNullable = &CostAnalyticsQuery{}
 
 // CostAnalyticsQuery `from` and `to` are ISO 8601 date-times or epoch milliseconds, within years 1 to 9999. The window from `from` to `to` (now when absent) may span at most 366 days.
 type CostAnalyticsQuery struct {
-	From *GetModelPricesFromParameter `json:"from,omitempty"`
-	To   *GetModelPricesToParameter   `json:"to,omitempty"`
+	From *GetCostUsedPricingFromParameter `json:"from,omitempty"`
+	To   *GetCostUsedPricingToParameter   `json:"to,omitempty"`
 	// Group results by this dimension. `agent_run` groups by root agent run, including the calls of its sub-agents; `workflow_run` groups by Temporal workflow run, which separates each sub-agent. `source` groups by what the calls were spent on: `agent`, `process` (with its agents), `intake`, `workflow` (any other workflow), `search` (query embeddings) or `interaction` (calls outside a workflow). Calls recorded before source tracking can also read `agent_or_process` or `embedding` (an embedding of unknown purpose).
 	GroupBy *string `json:"group_by,omitempty"`
 	// Time series resolution
@@ -77,9 +77,9 @@ func NewCostAnalyticsQueryWithDefaults() *CostAnalyticsQuery {
 }
 
 // GetFrom returns the From field value if set, zero value otherwise.
-func (o *CostAnalyticsQuery) GetFrom() GetModelPricesFromParameter {
+func (o *CostAnalyticsQuery) GetFrom() GetCostUsedPricingFromParameter {
 	if o == nil || IsNil(o.From) {
-		var ret GetModelPricesFromParameter
+		var ret GetCostUsedPricingFromParameter
 		return ret
 	}
 	return *o.From
@@ -87,7 +87,7 @@ func (o *CostAnalyticsQuery) GetFrom() GetModelPricesFromParameter {
 
 // GetFromOk returns a tuple with the From field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CostAnalyticsQuery) GetFromOk() (*GetModelPricesFromParameter, bool) {
+func (o *CostAnalyticsQuery) GetFromOk() (*GetCostUsedPricingFromParameter, bool) {
 	if o == nil || IsNil(o.From) {
 		return nil, false
 	}
@@ -103,15 +103,15 @@ func (o *CostAnalyticsQuery) HasFrom() bool {
 	return false
 }
 
-// SetFrom gets a reference to the given GetModelPricesFromParameter and assigns it to the From field.
-func (o *CostAnalyticsQuery) SetFrom(v GetModelPricesFromParameter) {
+// SetFrom gets a reference to the given GetCostUsedPricingFromParameter and assigns it to the From field.
+func (o *CostAnalyticsQuery) SetFrom(v GetCostUsedPricingFromParameter) {
 	o.From = &v
 }
 
 // GetTo returns the To field value if set, zero value otherwise.
-func (o *CostAnalyticsQuery) GetTo() GetModelPricesToParameter {
+func (o *CostAnalyticsQuery) GetTo() GetCostUsedPricingToParameter {
 	if o == nil || IsNil(o.To) {
-		var ret GetModelPricesToParameter
+		var ret GetCostUsedPricingToParameter
 		return ret
 	}
 	return *o.To
@@ -119,7 +119,7 @@ func (o *CostAnalyticsQuery) GetTo() GetModelPricesToParameter {
 
 // GetToOk returns a tuple with the To field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CostAnalyticsQuery) GetToOk() (*GetModelPricesToParameter, bool) {
+func (o *CostAnalyticsQuery) GetToOk() (*GetCostUsedPricingToParameter, bool) {
 	if o == nil || IsNil(o.To) {
 		return nil, false
 	}
@@ -135,8 +135,8 @@ func (o *CostAnalyticsQuery) HasTo() bool {
 	return false
 }
 
-// SetTo gets a reference to the given GetModelPricesToParameter and assigns it to the To field.
-func (o *CostAnalyticsQuery) SetTo(v GetModelPricesToParameter) {
+// SetTo gets a reference to the given GetCostUsedPricingToParameter and assigns it to the To field.
+func (o *CostAnalyticsQuery) SetTo(v GetCostUsedPricingToParameter) {
 	o.To = &v
 }
 

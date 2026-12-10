@@ -15,8 +15,8 @@ import (
 	"fmt"
 )
 
-// GetModelPricesFromParameter Start time (ISO string or epoch ms)
-type GetModelPricesFromParameter struct {
+// GetCostUsedPricingFromParameter Start time (ISO string or epoch ms)
+type GetCostUsedPricingFromParameter struct {
 	Float32 *float32
 	String  *string
 	// Raw holds a variant this client version does not know, as the server sent it.
@@ -26,13 +26,13 @@ type GetModelPricesFromParameter struct {
 
 // UnmarshalJSON decodes a known variant, or keeps the payload in Raw when the generated
 // decoder cannot pick a single known variant.
-func (dst *GetModelPricesFromParameter) UnmarshalJSON(data []byte) error {
-	*dst = GetModelPricesFromParameter{}
+func (dst *GetCostUsedPricingFromParameter) UnmarshalJSON(data []byte) error {
+	*dst = GetCostUsedPricingFromParameter{}
 	err := dst.unmarshalVariantJSON(data)
 	if err == nil {
 		return nil
 	}
-	*dst = GetModelPricesFromParameter{}
+	*dst = GetCostUsedPricingFromParameter{}
 	if string(data) == "null" || !json.Valid(data) {
 		return err
 	}
@@ -44,7 +44,7 @@ func (dst *GetModelPricesFromParameter) UnmarshalJSON(data []byte) error {
 // unmarshalVariantJSON is the generated decoder of the known variants.
 //
 // Unmarshal JSON data into any of the pointers in the struct
-func (dst *GetModelPricesFromParameter) unmarshalVariantJSON(data []byte) error {
+func (dst *GetCostUsedPricingFromParameter) unmarshalVariantJSON(data []byte) error {
 	var err error
 	// try to unmarshal JSON data into Float32
 	err = json.Unmarshal(data, &dst.Float32)
@@ -72,11 +72,11 @@ func (dst *GetModelPricesFromParameter) unmarshalVariantJSON(data []byte) error 
 		dst.String = nil
 	}
 
-	return fmt.Errorf("data failed to match schemas in anyOf(GetModelPricesFromParameter)")
+	return fmt.Errorf("data failed to match schemas in anyOf(GetCostUsedPricingFromParameter)")
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON
-func (src GetModelPricesFromParameter) MarshalJSON() ([]byte, error) {
+func (src GetCostUsedPricingFromParameter) MarshalJSON() ([]byte, error) {
 	if src.Float32 != nil {
 		return json.Marshal(&src.Float32)
 	}
@@ -92,38 +92,38 @@ func (src GetModelPricesFromParameter) MarshalJSON() ([]byte, error) {
 	return nil, nil // no data in anyOf schemas
 }
 
-type NullableGetModelPricesFromParameter struct {
-	value *GetModelPricesFromParameter
+type NullableGetCostUsedPricingFromParameter struct {
+	value *GetCostUsedPricingFromParameter
 	isSet bool
 }
 
-func (v NullableGetModelPricesFromParameter) Get() *GetModelPricesFromParameter {
+func (v NullableGetCostUsedPricingFromParameter) Get() *GetCostUsedPricingFromParameter {
 	return v.value
 }
 
-func (v *NullableGetModelPricesFromParameter) Set(val *GetModelPricesFromParameter) {
+func (v *NullableGetCostUsedPricingFromParameter) Set(val *GetCostUsedPricingFromParameter) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableGetModelPricesFromParameter) IsSet() bool {
+func (v NullableGetCostUsedPricingFromParameter) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableGetModelPricesFromParameter) Unset() {
+func (v *NullableGetCostUsedPricingFromParameter) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableGetModelPricesFromParameter(val *GetModelPricesFromParameter) *NullableGetModelPricesFromParameter {
-	return &NullableGetModelPricesFromParameter{value: val, isSet: true}
+func NewNullableGetCostUsedPricingFromParameter(val *GetCostUsedPricingFromParameter) *NullableGetCostUsedPricingFromParameter {
+	return &NullableGetCostUsedPricingFromParameter{value: val, isSet: true}
 }
 
-func (v NullableGetModelPricesFromParameter) MarshalJSON() ([]byte, error) {
+func (v NullableGetCostUsedPricingFromParameter) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableGetModelPricesFromParameter) UnmarshalJSON(src []byte) error {
+func (v *NullableGetCostUsedPricingFromParameter) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

@@ -463,6 +463,7 @@ model_cost_run_price_query_to.go
 model_cost_run_price_response.go
 model_cost_summary.go
 model_cost_time_series_point.go
+model_cost_used_pricing_response.go
 model_count_result.go
 model_create_account_api_key_payload.go
 model_create_agent_run_payload.go
@@ -718,12 +719,12 @@ model_gcs_resumable_upload_session.go
 model_generate_test_data_payload.go
 model_generation_run_metadata.go
 model_generic_command_response.go
+model_get_cost_used_pricing_from_parameter.go
+model_get_cost_used_pricing_to_parameter.go
 model_get_file_url_payload.go
 model_get_file_url_response.go
 model_get_intake_cost_summary_from_parameter.go
 model_get_intake_cost_summary_to_parameter.go
-model_get_model_prices_from_parameter.go
-model_get_model_prices_to_parameter.go
 model_get_rendition_response.go
 model_get_upload_part_urls_payload.go
 model_get_upload_url_payload.go
