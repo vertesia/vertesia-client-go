@@ -765,12 +765,14 @@ func (r ApiGetStripeBillingStatusRequest) Execute() (*StripeBillingStatusRespons
 /*
 GetStripeBillingStatus Get Stripe billing status
 
-Returns Stripe billing portal availability and status for the current account.
+Deprecated: Stripe billing is no longer offered. Returns Stripe billing portal availability and status for the current account; kept for existing callers and may be removed in a future release.
 
 **Required permissions:** Any of `account:billing`, `account:billing:status_read`
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetStripeBillingStatusRequest
+
+Deprecated
 */
 func (a *AccountsAPIService) GetStripeBillingStatus(ctx context.Context) ApiGetStripeBillingStatusRequest {
 	return ApiGetStripeBillingStatusRequest{
@@ -782,6 +784,8 @@ func (a *AccountsAPIService) GetStripeBillingStatus(ctx context.Context) ApiGetS
 // Execute executes the request
 //
 //	@return StripeBillingStatusResponse
+//
+// Deprecated
 func (a *AccountsAPIService) GetStripeBillingStatusExecute(r ApiGetStripeBillingStatusRequest) (*StripeBillingStatusResponse, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodGet
