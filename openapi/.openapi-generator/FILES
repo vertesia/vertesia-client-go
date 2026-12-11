@@ -169,6 +169,7 @@ model_app_github_repository.go
 model_app_github_repository_creation.go
 model_app_github_repository_list.go
 model_app_github_repository_setup.go
+model_app_github_source_token.go
 model_app_inspection_capability_report.go
 model_app_inspection_issue.go
 model_app_inspection_result.go
