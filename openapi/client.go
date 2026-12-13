@@ -68,6 +68,8 @@ type APIClient struct {
 
 	CommandsAPI *CommandsAPIService
 
+	ComparisonExperimentsAPI *ComparisonExperimentsAPIService
+
 	ContentObjectTypesAPI *ContentObjectTypesAPIService
 
 	ContentQueryAPI *ContentQueryAPIService
@@ -195,6 +197,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.BulkOperationsAPI = (*BulkOperationsAPIService)(&c.common)
 	c.CollectionsAPI = (*CollectionsAPIService)(&c.common)
 	c.CommandsAPI = (*CommandsAPIService)(&c.common)
+	c.ComparisonExperimentsAPI = (*ComparisonExperimentsAPIService)(&c.common)
 	c.ContentObjectTypesAPI = (*ContentObjectTypesAPIService)(&c.common)
 	c.ContentQueryAPI = (*ContentQueryAPIService)(&c.common)
 	c.ContentSourcesAPI = (*ContentSourcesAPIService)(&c.common)

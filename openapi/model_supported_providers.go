@@ -38,6 +38,7 @@ const (
 	SUPPORTEDPROVIDERS_OPENROUTER               SupportedProviders = "openrouter"
 	SUPPORTEDPROVIDERS_VIRTUAL_LB               SupportedProviders = "virtual_lb"
 	SUPPORTEDPROVIDERS_VIRTUAL_MEDIATOR         SupportedProviders = "virtual_mediator"
+	SUPPORTEDPROVIDERS_VIRTUAL_MODION           SupportedProviders = "virtual_modion"
 	SUPPORTEDPROVIDERS_TEST                     SupportedProviders = "test"
 	SUPPORTEDPROVIDERS_UNKNOWN_DEFAULT_OPEN_API SupportedProviders = "unknown_default_open_api"
 )
@@ -62,6 +63,7 @@ var AllowedSupportedProvidersEnumValues = []SupportedProviders{
 	"openrouter",
 	"virtual_lb",
 	"virtual_mediator",
+	"virtual_modion",
 	"test",
 	"unknown_default_open_api",
 }

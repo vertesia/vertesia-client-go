@@ -19,6 +19,7 @@ import (
 type ExecutionEnvironmentConfigUpdatePayloadConfig struct {
 	LoadBalancingEnvConfig *LoadBalancingEnvConfig
 	MediatorEnvConfig      *MediatorEnvConfig
+	ModionEnvConfig        *ModionEnvConfig
 	// Raw holds a variant this client version does not know, as the server sent it.
 	// It is nil for known variants, and MarshalJSON writes it back unchanged.
 	Raw json.RawMessage `json:"-"`
@@ -72,6 +73,19 @@ func (dst *ExecutionEnvironmentConfigUpdatePayloadConfig) unmarshalVariantJSON(d
 		dst.MediatorEnvConfig = nil
 	}
 
+	// try to unmarshal JSON data into ModionEnvConfig
+	err = json.Unmarshal(data, &dst.ModionEnvConfig)
+	if err == nil {
+		jsonModionEnvConfig, _ := json.Marshal(dst.ModionEnvConfig)
+		if string(jsonModionEnvConfig) == "{}" { // empty struct
+			dst.ModionEnvConfig = nil
+		} else {
+			return nil // data stored in dst.ModionEnvConfig, return on the first match
+		}
+	} else {
+		dst.ModionEnvConfig = nil
+	}
+
 	return fmt.Errorf("data failed to match schemas in anyOf(ExecutionEnvironmentConfigUpdatePayloadConfig)")
 }
 
@@ -83,6 +97,10 @@ func (src ExecutionEnvironmentConfigUpdatePayloadConfig) MarshalJSON() ([]byte, 
 
 	if src.MediatorEnvConfig != nil {
 		return json.Marshal(&src.MediatorEnvConfig)
+	}
+
+	if src.ModionEnvConfig != nil {
+		return json.Marshal(&src.ModionEnvConfig)
 	}
 
 	if src.Raw != nil {

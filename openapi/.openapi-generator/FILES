@@ -8,6 +8,7 @@ api_audit_trail.go
 api_bulk_operations.go
 api_collections.go
 api_commands.go
+api_comparison_experiments.go
 api_content_object_types.go
 api_content_query.go
 api_content_sources.go
@@ -342,6 +343,12 @@ model_collection_security_settings_response.go
 model_collection_status.go
 model_column_layout.go
 model_compact_message.go
+model_comparison_experiment_mode.go
+model_comparison_experiment_record.go
+model_comparison_experiment_scorecard.go
+model_comparison_run_metrics.go
+model_comparison_verdict_outcome.go
+model_comparison_verdict_record.go
 model_complete_interactive_share_point_link_payload.go
 model_complete_share_point_organization_link_payload.go
 model_complete_task_payload.go
@@ -475,6 +482,7 @@ model_create_app_version_launch_request.go
 model_create_app_version_launch_response.go
 model_create_box_content_source_payload.go
 model_create_collection_payload.go
+model_create_comparison_experiment_payload.go
 model_create_content_object_payload.go
 model_create_content_object_payload_tokens.go
 model_create_content_object_type_payload.go
@@ -886,6 +894,13 @@ model_model_price_comparison_response.go
 model_model_pricing.go
 model_model_source.go
 model_model_type.go
+model_modion_env_config.go
+model_modion_env_entry_config.go
+model_modion_optimization_goal.go
+model_modion_routing_mode.go
+model_modion_routing_tier.go
+model_modion_scorer.go
+model_modion_task_domain.go
 model_named_interaction_execution_payload.go
 model_node_definition.go
 model_node_definition_branches_inner.go
@@ -1094,6 +1109,7 @@ model_quota_tier_response.go
 model_rate_limit_request_payload.go
 model_rate_limit_request_response.go
 model_reasoning_effort.go
+model_record_comparison_verdict_payload.go
 model_register_pending_ask_request.go
 model_register_pending_ask_response.go
 model_reindex_agent_runs_payload.go
@@ -1292,6 +1308,8 @@ model_transient_token_type.go
 model_transient_token_user_invite_token_data_.go
 model_transition_definition.go
 model_transition_trigger.go
+model_trigger_comparison_run_payload.go
+model_trigger_comparison_run_response.go
 model_turn_evaluation_flag.go
 model_turn_terminal_type.go
 model_twelvelabs_pegasus_options.go
@@ -1305,6 +1323,7 @@ model_update_app_installation_tool_allowlist_payload.go
 model_update_app_installation_tool_permissions_payload.go
 model_update_app_payload.go
 model_update_collection_payload.go
+model_update_comparison_experiment_payload.go
 model_update_content_object_payload.go
 model_update_content_object_type_payload.go
 model_update_content_source_payload.go
