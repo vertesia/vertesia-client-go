@@ -19,10 +19,12 @@ var _ MappedNullable = &ContentQueryPayload{}
 
 // ContentQueryPayload Exactly one of `sql`, `esql` or `dsl`. An empty `sql` or `esql` counts as absent.
 type ContentQueryPayload struct {
-	Sql                  *string                 `json:"sql,omitempty"`
-	Esql                 *string                 `json:"esql,omitempty"`
-	Dsl                  *ContentQueryPayloadDsl `json:"dsl,omitempty"`
-	Format               *string                 `json:"format,omitempty"`
+	Sql    *string                 `json:"sql,omitempty"`
+	Esql   *string                 `json:"esql,omitempty"`
+	Dsl    *ContentQueryPayloadDsl `json:"dsl,omitempty"`
+	Format *string                 `json:"format,omitempty"`
+	// Optional collection ID to restrict a DSL query to the collection members (static or dynamic).
+	CollectionId         *string `json:"collection_id,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -173,6 +175,38 @@ func (o *ContentQueryPayload) SetFormat(v string) {
 	o.Format = &v
 }
 
+// GetCollectionId returns the CollectionId field value if set, zero value otherwise.
+func (o *ContentQueryPayload) GetCollectionId() string {
+	if o == nil || IsNil(o.CollectionId) {
+		var ret string
+		return ret
+	}
+	return *o.CollectionId
+}
+
+// GetCollectionIdOk returns a tuple with the CollectionId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentQueryPayload) GetCollectionIdOk() (*string, bool) {
+	if o == nil || IsNil(o.CollectionId) {
+		return nil, false
+	}
+	return o.CollectionId, true
+}
+
+// HasCollectionId returns a boolean if a field has been set.
+func (o *ContentQueryPayload) HasCollectionId() bool {
+	if o != nil && !IsNil(o.CollectionId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCollectionId gets a reference to the given string and assigns it to the CollectionId field.
+func (o *ContentQueryPayload) SetCollectionId(v string) {
+	o.CollectionId = &v
+}
+
 func (o ContentQueryPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -194,6 +228,9 @@ func (o ContentQueryPayload) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Format) {
 		toSerialize["format"] = o.Format
+	}
+	if !IsNil(o.CollectionId) {
+		toSerialize["collection_id"] = o.CollectionId
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -221,6 +258,7 @@ func (o *ContentQueryPayload) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "esql")
 		delete(additionalProperties, "dsl")
 		delete(additionalProperties, "format")
+		delete(additionalProperties, "collection_id")
 		o.AdditionalProperties = additionalProperties
 	}
 
