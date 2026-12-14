@@ -1179,6 +1179,7 @@ model_send_email_response.go
 model_serper_configuration.go
 model_serper_configuration_input.go
 model_service_account_token_request.go
+model_set_app_vanity_name_payload.go
 model_set_file_metadata_payload.go
 model_set_mcp_api_key_request.go
 model_set_object_embeddings_response.go

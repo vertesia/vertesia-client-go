@@ -25,8 +25,10 @@ type AppVanityNameRecord struct {
 	Name string `json:"name"`
 	// The app the name serves.
 	AppName string `json:"app_name"`
-	// The deployment alias the name serves: the one the app's installation in this project follows, read when the name is resolved. Absent: the app's promoted version.
+	// The deployment alias the name serves: its own when `pinned`, otherwise the one the app's installation in this project follows, read when the name is resolved. Absent: the app's promoted version.
 	DeploymentAlias *string `json:"deployment_alias,omitempty"`
+	// True when the name serves its own deployment alias, whatever the app's installation in this project follows. Absent from servers older than this field: the name follows the installation.
+	Pinned *bool `json:"pinned,omitempty"`
 	// The URL the app answers at under this name. Absent when this deployment gives apps no host of their own.
 	Url       *string   `json:"url,omitempty"`
 	CreatedBy *string   `json:"created_by,omitempty"`
@@ -135,6 +137,38 @@ func (o *AppVanityNameRecord) HasDeploymentAlias() bool {
 // SetDeploymentAlias gets a reference to the given string and assigns it to the DeploymentAlias field.
 func (o *AppVanityNameRecord) SetDeploymentAlias(v string) {
 	o.DeploymentAlias = &v
+}
+
+// GetPinned returns the Pinned field value if set, zero value otherwise.
+func (o *AppVanityNameRecord) GetPinned() bool {
+	if o == nil || IsNil(o.Pinned) {
+		var ret bool
+		return ret
+	}
+	return *o.Pinned
+}
+
+// GetPinnedOk returns a tuple with the Pinned field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppVanityNameRecord) GetPinnedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Pinned) {
+		return nil, false
+	}
+	return o.Pinned, true
+}
+
+// HasPinned returns a boolean if a field has been set.
+func (o *AppVanityNameRecord) HasPinned() bool {
+	if o != nil && !IsNil(o.Pinned) {
+		return true
+	}
+
+	return false
+}
+
+// SetPinned gets a reference to the given bool and assigns it to the Pinned field.
+func (o *AppVanityNameRecord) SetPinned(v bool) {
+	o.Pinned = &v
 }
 
 // GetUrl returns the Url field value if set, zero value otherwise.
@@ -263,6 +297,9 @@ func (o AppVanityNameRecord) ToMap() (map[string]interface{}, error) {
 	toSerialize["app_name"] = o.AppName
 	if !IsNil(o.DeploymentAlias) {
 		toSerialize["deployment_alias"] = o.DeploymentAlias
+	}
+	if !IsNil(o.Pinned) {
+		toSerialize["pinned"] = o.Pinned
 	}
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url

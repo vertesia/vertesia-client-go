@@ -7114,16 +7114,22 @@ func (a *AppsAPIService) RemoveAppVersionAliasExecute(r ApiRemoveAppVersionAlias
 }
 
 type ApiSetAppVanityNameRequest struct {
-	ctx         context.Context
-	ApiService  *AppsAPIService
-	id          string
-	name        string
-	xApiVersion *string
+	ctx                     context.Context
+	ApiService              *AppsAPIService
+	id                      string
+	name                    string
+	xApiVersion             *string
+	setAppVanityNamePayload *SetAppVanityNamePayload
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
 func (r ApiSetAppVanityNameRequest) XApiVersion(xApiVersion string) ApiSetAppVanityNameRequest {
 	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiSetAppVanityNameRequest) SetAppVanityNamePayload(setAppVanityNamePayload SetAppVanityNamePayload) ApiSetAppVanityNameRequest {
+	r.setAppVanityNamePayload = &setAppVanityNamePayload
 	return r
 }
 
@@ -7134,7 +7140,7 @@ func (r ApiSetAppVanityNameRequest) Execute() (*AppVanityNameRecord, *http.Respo
 /*
 SetAppVanityName Give an app a vanity name
 
-Gives the app a short host name of its own in the current project, so it answers at `<name>.<region>.vertesia.app`. The name serves what the app's installation in the project follows. The project must have the default installation of the app. Repeating the request returns the same name. A name stays bound to its app and project: once removed, only the same app in the same project can take it again.
+Gives the app a short host name of its own in the current project, so it answers at `<name>.<region>.vertesia.app`. Without a body, or without `deployment_alias`, the name serves what the app's installation in the project follows. With `deployment_alias` it is pinned to that alias of the app, such as `preview`, so one project can hold a name for its production version and another for a preview. The project must have the default installation of the app. Repeating the request returns the same name, set to serve what the request says. A name stays bound to its app and project: once removed, only the same app in the same project can take it again.
 
 **Required permissions:** `app:manage`
 
@@ -7187,7 +7193,7 @@ func (a *AppsAPIService) SetAppVanityNameExecute(r ApiSetAppVanityNameRequest) (
 	}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
+	localVarHTTPContentTypes := []string{"application/json"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -7204,6 +7210,8 @@ func (a *AppsAPIService) SetAppVanityNameExecute(r ApiSetAppVanityNameRequest) (
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.setAppVanityNamePayload
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
