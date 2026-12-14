@@ -109,6 +109,7 @@ model_agent_run_feedback_reason_code.go
 model_agent_run_feedback_response.go
 model_agent_run_feedback_status.go
 model_agent_run_llm_evaluation_result.go
+model_agent_run_modulation_audit.go
 model_agent_run_response.go
 model_agent_run_search_hit.go
 model_agent_run_status.go
@@ -343,6 +344,7 @@ model_collection_security_settings_response.go
 model_collection_status.go
 model_column_layout.go
 model_compact_message.go
+model_comparison_candidate_model.go
 model_comparison_experiment_mode.go
 model_comparison_experiment_record.go
 model_comparison_experiment_scorecard.go
@@ -888,6 +890,8 @@ model_mistral_text_options.go
 model_modalities.go
 model_modality_defaults.go
 model_model_default.go
+model_model_modulation_audit_event.go
+model_model_modulation_kind.go
 model_model_options.go
 model_model_price_comparison.go
 model_model_price_comparison_response.go
@@ -968,6 +972,9 @@ model_open_ai_text_options.go
 model_open_ai_thinking_options.go
 model_open_ai_transcription_options.go
 model_open_router_text_options.go
+model_org_model_calibration_record.go
+model_org_model_difficulty_band_stats.go
+model_org_model_domain_calibration.go
 model_parallel_collect_definition.go
 model_parallel_collect_field.go
 model_parallel_collect_mode.go

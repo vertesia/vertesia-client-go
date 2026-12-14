@@ -19,19 +19,22 @@ import (
 // checks if the CreateComparisonExperimentPayload type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateComparisonExperimentPayload{}
 
-// CreateComparisonExperimentPayload Create a project-scoped shadow comparison experiment for evaluating a candidate profile or router.
+// CreateComparisonExperimentPayload Create a project-scoped shadow comparison experiment targeting a candidate profile, a set of candidate profiles/models, or a virtual_modion pool for org-level calibration.
 type CreateComparisonExperimentPayload struct {
 	Name        string  `json:"name"`
 	Description *string `json:"description,omitempty"`
 	Enabled     *bool   `json:"enabled,omitempty"`
 	// MongoDB ObjectId of the inference profile.
-	CandidateProfileId string                    `json:"candidate_profile_id"`
-	BaselineProfileIds []string                  `json:"baseline_profile_ids,omitempty"`
-	Interactions       []string                  `json:"interactions,omitempty"`
-	Mode               *ComparisonExperimentMode `json:"mode,omitempty"`
-	SampleRate         *float32                  `json:"sample_rate,omitempty"`
-	MaxConcurrentRuns  *int32                    `json:"max_concurrent_runs,omitempty"`
-	BudgetCapUsd       *float32                  `json:"budget_cap_usd,omitempty"`
+	CandidateProfileId           *string                    `json:"candidate_profile_id,omitempty"`
+	CandidateProfileIds          []string                   `json:"candidate_profile_ids,omitempty"`
+	CandidateModels              []ComparisonCandidateModel `json:"candidate_models,omitempty"`
+	CalibrateModionEnvironmentId *string                    `json:"calibrate_modion_environment_id,omitempty"`
+	BaselineProfileIds           []string                   `json:"baseline_profile_ids,omitempty"`
+	Interactions                 []string                   `json:"interactions,omitempty"`
+	Mode                         *ComparisonExperimentMode  `json:"mode,omitempty"`
+	SampleRate                   *float32                   `json:"sample_rate,omitempty"`
+	MaxConcurrentRuns            *int32                     `json:"max_concurrent_runs,omitempty"`
+	BudgetCapUsd                 *float32                   `json:"budget_cap_usd,omitempty"`
 	// MongoDB ObjectId of the inference profile.
 	JudgeProfileId          *string    `json:"judge_profile_id,omitempty"`
 	AllowSideEffectingTools *bool      `json:"allow_side_effecting_tools,omitempty"`
@@ -45,10 +48,9 @@ type _CreateComparisonExperimentPayload CreateComparisonExperimentPayload
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateComparisonExperimentPayload(name string, candidateProfileId string) *CreateComparisonExperimentPayload {
+func NewCreateComparisonExperimentPayload(name string) *CreateComparisonExperimentPayload {
 	this := CreateComparisonExperimentPayload{}
 	this.Name = name
-	this.CandidateProfileId = candidateProfileId
 	return &this
 }
 
@@ -148,28 +150,132 @@ func (o *CreateComparisonExperimentPayload) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
-// GetCandidateProfileId returns the CandidateProfileId field value
+// GetCandidateProfileId returns the CandidateProfileId field value if set, zero value otherwise.
 func (o *CreateComparisonExperimentPayload) GetCandidateProfileId() string {
-	if o == nil {
+	if o == nil || IsNil(o.CandidateProfileId) {
 		var ret string
 		return ret
 	}
-
-	return o.CandidateProfileId
+	return *o.CandidateProfileId
 }
 
-// GetCandidateProfileIdOk returns a tuple with the CandidateProfileId field value
+// GetCandidateProfileIdOk returns a tuple with the CandidateProfileId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateComparisonExperimentPayload) GetCandidateProfileIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.CandidateProfileId) {
 		return nil, false
 	}
-	return &o.CandidateProfileId, true
+	return o.CandidateProfileId, true
 }
 
-// SetCandidateProfileId sets field value
+// HasCandidateProfileId returns a boolean if a field has been set.
+func (o *CreateComparisonExperimentPayload) HasCandidateProfileId() bool {
+	if o != nil && !IsNil(o.CandidateProfileId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateProfileId gets a reference to the given string and assigns it to the CandidateProfileId field.
 func (o *CreateComparisonExperimentPayload) SetCandidateProfileId(v string) {
-	o.CandidateProfileId = v
+	o.CandidateProfileId = &v
+}
+
+// GetCandidateProfileIds returns the CandidateProfileIds field value if set, zero value otherwise.
+func (o *CreateComparisonExperimentPayload) GetCandidateProfileIds() []string {
+	if o == nil || IsNil(o.CandidateProfileIds) {
+		var ret []string
+		return ret
+	}
+	return o.CandidateProfileIds
+}
+
+// GetCandidateProfileIdsOk returns a tuple with the CandidateProfileIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateComparisonExperimentPayload) GetCandidateProfileIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.CandidateProfileIds) {
+		return nil, false
+	}
+	return o.CandidateProfileIds, true
+}
+
+// HasCandidateProfileIds returns a boolean if a field has been set.
+func (o *CreateComparisonExperimentPayload) HasCandidateProfileIds() bool {
+	if o != nil && !IsNil(o.CandidateProfileIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateProfileIds gets a reference to the given []string and assigns it to the CandidateProfileIds field.
+func (o *CreateComparisonExperimentPayload) SetCandidateProfileIds(v []string) {
+	o.CandidateProfileIds = v
+}
+
+// GetCandidateModels returns the CandidateModels field value if set, zero value otherwise.
+func (o *CreateComparisonExperimentPayload) GetCandidateModels() []ComparisonCandidateModel {
+	if o == nil || IsNil(o.CandidateModels) {
+		var ret []ComparisonCandidateModel
+		return ret
+	}
+	return o.CandidateModels
+}
+
+// GetCandidateModelsOk returns a tuple with the CandidateModels field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateComparisonExperimentPayload) GetCandidateModelsOk() ([]ComparisonCandidateModel, bool) {
+	if o == nil || IsNil(o.CandidateModels) {
+		return nil, false
+	}
+	return o.CandidateModels, true
+}
+
+// HasCandidateModels returns a boolean if a field has been set.
+func (o *CreateComparisonExperimentPayload) HasCandidateModels() bool {
+	if o != nil && !IsNil(o.CandidateModels) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateModels gets a reference to the given []ComparisonCandidateModel and assigns it to the CandidateModels field.
+func (o *CreateComparisonExperimentPayload) SetCandidateModels(v []ComparisonCandidateModel) {
+	o.CandidateModels = v
+}
+
+// GetCalibrateModionEnvironmentId returns the CalibrateModionEnvironmentId field value if set, zero value otherwise.
+func (o *CreateComparisonExperimentPayload) GetCalibrateModionEnvironmentId() string {
+	if o == nil || IsNil(o.CalibrateModionEnvironmentId) {
+		var ret string
+		return ret
+	}
+	return *o.CalibrateModionEnvironmentId
+}
+
+// GetCalibrateModionEnvironmentIdOk returns a tuple with the CalibrateModionEnvironmentId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateComparisonExperimentPayload) GetCalibrateModionEnvironmentIdOk() (*string, bool) {
+	if o == nil || IsNil(o.CalibrateModionEnvironmentId) {
+		return nil, false
+	}
+	return o.CalibrateModionEnvironmentId, true
+}
+
+// HasCalibrateModionEnvironmentId returns a boolean if a field has been set.
+func (o *CreateComparisonExperimentPayload) HasCalibrateModionEnvironmentId() bool {
+	if o != nil && !IsNil(o.CalibrateModionEnvironmentId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCalibrateModionEnvironmentId gets a reference to the given string and assigns it to the CalibrateModionEnvironmentId field.
+func (o *CreateComparisonExperimentPayload) SetCalibrateModionEnvironmentId(v string) {
+	o.CalibrateModionEnvironmentId = &v
 }
 
 // GetBaselineProfileIds returns the BaselineProfileIds field value if set, zero value otherwise.
@@ -477,7 +583,18 @@ func (o CreateComparisonExperimentPayload) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
-	toSerialize["candidate_profile_id"] = o.CandidateProfileId
+	if !IsNil(o.CandidateProfileId) {
+		toSerialize["candidate_profile_id"] = o.CandidateProfileId
+	}
+	if !IsNil(o.CandidateProfileIds) {
+		toSerialize["candidate_profile_ids"] = o.CandidateProfileIds
+	}
+	if !IsNil(o.CandidateModels) {
+		toSerialize["candidate_models"] = o.CandidateModels
+	}
+	if !IsNil(o.CalibrateModionEnvironmentId) {
+		toSerialize["calibrate_modion_environment_id"] = o.CalibrateModionEnvironmentId
+	}
 	if !IsNil(o.BaselineProfileIds) {
 		toSerialize["baseline_profile_ids"] = o.BaselineProfileIds
 	}
@@ -519,7 +636,6 @@ func (o *CreateComparisonExperimentPayload) UnmarshalJSON(data []byte) (err erro
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"name",
-		"candidate_profile_id",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -537,7 +653,7 @@ func (o *CreateComparisonExperimentPayload) UnmarshalJSON(data []byte) (err erro
 	}
 
 	// A required property that is not nullable cannot be null: it would decode as its zero value.
-	for _, requiredProperty := range []string{"name", "candidate_profile_id"} {
+	for _, requiredProperty := range []string{"name"} {
 		if allProperties[requiredProperty] == nil {
 			return fmt.Errorf("required property %v is null", requiredProperty)
 		}
@@ -560,6 +676,9 @@ func (o *CreateComparisonExperimentPayload) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "enabled")
 		delete(additionalProperties, "candidate_profile_id")
+		delete(additionalProperties, "candidate_profile_ids")
+		delete(additionalProperties, "candidate_models")
+		delete(additionalProperties, "calibrate_modion_environment_id")
 		delete(additionalProperties, "baseline_profile_ids")
 		delete(additionalProperties, "interactions")
 		delete(additionalProperties, "mode")

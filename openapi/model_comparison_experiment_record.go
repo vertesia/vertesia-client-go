@@ -28,13 +28,16 @@ type ComparisonExperimentRecord struct {
 	Description *string `json:"description,omitempty"`
 	Enabled     bool    `json:"enabled"`
 	// MongoDB ObjectId of the inference profile.
-	CandidateProfileId string                   `json:"candidate_profile_id"`
-	BaselineProfileIds []string                 `json:"baseline_profile_ids,omitempty"`
-	Interactions       []string                 `json:"interactions,omitempty"`
-	Mode               ComparisonExperimentMode `json:"mode"`
-	SampleRate         float32                  `json:"sample_rate"`
-	MaxConcurrentRuns  int32                    `json:"max_concurrent_runs"`
-	BudgetCapUsd       *float32                 `json:"budget_cap_usd,omitempty"`
+	CandidateProfileId           *string                    `json:"candidate_profile_id,omitempty"`
+	CandidateProfileIds          []string                   `json:"candidate_profile_ids,omitempty"`
+	CandidateModels              []ComparisonCandidateModel `json:"candidate_models,omitempty"`
+	CalibrateModionEnvironmentId *string                    `json:"calibrate_modion_environment_id,omitempty"`
+	BaselineProfileIds           []string                   `json:"baseline_profile_ids,omitempty"`
+	Interactions                 []string                   `json:"interactions,omitempty"`
+	Mode                         ComparisonExperimentMode   `json:"mode"`
+	SampleRate                   float32                    `json:"sample_rate"`
+	MaxConcurrentRuns            int32                      `json:"max_concurrent_runs"`
+	BudgetCapUsd                 *float32                   `json:"budget_cap_usd,omitempty"`
 	// MongoDB ObjectId of the inference profile.
 	JudgeProfileId          *string    `json:"judge_profile_id,omitempty"`
 	AllowSideEffectingTools bool       `json:"allow_side_effecting_tools"`
@@ -50,13 +53,12 @@ type _ComparisonExperimentRecord ComparisonExperimentRecord
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewComparisonExperimentRecord(id string, project string, name string, enabled bool, candidateProfileId string, mode ComparisonExperimentMode, sampleRate float32, maxConcurrentRuns int32, allowSideEffectingTools bool, createdAt time.Time, updatedAt time.Time) *ComparisonExperimentRecord {
+func NewComparisonExperimentRecord(id string, project string, name string, enabled bool, mode ComparisonExperimentMode, sampleRate float32, maxConcurrentRuns int32, allowSideEffectingTools bool, createdAt time.Time, updatedAt time.Time) *ComparisonExperimentRecord {
 	this := ComparisonExperimentRecord{}
 	this.Id = id
 	this.Project = project
 	this.Name = name
 	this.Enabled = enabled
-	this.CandidateProfileId = candidateProfileId
 	this.Mode = mode
 	this.SampleRate = sampleRate
 	this.MaxConcurrentRuns = maxConcurrentRuns
@@ -202,28 +204,132 @@ func (o *ComparisonExperimentRecord) SetEnabled(v bool) {
 	o.Enabled = v
 }
 
-// GetCandidateProfileId returns the CandidateProfileId field value
+// GetCandidateProfileId returns the CandidateProfileId field value if set, zero value otherwise.
 func (o *ComparisonExperimentRecord) GetCandidateProfileId() string {
-	if o == nil {
+	if o == nil || IsNil(o.CandidateProfileId) {
 		var ret string
 		return ret
 	}
-
-	return o.CandidateProfileId
+	return *o.CandidateProfileId
 }
 
-// GetCandidateProfileIdOk returns a tuple with the CandidateProfileId field value
+// GetCandidateProfileIdOk returns a tuple with the CandidateProfileId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ComparisonExperimentRecord) GetCandidateProfileIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.CandidateProfileId) {
 		return nil, false
 	}
-	return &o.CandidateProfileId, true
+	return o.CandidateProfileId, true
 }
 
-// SetCandidateProfileId sets field value
+// HasCandidateProfileId returns a boolean if a field has been set.
+func (o *ComparisonExperimentRecord) HasCandidateProfileId() bool {
+	if o != nil && !IsNil(o.CandidateProfileId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateProfileId gets a reference to the given string and assigns it to the CandidateProfileId field.
 func (o *ComparisonExperimentRecord) SetCandidateProfileId(v string) {
-	o.CandidateProfileId = v
+	o.CandidateProfileId = &v
+}
+
+// GetCandidateProfileIds returns the CandidateProfileIds field value if set, zero value otherwise.
+func (o *ComparisonExperimentRecord) GetCandidateProfileIds() []string {
+	if o == nil || IsNil(o.CandidateProfileIds) {
+		var ret []string
+		return ret
+	}
+	return o.CandidateProfileIds
+}
+
+// GetCandidateProfileIdsOk returns a tuple with the CandidateProfileIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonExperimentRecord) GetCandidateProfileIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.CandidateProfileIds) {
+		return nil, false
+	}
+	return o.CandidateProfileIds, true
+}
+
+// HasCandidateProfileIds returns a boolean if a field has been set.
+func (o *ComparisonExperimentRecord) HasCandidateProfileIds() bool {
+	if o != nil && !IsNil(o.CandidateProfileIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateProfileIds gets a reference to the given []string and assigns it to the CandidateProfileIds field.
+func (o *ComparisonExperimentRecord) SetCandidateProfileIds(v []string) {
+	o.CandidateProfileIds = v
+}
+
+// GetCandidateModels returns the CandidateModels field value if set, zero value otherwise.
+func (o *ComparisonExperimentRecord) GetCandidateModels() []ComparisonCandidateModel {
+	if o == nil || IsNil(o.CandidateModels) {
+		var ret []ComparisonCandidateModel
+		return ret
+	}
+	return o.CandidateModels
+}
+
+// GetCandidateModelsOk returns a tuple with the CandidateModels field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonExperimentRecord) GetCandidateModelsOk() ([]ComparisonCandidateModel, bool) {
+	if o == nil || IsNil(o.CandidateModels) {
+		return nil, false
+	}
+	return o.CandidateModels, true
+}
+
+// HasCandidateModels returns a boolean if a field has been set.
+func (o *ComparisonExperimentRecord) HasCandidateModels() bool {
+	if o != nil && !IsNil(o.CandidateModels) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateModels gets a reference to the given []ComparisonCandidateModel and assigns it to the CandidateModels field.
+func (o *ComparisonExperimentRecord) SetCandidateModels(v []ComparisonCandidateModel) {
+	o.CandidateModels = v
+}
+
+// GetCalibrateModionEnvironmentId returns the CalibrateModionEnvironmentId field value if set, zero value otherwise.
+func (o *ComparisonExperimentRecord) GetCalibrateModionEnvironmentId() string {
+	if o == nil || IsNil(o.CalibrateModionEnvironmentId) {
+		var ret string
+		return ret
+	}
+	return *o.CalibrateModionEnvironmentId
+}
+
+// GetCalibrateModionEnvironmentIdOk returns a tuple with the CalibrateModionEnvironmentId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonExperimentRecord) GetCalibrateModionEnvironmentIdOk() (*string, bool) {
+	if o == nil || IsNil(o.CalibrateModionEnvironmentId) {
+		return nil, false
+	}
+	return o.CalibrateModionEnvironmentId, true
+}
+
+// HasCalibrateModionEnvironmentId returns a boolean if a field has been set.
+func (o *ComparisonExperimentRecord) HasCalibrateModionEnvironmentId() bool {
+	if o != nil && !IsNil(o.CalibrateModionEnvironmentId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCalibrateModionEnvironmentId gets a reference to the given string and assigns it to the CalibrateModionEnvironmentId field.
+func (o *ComparisonExperimentRecord) SetCalibrateModionEnvironmentId(v string) {
+	o.CalibrateModionEnvironmentId = &v
 }
 
 // GetBaselineProfileIds returns the BaselineProfileIds field value if set, zero value otherwise.
@@ -547,7 +653,18 @@ func (o ComparisonExperimentRecord) ToMap() (map[string]interface{}, error) {
 		toSerialize["description"] = o.Description
 	}
 	toSerialize["enabled"] = o.Enabled
-	toSerialize["candidate_profile_id"] = o.CandidateProfileId
+	if !IsNil(o.CandidateProfileId) {
+		toSerialize["candidate_profile_id"] = o.CandidateProfileId
+	}
+	if !IsNil(o.CandidateProfileIds) {
+		toSerialize["candidate_profile_ids"] = o.CandidateProfileIds
+	}
+	if !IsNil(o.CandidateModels) {
+		toSerialize["candidate_models"] = o.CandidateModels
+	}
+	if !IsNil(o.CalibrateModionEnvironmentId) {
+		toSerialize["calibrate_modion_environment_id"] = o.CalibrateModionEnvironmentId
+	}
 	if !IsNil(o.BaselineProfileIds) {
 		toSerialize["baseline_profile_ids"] = o.BaselineProfileIds
 	}
@@ -586,7 +703,6 @@ func (o *ComparisonExperimentRecord) UnmarshalJSON(data []byte) (err error) {
 		"project",
 		"name",
 		"enabled",
-		"candidate_profile_id",
 		"mode",
 		"sample_rate",
 		"max_concurrent_runs",
@@ -610,7 +726,7 @@ func (o *ComparisonExperimentRecord) UnmarshalJSON(data []byte) (err error) {
 	}
 
 	// A required property that is not nullable cannot be null: it would decode as its zero value.
-	for _, requiredProperty := range []string{"id", "project", "name", "enabled", "candidate_profile_id", "mode", "sample_rate", "max_concurrent_runs", "allow_side_effecting_tools", "created_at", "updated_at"} {
+	for _, requiredProperty := range []string{"id", "project", "name", "enabled", "mode", "sample_rate", "max_concurrent_runs", "allow_side_effecting_tools", "created_at", "updated_at"} {
 		if allProperties[requiredProperty] == nil {
 			return fmt.Errorf("required property %v is null", requiredProperty)
 		}
@@ -635,6 +751,9 @@ func (o *ComparisonExperimentRecord) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "enabled")
 		delete(additionalProperties, "candidate_profile_id")
+		delete(additionalProperties, "candidate_profile_ids")
+		delete(additionalProperties, "candidate_models")
+		delete(additionalProperties, "calibrate_modion_environment_id")
 		delete(additionalProperties, "baseline_profile_ids")
 		delete(additionalProperties, "interactions")
 		delete(additionalProperties, "mode")

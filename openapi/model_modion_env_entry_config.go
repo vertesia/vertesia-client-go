@@ -32,8 +32,10 @@ type ModionEnvEntryConfig struct {
 	CostWeight *float32 `json:"cost_weight,omitempty"`
 	// Optional explicit override indicating whether this candidate accepts multimodal inputs.
 	SupportsMultimodal *bool `json:"supports_multimodal,omitempty"`
-	// Optional calibrated task-domain strengths for this candidate (e.g. `doc_research`, `coding`, `legal_security`), used by Modion external scoring to break within-tier ties without baking model names into the router.
+	// Optional calibrated task-domain strengths for this candidate (e.g. `doc_research`, `coding`, `legal_security`), overriding org/global domain priors.
 	Strengths []ModionTaskDomain `json:"strengths,omitempty"`
+	// Optional explicit maximum task difficulty (0..1) this candidate handles at parity, overriding org-level Shadow Lab and global benchmark capability ceilings.
+	DifficultyCeiling *float32 `json:"difficulty_ceiling,omitempty"`
 }
 
 type _ModionEnvEntryConfig ModionEnvEntryConfig
@@ -304,6 +306,38 @@ func (o *ModionEnvEntryConfig) SetStrengths(v []ModionTaskDomain) {
 	o.Strengths = v
 }
 
+// GetDifficultyCeiling returns the DifficultyCeiling field value if set, zero value otherwise.
+func (o *ModionEnvEntryConfig) GetDifficultyCeiling() float32 {
+	if o == nil || IsNil(o.DifficultyCeiling) {
+		var ret float32
+		return ret
+	}
+	return *o.DifficultyCeiling
+}
+
+// GetDifficultyCeilingOk returns a tuple with the DifficultyCeiling field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvEntryConfig) GetDifficultyCeilingOk() (*float32, bool) {
+	if o == nil || IsNil(o.DifficultyCeiling) {
+		return nil, false
+	}
+	return o.DifficultyCeiling, true
+}
+
+// HasDifficultyCeiling returns a boolean if a field has been set.
+func (o *ModionEnvEntryConfig) HasDifficultyCeiling() bool {
+	if o != nil && !IsNil(o.DifficultyCeiling) {
+		return true
+	}
+
+	return false
+}
+
+// SetDifficultyCeiling gets a reference to the given float32 and assigns it to the DifficultyCeiling field.
+func (o *ModionEnvEntryConfig) SetDifficultyCeiling(v float32) {
+	o.DifficultyCeiling = &v
+}
+
 func (o ModionEnvEntryConfig) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -335,6 +369,9 @@ func (o ModionEnvEntryConfig) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Strengths) {
 		toSerialize["strengths"] = o.Strengths
+	}
+	if !IsNil(o.DifficultyCeiling) {
+		toSerialize["difficulty_ceiling"] = o.DifficultyCeiling
 	}
 	return toSerialize, nil
 }

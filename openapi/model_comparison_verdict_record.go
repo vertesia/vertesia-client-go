@@ -37,6 +37,9 @@ type ComparisonVerdictRecord struct {
 	CostDeltaUsd         *float32                 `json:"cost_delta_usd,omitempty"`
 	LatencyDeltaMs       *float32                 `json:"latency_delta_ms,omitempty"`
 	CacheHitRateDelta    *float32                 `json:"cache_hit_rate_delta,omitempty"`
+	RoutingDifficulty    *float32                 `json:"routing_difficulty,omitempty"`
+	RoutingDomain        *ModionTaskDomain        `json:"routing_domain,omitempty"`
+	RoutingEffort        *ReasoningEffort         `json:"routing_effort,omitempty"`
 	ErrorMessage         *string                  `json:"error_message,omitempty"`
 	Id                   string                   `json:"id"`
 	// MongoDB ObjectId of a project comparison experiment.
@@ -560,6 +563,102 @@ func (o *ComparisonVerdictRecord) SetCacheHitRateDelta(v float32) {
 	o.CacheHitRateDelta = &v
 }
 
+// GetRoutingDifficulty returns the RoutingDifficulty field value if set, zero value otherwise.
+func (o *ComparisonVerdictRecord) GetRoutingDifficulty() float32 {
+	if o == nil || IsNil(o.RoutingDifficulty) {
+		var ret float32
+		return ret
+	}
+	return *o.RoutingDifficulty
+}
+
+// GetRoutingDifficultyOk returns a tuple with the RoutingDifficulty field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonVerdictRecord) GetRoutingDifficultyOk() (*float32, bool) {
+	if o == nil || IsNil(o.RoutingDifficulty) {
+		return nil, false
+	}
+	return o.RoutingDifficulty, true
+}
+
+// HasRoutingDifficulty returns a boolean if a field has been set.
+func (o *ComparisonVerdictRecord) HasRoutingDifficulty() bool {
+	if o != nil && !IsNil(o.RoutingDifficulty) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoutingDifficulty gets a reference to the given float32 and assigns it to the RoutingDifficulty field.
+func (o *ComparisonVerdictRecord) SetRoutingDifficulty(v float32) {
+	o.RoutingDifficulty = &v
+}
+
+// GetRoutingDomain returns the RoutingDomain field value if set, zero value otherwise.
+func (o *ComparisonVerdictRecord) GetRoutingDomain() ModionTaskDomain {
+	if o == nil || IsNil(o.RoutingDomain) {
+		var ret ModionTaskDomain
+		return ret
+	}
+	return *o.RoutingDomain
+}
+
+// GetRoutingDomainOk returns a tuple with the RoutingDomain field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonVerdictRecord) GetRoutingDomainOk() (*ModionTaskDomain, bool) {
+	if o == nil || IsNil(o.RoutingDomain) {
+		return nil, false
+	}
+	return o.RoutingDomain, true
+}
+
+// HasRoutingDomain returns a boolean if a field has been set.
+func (o *ComparisonVerdictRecord) HasRoutingDomain() bool {
+	if o != nil && !IsNil(o.RoutingDomain) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoutingDomain gets a reference to the given ModionTaskDomain and assigns it to the RoutingDomain field.
+func (o *ComparisonVerdictRecord) SetRoutingDomain(v ModionTaskDomain) {
+	o.RoutingDomain = &v
+}
+
+// GetRoutingEffort returns the RoutingEffort field value if set, zero value otherwise.
+func (o *ComparisonVerdictRecord) GetRoutingEffort() ReasoningEffort {
+	if o == nil || IsNil(o.RoutingEffort) {
+		var ret ReasoningEffort
+		return ret
+	}
+	return *o.RoutingEffort
+}
+
+// GetRoutingEffortOk returns a tuple with the RoutingEffort field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComparisonVerdictRecord) GetRoutingEffortOk() (*ReasoningEffort, bool) {
+	if o == nil || IsNil(o.RoutingEffort) {
+		return nil, false
+	}
+	return o.RoutingEffort, true
+}
+
+// HasRoutingEffort returns a boolean if a field has been set.
+func (o *ComparisonVerdictRecord) HasRoutingEffort() bool {
+	if o != nil && !IsNil(o.RoutingEffort) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoutingEffort gets a reference to the given ReasoningEffort and assigns it to the RoutingEffort field.
+func (o *ComparisonVerdictRecord) SetRoutingEffort(v ReasoningEffort) {
+	o.RoutingEffort = &v
+}
+
 // GetErrorMessage returns the ErrorMessage field value if set, zero value otherwise.
 func (o *ComparisonVerdictRecord) GetErrorMessage() string {
 	if o == nil || IsNil(o.ErrorMessage) {
@@ -740,6 +839,15 @@ func (o ComparisonVerdictRecord) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CacheHitRateDelta) {
 		toSerialize["cache_hit_rate_delta"] = o.CacheHitRateDelta
 	}
+	if !IsNil(o.RoutingDifficulty) {
+		toSerialize["routing_difficulty"] = o.RoutingDifficulty
+	}
+	if !IsNil(o.RoutingDomain) {
+		toSerialize["routing_domain"] = o.RoutingDomain
+	}
+	if !IsNil(o.RoutingEffort) {
+		toSerialize["routing_effort"] = o.RoutingEffort
+	}
 	if !IsNil(o.ErrorMessage) {
 		toSerialize["error_message"] = o.ErrorMessage
 	}
@@ -819,6 +927,9 @@ func (o *ComparisonVerdictRecord) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "cost_delta_usd")
 		delete(additionalProperties, "latency_delta_ms")
 		delete(additionalProperties, "cache_hit_rate_delta")
+		delete(additionalProperties, "routing_difficulty")
+		delete(additionalProperties, "routing_domain")
+		delete(additionalProperties, "routing_effort")
 		delete(additionalProperties, "error_message")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "experiment_id")

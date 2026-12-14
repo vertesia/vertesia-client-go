@@ -24,13 +24,16 @@ type UpdateComparisonExperimentPayload struct {
 	Description NullableString `json:"description,omitempty"`
 	Enabled     *bool          `json:"enabled,omitempty"`
 	// MongoDB ObjectId of the inference profile.
-	CandidateProfileId *string                   `json:"candidate_profile_id,omitempty"`
-	BaselineProfileIds []string                  `json:"baseline_profile_ids,omitempty"`
-	Interactions       []string                  `json:"interactions,omitempty"`
-	Mode               *ComparisonExperimentMode `json:"mode,omitempty"`
-	SampleRate         *float32                  `json:"sample_rate,omitempty"`
-	MaxConcurrentRuns  *int32                    `json:"max_concurrent_runs,omitempty"`
-	BudgetCapUsd       NullableFloat32           `json:"budget_cap_usd,omitempty"`
+	CandidateProfileId           NullableString             `json:"candidate_profile_id,omitempty"`
+	CandidateProfileIds          []string                   `json:"candidate_profile_ids,omitempty"`
+	CandidateModels              []ComparisonCandidateModel `json:"candidate_models,omitempty"`
+	CalibrateModionEnvironmentId NullableString             `json:"calibrate_modion_environment_id,omitempty"`
+	BaselineProfileIds           []string                   `json:"baseline_profile_ids,omitempty"`
+	Interactions                 []string                   `json:"interactions,omitempty"`
+	Mode                         *ComparisonExperimentMode  `json:"mode,omitempty"`
+	SampleRate                   *float32                   `json:"sample_rate,omitempty"`
+	MaxConcurrentRuns            *int32                     `json:"max_concurrent_runs,omitempty"`
+	BudgetCapUsd                 NullableFloat32            `json:"budget_cap_usd,omitempty"`
 	// MongoDB ObjectId of the inference profile.
 	JudgeProfileId          NullableString `json:"judge_profile_id,omitempty"`
 	AllowSideEffectingTools *bool          `json:"allow_side_effecting_tools,omitempty"`
@@ -164,36 +167,154 @@ func (o *UpdateComparisonExperimentPayload) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
-// GetCandidateProfileId returns the CandidateProfileId field value if set, zero value otherwise.
+// GetCandidateProfileId returns the CandidateProfileId field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *UpdateComparisonExperimentPayload) GetCandidateProfileId() string {
-	if o == nil || IsNil(o.CandidateProfileId) {
+	if o == nil || IsNil(o.CandidateProfileId.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.CandidateProfileId
+	return *o.CandidateProfileId.Get()
 }
 
 // GetCandidateProfileIdOk returns a tuple with the CandidateProfileId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *UpdateComparisonExperimentPayload) GetCandidateProfileIdOk() (*string, bool) {
-	if o == nil || IsNil(o.CandidateProfileId) {
+	if o == nil {
 		return nil, false
 	}
-	return o.CandidateProfileId, true
+	return o.CandidateProfileId.Get(), o.CandidateProfileId.IsSet()
 }
 
 // HasCandidateProfileId returns a boolean if a field has been set.
 func (o *UpdateComparisonExperimentPayload) HasCandidateProfileId() bool {
-	if o != nil && !IsNil(o.CandidateProfileId) {
+	if o != nil && o.CandidateProfileId.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetCandidateProfileId gets a reference to the given string and assigns it to the CandidateProfileId field.
+// SetCandidateProfileId gets a reference to the given NullableString and assigns it to the CandidateProfileId field.
 func (o *UpdateComparisonExperimentPayload) SetCandidateProfileId(v string) {
-	o.CandidateProfileId = &v
+	o.CandidateProfileId.Set(&v)
+}
+
+// SetCandidateProfileIdNil sets the value for CandidateProfileId to be an explicit nil
+func (o *UpdateComparisonExperimentPayload) SetCandidateProfileIdNil() {
+	o.CandidateProfileId.Set(nil)
+}
+
+// UnsetCandidateProfileId ensures that no value is present for CandidateProfileId, not even an explicit nil
+func (o *UpdateComparisonExperimentPayload) UnsetCandidateProfileId() {
+	o.CandidateProfileId.Unset()
+}
+
+// GetCandidateProfileIds returns the CandidateProfileIds field value if set, zero value otherwise.
+func (o *UpdateComparisonExperimentPayload) GetCandidateProfileIds() []string {
+	if o == nil || IsNil(o.CandidateProfileIds) {
+		var ret []string
+		return ret
+	}
+	return o.CandidateProfileIds
+}
+
+// GetCandidateProfileIdsOk returns a tuple with the CandidateProfileIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateComparisonExperimentPayload) GetCandidateProfileIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.CandidateProfileIds) {
+		return nil, false
+	}
+	return o.CandidateProfileIds, true
+}
+
+// HasCandidateProfileIds returns a boolean if a field has been set.
+func (o *UpdateComparisonExperimentPayload) HasCandidateProfileIds() bool {
+	if o != nil && !IsNil(o.CandidateProfileIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateProfileIds gets a reference to the given []string and assigns it to the CandidateProfileIds field.
+func (o *UpdateComparisonExperimentPayload) SetCandidateProfileIds(v []string) {
+	o.CandidateProfileIds = v
+}
+
+// GetCandidateModels returns the CandidateModels field value if set, zero value otherwise.
+func (o *UpdateComparisonExperimentPayload) GetCandidateModels() []ComparisonCandidateModel {
+	if o == nil || IsNil(o.CandidateModels) {
+		var ret []ComparisonCandidateModel
+		return ret
+	}
+	return o.CandidateModels
+}
+
+// GetCandidateModelsOk returns a tuple with the CandidateModels field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateComparisonExperimentPayload) GetCandidateModelsOk() ([]ComparisonCandidateModel, bool) {
+	if o == nil || IsNil(o.CandidateModels) {
+		return nil, false
+	}
+	return o.CandidateModels, true
+}
+
+// HasCandidateModels returns a boolean if a field has been set.
+func (o *UpdateComparisonExperimentPayload) HasCandidateModels() bool {
+	if o != nil && !IsNil(o.CandidateModels) {
+		return true
+	}
+
+	return false
+}
+
+// SetCandidateModels gets a reference to the given []ComparisonCandidateModel and assigns it to the CandidateModels field.
+func (o *UpdateComparisonExperimentPayload) SetCandidateModels(v []ComparisonCandidateModel) {
+	o.CandidateModels = v
+}
+
+// GetCalibrateModionEnvironmentId returns the CalibrateModionEnvironmentId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateComparisonExperimentPayload) GetCalibrateModionEnvironmentId() string {
+	if o == nil || IsNil(o.CalibrateModionEnvironmentId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.CalibrateModionEnvironmentId.Get()
+}
+
+// GetCalibrateModionEnvironmentIdOk returns a tuple with the CalibrateModionEnvironmentId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateComparisonExperimentPayload) GetCalibrateModionEnvironmentIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CalibrateModionEnvironmentId.Get(), o.CalibrateModionEnvironmentId.IsSet()
+}
+
+// HasCalibrateModionEnvironmentId returns a boolean if a field has been set.
+func (o *UpdateComparisonExperimentPayload) HasCalibrateModionEnvironmentId() bool {
+	if o != nil && o.CalibrateModionEnvironmentId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCalibrateModionEnvironmentId gets a reference to the given NullableString and assigns it to the CalibrateModionEnvironmentId field.
+func (o *UpdateComparisonExperimentPayload) SetCalibrateModionEnvironmentId(v string) {
+	o.CalibrateModionEnvironmentId.Set(&v)
+}
+
+// SetCalibrateModionEnvironmentIdNil sets the value for CalibrateModionEnvironmentId to be an explicit nil
+func (o *UpdateComparisonExperimentPayload) SetCalibrateModionEnvironmentIdNil() {
+	o.CalibrateModionEnvironmentId.Set(nil)
+}
+
+// UnsetCalibrateModionEnvironmentId ensures that no value is present for CalibrateModionEnvironmentId, not even an explicit nil
+func (o *UpdateComparisonExperimentPayload) UnsetCalibrateModionEnvironmentId() {
+	o.CalibrateModionEnvironmentId.Unset()
 }
 
 // GetBaselineProfileIds returns the BaselineProfileIds field value if set, zero value otherwise.
@@ -536,8 +657,17 @@ func (o UpdateComparisonExperimentPayload) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
-	if !IsNil(o.CandidateProfileId) {
-		toSerialize["candidate_profile_id"] = o.CandidateProfileId
+	if o.CandidateProfileId.IsSet() {
+		toSerialize["candidate_profile_id"] = o.CandidateProfileId.Get()
+	}
+	if !IsNil(o.CandidateProfileIds) {
+		toSerialize["candidate_profile_ids"] = o.CandidateProfileIds
+	}
+	if !IsNil(o.CandidateModels) {
+		toSerialize["candidate_models"] = o.CandidateModels
+	}
+	if o.CalibrateModionEnvironmentId.IsSet() {
+		toSerialize["calibrate_modion_environment_id"] = o.CalibrateModionEnvironmentId.Get()
 	}
 	if !IsNil(o.BaselineProfileIds) {
 		toSerialize["baseline_profile_ids"] = o.BaselineProfileIds
@@ -592,6 +722,9 @@ func (o *UpdateComparisonExperimentPayload) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "enabled")
 		delete(additionalProperties, "candidate_profile_id")
+		delete(additionalProperties, "candidate_profile_ids")
+		delete(additionalProperties, "candidate_models")
+		delete(additionalProperties, "calibrate_modion_environment_id")
 		delete(additionalProperties, "baseline_profile_ids")
 		delete(additionalProperties, "interactions")
 		delete(additionalProperties, "mode")

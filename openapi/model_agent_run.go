@@ -125,6 +125,8 @@ type AgentRun struct {
 	Evaluate *bool `json:"evaluate,omitempty"`
 	// Evaluation summary of the run.
 	Evaluation *AgentRunEvaluation `json:"evaluation,omitempty"`
+	// Audit summary and event log of model and effort modulation during the run.
+	ModulationAudit *AgentRunModulationAudit `json:"modulation_audit,omitempty"`
 	// Retained user ratings on the run.
 	Feedback []AgentRunFeedbackEntry `json:"feedback,omitempty"`
 	// When the last successful archive completed
@@ -1740,6 +1742,38 @@ func (o *AgentRun) SetEvaluation(v AgentRunEvaluation) {
 	o.Evaluation = &v
 }
 
+// GetModulationAudit returns the ModulationAudit field value if set, zero value otherwise.
+func (o *AgentRun) GetModulationAudit() AgentRunModulationAudit {
+	if o == nil || IsNil(o.ModulationAudit) {
+		var ret AgentRunModulationAudit
+		return ret
+	}
+	return *o.ModulationAudit
+}
+
+// GetModulationAuditOk returns a tuple with the ModulationAudit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentRun) GetModulationAuditOk() (*AgentRunModulationAudit, bool) {
+	if o == nil || IsNil(o.ModulationAudit) {
+		return nil, false
+	}
+	return o.ModulationAudit, true
+}
+
+// HasModulationAudit returns a boolean if a field has been set.
+func (o *AgentRun) HasModulationAudit() bool {
+	if o != nil && !IsNil(o.ModulationAudit) {
+		return true
+	}
+
+	return false
+}
+
+// SetModulationAudit gets a reference to the given AgentRunModulationAudit and assigns it to the ModulationAudit field.
+func (o *AgentRun) SetModulationAudit(v AgentRunModulationAudit) {
+	o.ModulationAudit = &v
+}
+
 // GetFeedback returns the Feedback field value if set, zero value otherwise.
 func (o *AgentRun) GetFeedback() []AgentRunFeedbackEntry {
 	if o == nil || IsNil(o.Feedback) {
@@ -2042,6 +2076,9 @@ func (o AgentRun) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Evaluation) {
 		toSerialize["evaluation"] = o.Evaluation
 	}
+	if !IsNil(o.ModulationAudit) {
+		toSerialize["modulation_audit"] = o.ModulationAudit
+	}
 	if !IsNil(o.Feedback) {
 		toSerialize["feedback"] = o.Feedback
 	}
@@ -2170,6 +2207,7 @@ func (o *AgentRun) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "lessons_learned")
 		delete(additionalProperties, "evaluate")
 		delete(additionalProperties, "evaluation")
+		delete(additionalProperties, "modulation_audit")
 		delete(additionalProperties, "feedback")
 		delete(additionalProperties, "archived_at")
 		delete(additionalProperties, "archive_version")
