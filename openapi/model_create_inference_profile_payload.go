@@ -30,7 +30,8 @@ type CreateInferenceProfilePayload struct {
 	// Minimum confidence a decision answer needs to be used, overriding the interaction's own threshold. Confidence means different things per provider, so set it per profile.
 	DecisionThreshold *float32 `json:"decision_threshold,omitempty"`
 	// With invocation `decide`: the share of runs that also run regular inference, to compare the two after the switch. Absent means none.
-	AuditSampleRate *float32 `json:"audit_sample_rate,omitempty"`
+	AuditSampleRate *float32                    `json:"audit_sample_rate,omitempty"`
+	Routing         *ModionModelRoutingMetadata `json:"routing,omitempty"`
 }
 
 type _CreateInferenceProfilePayload CreateInferenceProfilePayload
@@ -294,6 +295,38 @@ func (o *CreateInferenceProfilePayload) SetAuditSampleRate(v float32) {
 	o.AuditSampleRate = &v
 }
 
+// GetRouting returns the Routing field value if set, zero value otherwise.
+func (o *CreateInferenceProfilePayload) GetRouting() ModionModelRoutingMetadata {
+	if o == nil || IsNil(o.Routing) {
+		var ret ModionModelRoutingMetadata
+		return ret
+	}
+	return *o.Routing
+}
+
+// GetRoutingOk returns a tuple with the Routing field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateInferenceProfilePayload) GetRoutingOk() (*ModionModelRoutingMetadata, bool) {
+	if o == nil || IsNil(o.Routing) {
+		return nil, false
+	}
+	return o.Routing, true
+}
+
+// HasRouting returns a boolean if a field has been set.
+func (o *CreateInferenceProfilePayload) HasRouting() bool {
+	if o != nil && !IsNil(o.Routing) {
+		return true
+	}
+
+	return false
+}
+
+// SetRouting gets a reference to the given ModionModelRoutingMetadata and assigns it to the Routing field.
+func (o *CreateInferenceProfilePayload) SetRouting(v ModionModelRoutingMetadata) {
+	o.Routing = &v
+}
+
 func (o CreateInferenceProfilePayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -323,6 +356,9 @@ func (o CreateInferenceProfilePayload) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.AuditSampleRate) {
 		toSerialize["audit_sample_rate"] = o.AuditSampleRate
+	}
+	if !IsNil(o.Routing) {
+		toSerialize["routing"] = o.Routing
 	}
 	return toSerialize, nil
 }

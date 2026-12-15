@@ -898,11 +898,14 @@ model_model_price_comparison_response.go
 model_model_pricing.go
 model_model_source.go
 model_model_type.go
+model_modion_domain_ceilings.go
+model_modion_effort_cache_regime.go
 model_modion_effort_modulation_config.go
 model_modion_effort_strategy.go
 model_modion_env_config.go
 model_modion_env_entry_config.go
 model_modion_escalation_env_config.go
+model_modion_model_routing_metadata.go
 model_modion_optimization_goal.go
 model_modion_routing_mode.go
 model_modion_routing_tier.go

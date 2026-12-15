@@ -29,7 +29,11 @@ type ModionEnvConfig struct {
 	// Optional backing model (`{environment_id}/{model_id}`) used as the Turn-0 classifier when `scorer` is `llm_v0`. Defaults to the first `fast`-tier entry when omitted.
 	RouterModel *string `json:"router_model,omitempty"`
 	// Timeout in milliseconds for the Turn-0 LLM router call before failing open to `heuristic_v0` (default 4000).
-	RouterTimeoutMs  *int32                        `json:"router_timeout_ms,omitempty"`
+	RouterTimeoutMs *int32 `json:"router_timeout_ms,omitempty"`
+	// Optional explicit reasoning effort sent to `router_model` during Turn-0 and Turn-N classification, overriding built-in model capability heuristics.
+	RouterEffort *ReasoningEffort `json:"router_effort,omitempty"`
+	// Optional explicit max output tokens sent to `router_model` during Turn-0 and Turn-N classification (32–2048).
+	RouterMaxTokens  *int32                        `json:"router_max_tokens,omitempty"`
 	EffortModulation *ModionEffortModulationConfig `json:"effort_modulation,omitempty"`
 	Escalation       *ModionEscalationEnvConfig    `json:"escalation,omitempty"`
 	Verification     *ModionVerifyEnvConfig        `json:"verification,omitempty"`
@@ -308,6 +312,70 @@ func (o *ModionEnvConfig) SetRouterTimeoutMs(v int32) {
 	o.RouterTimeoutMs = &v
 }
 
+// GetRouterEffort returns the RouterEffort field value if set, zero value otherwise.
+func (o *ModionEnvConfig) GetRouterEffort() ReasoningEffort {
+	if o == nil || IsNil(o.RouterEffort) {
+		var ret ReasoningEffort
+		return ret
+	}
+	return *o.RouterEffort
+}
+
+// GetRouterEffortOk returns a tuple with the RouterEffort field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvConfig) GetRouterEffortOk() (*ReasoningEffort, bool) {
+	if o == nil || IsNil(o.RouterEffort) {
+		return nil, false
+	}
+	return o.RouterEffort, true
+}
+
+// HasRouterEffort returns a boolean if a field has been set.
+func (o *ModionEnvConfig) HasRouterEffort() bool {
+	if o != nil && !IsNil(o.RouterEffort) {
+		return true
+	}
+
+	return false
+}
+
+// SetRouterEffort gets a reference to the given ReasoningEffort and assigns it to the RouterEffort field.
+func (o *ModionEnvConfig) SetRouterEffort(v ReasoningEffort) {
+	o.RouterEffort = &v
+}
+
+// GetRouterMaxTokens returns the RouterMaxTokens field value if set, zero value otherwise.
+func (o *ModionEnvConfig) GetRouterMaxTokens() int32 {
+	if o == nil || IsNil(o.RouterMaxTokens) {
+		var ret int32
+		return ret
+	}
+	return *o.RouterMaxTokens
+}
+
+// GetRouterMaxTokensOk returns a tuple with the RouterMaxTokens field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvConfig) GetRouterMaxTokensOk() (*int32, bool) {
+	if o == nil || IsNil(o.RouterMaxTokens) {
+		return nil, false
+	}
+	return o.RouterMaxTokens, true
+}
+
+// HasRouterMaxTokens returns a boolean if a field has been set.
+func (o *ModionEnvConfig) HasRouterMaxTokens() bool {
+	if o != nil && !IsNil(o.RouterMaxTokens) {
+		return true
+	}
+
+	return false
+}
+
+// SetRouterMaxTokens gets a reference to the given int32 and assigns it to the RouterMaxTokens field.
+func (o *ModionEnvConfig) SetRouterMaxTokens(v int32) {
+	o.RouterMaxTokens = &v
+}
+
 // GetEffortModulation returns the EffortModulation field value if set, zero value otherwise.
 func (o *ModionEnvConfig) GetEffortModulation() ModionEffortModulationConfig {
 	if o == nil || IsNil(o.EffortModulation) {
@@ -437,6 +505,12 @@ func (o ModionEnvConfig) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RouterTimeoutMs) {
 		toSerialize["router_timeout_ms"] = o.RouterTimeoutMs
+	}
+	if !IsNil(o.RouterEffort) {
+		toSerialize["router_effort"] = o.RouterEffort
+	}
+	if !IsNil(o.RouterMaxTokens) {
+		toSerialize["router_max_tokens"] = o.RouterMaxTokens
 	}
 	if !IsNil(o.EffortModulation) {
 		toSerialize["effort_modulation"] = o.EffortModulation

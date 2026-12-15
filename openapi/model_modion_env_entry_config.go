@@ -22,7 +22,7 @@ var _ MappedNullable = &ModionEnvEntryConfig{}
 type ModionEnvEntryConfig struct {
 	// Concrete backing model identifier in `{environment_id}/{model_id}` format.
 	Model string `json:"model"`
-	// Optional InferenceProfile ID in the executing project whose model options and effort defaults apply when this candidate is selected.
+	// Optional InferenceProfile ID in the executing project whose model options, effort defaults, and routing metadata apply when this candidate is selected.
 	ProfileId *string            `json:"profile_id,omitempty"`
 	Tier      *ModionRoutingTier `json:"tier,omitempty"`
 	Effort    *ReasoningEffort   `json:"effort,omitempty"`
@@ -35,7 +35,15 @@ type ModionEnvEntryConfig struct {
 	// Optional calibrated task-domain strengths for this candidate (e.g. `doc_research`, `coding`, `legal_security`), overriding org/global domain priors.
 	Strengths []ModionTaskDomain `json:"strengths,omitempty"`
 	// Optional explicit maximum task difficulty (0..1) this candidate handles at parity, overriding org-level Shadow Lab and global benchmark capability ceilings.
-	DifficultyCeiling *float32 `json:"difficulty_ceiling,omitempty"`
+	DifficultyCeiling *float32              `json:"difficulty_ceiling,omitempty"`
+	DomainCeilings    *ModionDomainCeilings `json:"domain_ceilings,omitempty"`
+	// Optional explicit model family identifier used for cross-family verification, overriding built-in model-name heuristics.
+	Family      *string                  `json:"family,omitempty"`
+	CacheRegime *ModionEffortCacheRegime `json:"cache_regime,omitempty"`
+	// Optional explicit override indicating whether switching into a cold effort cache bucket incurs a paid cache-write surcharge.
+	PaidCacheWrite *bool `json:"paid_cache_write,omitempty"`
+	// Optional maximum reasoning effort allowed on normal turns before severe errors or stalls unlock higher effort.
+	MaxNormalEffort *ReasoningEffort `json:"max_normal_effort,omitempty"`
 }
 
 type _ModionEnvEntryConfig ModionEnvEntryConfig
@@ -338,6 +346,166 @@ func (o *ModionEnvEntryConfig) SetDifficultyCeiling(v float32) {
 	o.DifficultyCeiling = &v
 }
 
+// GetDomainCeilings returns the DomainCeilings field value if set, zero value otherwise.
+func (o *ModionEnvEntryConfig) GetDomainCeilings() ModionDomainCeilings {
+	if o == nil || IsNil(o.DomainCeilings) {
+		var ret ModionDomainCeilings
+		return ret
+	}
+	return *o.DomainCeilings
+}
+
+// GetDomainCeilingsOk returns a tuple with the DomainCeilings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvEntryConfig) GetDomainCeilingsOk() (*ModionDomainCeilings, bool) {
+	if o == nil || IsNil(o.DomainCeilings) {
+		return nil, false
+	}
+	return o.DomainCeilings, true
+}
+
+// HasDomainCeilings returns a boolean if a field has been set.
+func (o *ModionEnvEntryConfig) HasDomainCeilings() bool {
+	if o != nil && !IsNil(o.DomainCeilings) {
+		return true
+	}
+
+	return false
+}
+
+// SetDomainCeilings gets a reference to the given ModionDomainCeilings and assigns it to the DomainCeilings field.
+func (o *ModionEnvEntryConfig) SetDomainCeilings(v ModionDomainCeilings) {
+	o.DomainCeilings = &v
+}
+
+// GetFamily returns the Family field value if set, zero value otherwise.
+func (o *ModionEnvEntryConfig) GetFamily() string {
+	if o == nil || IsNil(o.Family) {
+		var ret string
+		return ret
+	}
+	return *o.Family
+}
+
+// GetFamilyOk returns a tuple with the Family field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvEntryConfig) GetFamilyOk() (*string, bool) {
+	if o == nil || IsNil(o.Family) {
+		return nil, false
+	}
+	return o.Family, true
+}
+
+// HasFamily returns a boolean if a field has been set.
+func (o *ModionEnvEntryConfig) HasFamily() bool {
+	if o != nil && !IsNil(o.Family) {
+		return true
+	}
+
+	return false
+}
+
+// SetFamily gets a reference to the given string and assigns it to the Family field.
+func (o *ModionEnvEntryConfig) SetFamily(v string) {
+	o.Family = &v
+}
+
+// GetCacheRegime returns the CacheRegime field value if set, zero value otherwise.
+func (o *ModionEnvEntryConfig) GetCacheRegime() ModionEffortCacheRegime {
+	if o == nil || IsNil(o.CacheRegime) {
+		var ret ModionEffortCacheRegime
+		return ret
+	}
+	return *o.CacheRegime
+}
+
+// GetCacheRegimeOk returns a tuple with the CacheRegime field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvEntryConfig) GetCacheRegimeOk() (*ModionEffortCacheRegime, bool) {
+	if o == nil || IsNil(o.CacheRegime) {
+		return nil, false
+	}
+	return o.CacheRegime, true
+}
+
+// HasCacheRegime returns a boolean if a field has been set.
+func (o *ModionEnvEntryConfig) HasCacheRegime() bool {
+	if o != nil && !IsNil(o.CacheRegime) {
+		return true
+	}
+
+	return false
+}
+
+// SetCacheRegime gets a reference to the given ModionEffortCacheRegime and assigns it to the CacheRegime field.
+func (o *ModionEnvEntryConfig) SetCacheRegime(v ModionEffortCacheRegime) {
+	o.CacheRegime = &v
+}
+
+// GetPaidCacheWrite returns the PaidCacheWrite field value if set, zero value otherwise.
+func (o *ModionEnvEntryConfig) GetPaidCacheWrite() bool {
+	if o == nil || IsNil(o.PaidCacheWrite) {
+		var ret bool
+		return ret
+	}
+	return *o.PaidCacheWrite
+}
+
+// GetPaidCacheWriteOk returns a tuple with the PaidCacheWrite field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvEntryConfig) GetPaidCacheWriteOk() (*bool, bool) {
+	if o == nil || IsNil(o.PaidCacheWrite) {
+		return nil, false
+	}
+	return o.PaidCacheWrite, true
+}
+
+// HasPaidCacheWrite returns a boolean if a field has been set.
+func (o *ModionEnvEntryConfig) HasPaidCacheWrite() bool {
+	if o != nil && !IsNil(o.PaidCacheWrite) {
+		return true
+	}
+
+	return false
+}
+
+// SetPaidCacheWrite gets a reference to the given bool and assigns it to the PaidCacheWrite field.
+func (o *ModionEnvEntryConfig) SetPaidCacheWrite(v bool) {
+	o.PaidCacheWrite = &v
+}
+
+// GetMaxNormalEffort returns the MaxNormalEffort field value if set, zero value otherwise.
+func (o *ModionEnvEntryConfig) GetMaxNormalEffort() ReasoningEffort {
+	if o == nil || IsNil(o.MaxNormalEffort) {
+		var ret ReasoningEffort
+		return ret
+	}
+	return *o.MaxNormalEffort
+}
+
+// GetMaxNormalEffortOk returns a tuple with the MaxNormalEffort field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvEntryConfig) GetMaxNormalEffortOk() (*ReasoningEffort, bool) {
+	if o == nil || IsNil(o.MaxNormalEffort) {
+		return nil, false
+	}
+	return o.MaxNormalEffort, true
+}
+
+// HasMaxNormalEffort returns a boolean if a field has been set.
+func (o *ModionEnvEntryConfig) HasMaxNormalEffort() bool {
+	if o != nil && !IsNil(o.MaxNormalEffort) {
+		return true
+	}
+
+	return false
+}
+
+// SetMaxNormalEffort gets a reference to the given ReasoningEffort and assigns it to the MaxNormalEffort field.
+func (o *ModionEnvEntryConfig) SetMaxNormalEffort(v ReasoningEffort) {
+	o.MaxNormalEffort = &v
+}
+
 func (o ModionEnvEntryConfig) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -372,6 +540,21 @@ func (o ModionEnvEntryConfig) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.DifficultyCeiling) {
 		toSerialize["difficulty_ceiling"] = o.DifficultyCeiling
+	}
+	if !IsNil(o.DomainCeilings) {
+		toSerialize["domain_ceilings"] = o.DomainCeilings
+	}
+	if !IsNil(o.Family) {
+		toSerialize["family"] = o.Family
+	}
+	if !IsNil(o.CacheRegime) {
+		toSerialize["cache_regime"] = o.CacheRegime
+	}
+	if !IsNil(o.PaidCacheWrite) {
+		toSerialize["paid_cache_write"] = o.PaidCacheWrite
+	}
+	if !IsNil(o.MaxNormalEffort) {
+		toSerialize["max_normal_effort"] = o.MaxNormalEffort
 	}
 	return toSerialize, nil
 }

@@ -31,11 +31,12 @@ type InferenceProfileRecord struct {
 	// Minimum confidence a decision answer needs to be used, overriding the interaction's own threshold. Confidence means different things per provider, so set it per profile.
 	DecisionThreshold *float32 `json:"decision_threshold,omitempty"`
 	// With invocation `decide`: the share of runs that also run regular inference, to compare the two after the switch. Absent means none.
-	AuditSampleRate *float32  `json:"audit_sample_rate,omitempty"`
-	Id              string    `json:"id"`
-	Project         string    `json:"project"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
+	AuditSampleRate *float32                    `json:"audit_sample_rate,omitempty"`
+	Routing         *ModionModelRoutingMetadata `json:"routing,omitempty"`
+	Id              string                      `json:"id"`
+	Project         string                      `json:"project"`
+	CreatedAt       time.Time                   `json:"created_at"`
+	UpdatedAt       time.Time                   `json:"updated_at"`
 }
 
 type _InferenceProfileRecord InferenceProfileRecord
@@ -303,6 +304,38 @@ func (o *InferenceProfileRecord) SetAuditSampleRate(v float32) {
 	o.AuditSampleRate = &v
 }
 
+// GetRouting returns the Routing field value if set, zero value otherwise.
+func (o *InferenceProfileRecord) GetRouting() ModionModelRoutingMetadata {
+	if o == nil || IsNil(o.Routing) {
+		var ret ModionModelRoutingMetadata
+		return ret
+	}
+	return *o.Routing
+}
+
+// GetRoutingOk returns a tuple with the Routing field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InferenceProfileRecord) GetRoutingOk() (*ModionModelRoutingMetadata, bool) {
+	if o == nil || IsNil(o.Routing) {
+		return nil, false
+	}
+	return o.Routing, true
+}
+
+// HasRouting returns a boolean if a field has been set.
+func (o *InferenceProfileRecord) HasRouting() bool {
+	if o != nil && !IsNil(o.Routing) {
+		return true
+	}
+
+	return false
+}
+
+// SetRouting gets a reference to the given ModionModelRoutingMetadata and assigns it to the Routing field.
+func (o *InferenceProfileRecord) SetRouting(v ModionModelRoutingMetadata) {
+	o.Routing = &v
+}
+
 // GetId returns the Id field value
 func (o *InferenceProfileRecord) GetId() string {
 	if o == nil {
@@ -428,6 +461,9 @@ func (o InferenceProfileRecord) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.AuditSampleRate) {
 		toSerialize["audit_sample_rate"] = o.AuditSampleRate
+	}
+	if !IsNil(o.Routing) {
+		toSerialize["routing"] = o.Routing
 	}
 	toSerialize["id"] = o.Id
 	toSerialize["project"] = o.Project

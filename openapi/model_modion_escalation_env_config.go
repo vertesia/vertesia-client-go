@@ -29,7 +29,7 @@ type ModionEscalationEnvConfig struct {
 	TargetModel *string `json:"target_model,omitempty"`
 	// Optional reasoning effort pinned after escalating to the target model.
 	TargetEffort *ReasoningEffort `json:"target_effort,omitempty"`
-	// Completed tool turns before escalating an active fast or balanced run (1–50).
+	// Completed tool turns before escalating an active fast or balanced run (0 disables turn-count escalation; 1–50 enables it).
 	EscalateAfterToolTurns *int32 `json:"escalate_after_tool_turns,omitempty"`
 	// Consecutive erroring tool turns required to trigger model escalation (1–10).
 	EscalateOnErrorCount *int32 `json:"escalate_on_error_count,omitempty"`

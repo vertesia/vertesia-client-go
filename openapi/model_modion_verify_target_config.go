@@ -27,6 +27,8 @@ type ModionVerifyTargetConfig struct {
 	Model *string `json:"model,omitempty"`
 	// Optional reasoning effort applied during the verification pass.
 	Effort *ReasoningEffort `json:"effort,omitempty"`
+	// Optional explicit model family identifier for this verifier, overriding built-in model-name heuristics.
+	Family *string `json:"family,omitempty"`
 }
 
 // NewModionVerifyTargetConfig instantiates a new ModionVerifyTargetConfig object
@@ -174,6 +176,38 @@ func (o *ModionVerifyTargetConfig) SetEffort(v ReasoningEffort) {
 	o.Effort = &v
 }
 
+// GetFamily returns the Family field value if set, zero value otherwise.
+func (o *ModionVerifyTargetConfig) GetFamily() string {
+	if o == nil || IsNil(o.Family) {
+		var ret string
+		return ret
+	}
+	return *o.Family
+}
+
+// GetFamilyOk returns a tuple with the Family field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionVerifyTargetConfig) GetFamilyOk() (*string, bool) {
+	if o == nil || IsNil(o.Family) {
+		return nil, false
+	}
+	return o.Family, true
+}
+
+// HasFamily returns a boolean if a field has been set.
+func (o *ModionVerifyTargetConfig) HasFamily() bool {
+	if o != nil && !IsNil(o.Family) {
+		return true
+	}
+
+	return false
+}
+
+// SetFamily gets a reference to the given string and assigns it to the Family field.
+func (o *ModionVerifyTargetConfig) SetFamily(v string) {
+	o.Family = &v
+}
+
 func (o ModionVerifyTargetConfig) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -195,6 +229,9 @@ func (o ModionVerifyTargetConfig) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Effort) {
 		toSerialize["effort"] = o.Effort
+	}
+	if !IsNil(o.Family) {
+		toSerialize["family"] = o.Family
 	}
 	return toSerialize, nil
 }
