@@ -29,7 +29,10 @@ type ModionEnvConfig struct {
 	// Optional backing model (`{environment_id}/{model_id}`) used as the Turn-0 classifier when `scorer` is `llm_v0`. Defaults to the first `fast`-tier entry when omitted.
 	RouterModel *string `json:"router_model,omitempty"`
 	// Timeout in milliseconds for the Turn-0 LLM router call before failing open to `heuristic_v0` (default 4000).
-	RouterTimeoutMs *int32 `json:"router_timeout_ms,omitempty"`
+	RouterTimeoutMs  *int32                        `json:"router_timeout_ms,omitempty"`
+	EffortModulation *ModionEffortModulationConfig `json:"effort_modulation,omitempty"`
+	Escalation       *ModionEscalationEnvConfig    `json:"escalation,omitempty"`
+	Verification     *ModionVerifyEnvConfig        `json:"verification,omitempty"`
 }
 
 // NewModionEnvConfig instantiates a new ModionEnvConfig object
@@ -305,6 +308,102 @@ func (o *ModionEnvConfig) SetRouterTimeoutMs(v int32) {
 	o.RouterTimeoutMs = &v
 }
 
+// GetEffortModulation returns the EffortModulation field value if set, zero value otherwise.
+func (o *ModionEnvConfig) GetEffortModulation() ModionEffortModulationConfig {
+	if o == nil || IsNil(o.EffortModulation) {
+		var ret ModionEffortModulationConfig
+		return ret
+	}
+	return *o.EffortModulation
+}
+
+// GetEffortModulationOk returns a tuple with the EffortModulation field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvConfig) GetEffortModulationOk() (*ModionEffortModulationConfig, bool) {
+	if o == nil || IsNil(o.EffortModulation) {
+		return nil, false
+	}
+	return o.EffortModulation, true
+}
+
+// HasEffortModulation returns a boolean if a field has been set.
+func (o *ModionEnvConfig) HasEffortModulation() bool {
+	if o != nil && !IsNil(o.EffortModulation) {
+		return true
+	}
+
+	return false
+}
+
+// SetEffortModulation gets a reference to the given ModionEffortModulationConfig and assigns it to the EffortModulation field.
+func (o *ModionEnvConfig) SetEffortModulation(v ModionEffortModulationConfig) {
+	o.EffortModulation = &v
+}
+
+// GetEscalation returns the Escalation field value if set, zero value otherwise.
+func (o *ModionEnvConfig) GetEscalation() ModionEscalationEnvConfig {
+	if o == nil || IsNil(o.Escalation) {
+		var ret ModionEscalationEnvConfig
+		return ret
+	}
+	return *o.Escalation
+}
+
+// GetEscalationOk returns a tuple with the Escalation field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvConfig) GetEscalationOk() (*ModionEscalationEnvConfig, bool) {
+	if o == nil || IsNil(o.Escalation) {
+		return nil, false
+	}
+	return o.Escalation, true
+}
+
+// HasEscalation returns a boolean if a field has been set.
+func (o *ModionEnvConfig) HasEscalation() bool {
+	if o != nil && !IsNil(o.Escalation) {
+		return true
+	}
+
+	return false
+}
+
+// SetEscalation gets a reference to the given ModionEscalationEnvConfig and assigns it to the Escalation field.
+func (o *ModionEnvConfig) SetEscalation(v ModionEscalationEnvConfig) {
+	o.Escalation = &v
+}
+
+// GetVerification returns the Verification field value if set, zero value otherwise.
+func (o *ModionEnvConfig) GetVerification() ModionVerifyEnvConfig {
+	if o == nil || IsNil(o.Verification) {
+		var ret ModionVerifyEnvConfig
+		return ret
+	}
+	return *o.Verification
+}
+
+// GetVerificationOk returns a tuple with the Verification field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvConfig) GetVerificationOk() (*ModionVerifyEnvConfig, bool) {
+	if o == nil || IsNil(o.Verification) {
+		return nil, false
+	}
+	return o.Verification, true
+}
+
+// HasVerification returns a boolean if a field has been set.
+func (o *ModionEnvConfig) HasVerification() bool {
+	if o != nil && !IsNil(o.Verification) {
+		return true
+	}
+
+	return false
+}
+
+// SetVerification gets a reference to the given ModionVerifyEnvConfig and assigns it to the Verification field.
+func (o *ModionEnvConfig) SetVerification(v ModionVerifyEnvConfig) {
+	o.Verification = &v
+}
+
 func (o ModionEnvConfig) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -338,6 +437,15 @@ func (o ModionEnvConfig) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RouterTimeoutMs) {
 		toSerialize["router_timeout_ms"] = o.RouterTimeoutMs
+	}
+	if !IsNil(o.EffortModulation) {
+		toSerialize["effort_modulation"] = o.EffortModulation
+	}
+	if !IsNil(o.Escalation) {
+		toSerialize["escalation"] = o.Escalation
+	}
+	if !IsNil(o.Verification) {
+		toSerialize["verification"] = o.Verification
 	}
 	return toSerialize, nil
 }

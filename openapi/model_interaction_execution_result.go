@@ -52,13 +52,15 @@ type InteractionExecutionResult struct {
 	CreatedBy      string      `json:"created_by"`
 	UpdatedBy      string      `json:"updated_by"`
 	// The Vertesia Workflow related to this Interaction Run.  This is only set when the interaction is executed as part of a workflow.
-	Workflow             *ExecutionRunWorkflow      `json:"workflow,omitempty"`
-	Account              string                     `json:"account"`
-	Project              string                     `json:"project"`
-	Interaction          *string                    `json:"interaction,omitempty"`
-	ToolUse              []ToolUse                  `json:"tool_use,omitempty"`
-	Conversation         interface{}                `json:"conversation,omitempty"`
-	Options              *StatelessExecutionOptions `json:"options,omitempty"`
+	Workflow     *ExecutionRunWorkflow      `json:"workflow,omitempty"`
+	Account      string                     `json:"account"`
+	Project      string                     `json:"project"`
+	Interaction  *string                    `json:"interaction,omitempty"`
+	ToolUse      []ToolUse                  `json:"tool_use,omitempty"`
+	Conversation interface{}                `json:"conversation,omitempty"`
+	Options      *StatelessExecutionOptions `json:"options,omitempty"`
+	// Turn-0 routing summary emitted when executed through a `virtual_modion` environment.
+	ModionRouting        *ModionTurn0RoutingSummary `json:"modion_routing,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -1044,6 +1046,38 @@ func (o *InteractionExecutionResult) SetOptions(v StatelessExecutionOptions) {
 	o.Options = &v
 }
 
+// GetModionRouting returns the ModionRouting field value if set, zero value otherwise.
+func (o *InteractionExecutionResult) GetModionRouting() ModionTurn0RoutingSummary {
+	if o == nil || IsNil(o.ModionRouting) {
+		var ret ModionTurn0RoutingSummary
+		return ret
+	}
+	return *o.ModionRouting
+}
+
+// GetModionRoutingOk returns a tuple with the ModionRouting field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InteractionExecutionResult) GetModionRoutingOk() (*ModionTurn0RoutingSummary, bool) {
+	if o == nil || IsNil(o.ModionRouting) {
+		return nil, false
+	}
+	return o.ModionRouting, true
+}
+
+// HasModionRouting returns a boolean if a field has been set.
+func (o *InteractionExecutionResult) HasModionRouting() bool {
+	if o != nil && !IsNil(o.ModionRouting) {
+		return true
+	}
+
+	return false
+}
+
+// SetModionRouting gets a reference to the given ModionTurn0RoutingSummary and assigns it to the ModionRouting field.
+func (o *InteractionExecutionResult) SetModionRouting(v ModionTurn0RoutingSummary) {
+	o.ModionRouting = &v
+}
+
 func (o InteractionExecutionResult) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -1124,6 +1158,9 @@ func (o InteractionExecutionResult) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
+	}
+	if !IsNil(o.ModionRouting) {
+		toSerialize["modion_routing"] = o.ModionRouting
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -1221,6 +1258,7 @@ func (o *InteractionExecutionResult) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "tool_use")
 		delete(additionalProperties, "conversation")
 		delete(additionalProperties, "options")
+		delete(additionalProperties, "modion_routing")
 		o.AdditionalProperties = additionalProperties
 	}
 

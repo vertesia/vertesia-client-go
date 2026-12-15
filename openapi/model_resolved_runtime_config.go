@@ -25,6 +25,8 @@ type ResolvedRuntimeConfig struct {
 	ModelSource      ModelSource               `json:"model_source"`
 	InferenceProfile *InferenceProfileSnapshot `json:"inference_profile,omitempty"`
 	ModelOptions     *ModelOptions             `json:"model_options,omitempty"`
+	// Sanitized Modion environment configuration returned when the resolved environment uses the `virtual_modion` provider.
+	ModionConfig *ModionEnvConfig `json:"modion_config,omitempty"`
 }
 
 type _ResolvedRuntimeConfig ResolvedRuntimeConfig
@@ -192,6 +194,38 @@ func (o *ResolvedRuntimeConfig) SetModelOptions(v ModelOptions) {
 	o.ModelOptions = &v
 }
 
+// GetModionConfig returns the ModionConfig field value if set, zero value otherwise.
+func (o *ResolvedRuntimeConfig) GetModionConfig() ModionEnvConfig {
+	if o == nil || IsNil(o.ModionConfig) {
+		var ret ModionEnvConfig
+		return ret
+	}
+	return *o.ModionConfig
+}
+
+// GetModionConfigOk returns a tuple with the ModionConfig field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResolvedRuntimeConfig) GetModionConfigOk() (*ModionEnvConfig, bool) {
+	if o == nil || IsNil(o.ModionConfig) {
+		return nil, false
+	}
+	return o.ModionConfig, true
+}
+
+// HasModionConfig returns a boolean if a field has been set.
+func (o *ResolvedRuntimeConfig) HasModionConfig() bool {
+	if o != nil && !IsNil(o.ModionConfig) {
+		return true
+	}
+
+	return false
+}
+
+// SetModionConfig gets a reference to the given ModionEnvConfig and assigns it to the ModionConfig field.
+func (o *ResolvedRuntimeConfig) SetModionConfig(v ModionEnvConfig) {
+	o.ModionConfig = &v
+}
+
 func (o ResolvedRuntimeConfig) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -212,6 +246,9 @@ func (o ResolvedRuntimeConfig) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ModelOptions) {
 		toSerialize["model_options"] = o.ModelOptions
+	}
+	if !IsNil(o.ModionConfig) {
+		toSerialize["modion_config"] = o.ModionConfig
 	}
 	return toSerialize, nil
 }

@@ -106,7 +106,9 @@ type ConversationState struct {
 	// For workstreams: the launch ID assigned by the parent workflow. When set, artifacts are stored under agents/{agent_run_id}/workstreams/{launch_id}/ to consolidate all artifacts under the parent agent run.
 	LaunchId *string `json:"launch_id,omitempty"`
 	// The exact app version this run is pinned to, derived from the `@version` on the started interaction ref / the `x-vertesia-app-version` header at start. Persisted on the state so it survives resume, and applied to the activity client (`withAppVersion`) so every app-owned ref the run resolves — interactions, types, processes, tools — targets this version instead of the current/promoted one. Undefined → current/promoted. Resolution-time only; never a stored capability-ref version.
-	AppVersion           *string `json:"app_version,omitempty"`
+	AppVersion *string `json:"app_version,omitempty"`
+	// Turn-0 routing summary captured from a `virtual_modion` conversation start.
+	ModionRouting        *ModionTurn0RoutingSummary `json:"modion_routing,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -1502,6 +1504,38 @@ func (o *ConversationState) SetAppVersion(v string) {
 	o.AppVersion = &v
 }
 
+// GetModionRouting returns the ModionRouting field value if set, zero value otherwise.
+func (o *ConversationState) GetModionRouting() ModionTurn0RoutingSummary {
+	if o == nil || IsNil(o.ModionRouting) {
+		var ret ModionTurn0RoutingSummary
+		return ret
+	}
+	return *o.ModionRouting
+}
+
+// GetModionRoutingOk returns a tuple with the ModionRouting field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversationState) GetModionRoutingOk() (*ModionTurn0RoutingSummary, bool) {
+	if o == nil || IsNil(o.ModionRouting) {
+		return nil, false
+	}
+	return o.ModionRouting, true
+}
+
+// HasModionRouting returns a boolean if a field has been set.
+func (o *ConversationState) HasModionRouting() bool {
+	if o != nil && !IsNil(o.ModionRouting) {
+		return true
+	}
+
+	return false
+}
+
+// SetModionRouting gets a reference to the given ModionTurn0RoutingSummary and assigns it to the ModionRouting field.
+func (o *ConversationState) SetModionRouting(v ModionTurn0RoutingSummary) {
+	o.ModionRouting = &v
+}
+
 func (o ConversationState) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -1634,6 +1668,9 @@ func (o ConversationState) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AppVersion) {
 		toSerialize["app_version"] = o.AppVersion
 	}
+	if !IsNil(o.ModionRouting) {
+		toSerialize["modion_routing"] = o.ModionRouting
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -1732,6 +1769,7 @@ func (o *ConversationState) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "agent_run_id")
 		delete(additionalProperties, "launch_id")
 		delete(additionalProperties, "app_version")
+		delete(additionalProperties, "modion_routing")
 		o.AdditionalProperties = additionalProperties
 	}
 

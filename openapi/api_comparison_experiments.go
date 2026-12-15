@@ -335,7 +335,7 @@ func (r ApiDeleteOrgModelCalibrationRequest) Execute() (*DeleteByIdResult, *http
 /*
 DeleteOrgModelCalibration Reset an org-level Shadow Lab model calibration back to global benchmark priors
 
-**Required permissions:** `interaction:write`
+**Required permissions:** `environment:admin`
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param modelKey
