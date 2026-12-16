@@ -36,7 +36,7 @@ type OidcFederationConnection struct {
 	AllowedProjectIds []string `json:"allowed_project_ids"`
 	// When set, require authentication by one of these account-owned confidential OAuth clients. Omit to allow exchanges without separate client authentication.
 	AllowedClientIds []string `json:"allowed_client_ids,omitempty"`
-	// Optional restriction on delegable Vertesia permissions, excluding account:admin. Omit to use the user’s current permissions. An explicit list further restricts the grant.
+	// Optional restriction on delegable Vertesia permissions. Omit to use the user’s current permissions, without account:admin. An explicit list further restricts the grant, and is the only way to delegate account:admin.
 	AllowedScopes []string `json:"allowed_scopes,omitempty"`
 	// The one app this connection is bound to: exchanged tokens are entitled to this app only, and users who cannot use the app are refused. Absent for a connection that is not bound to an app.
 	AppName                   *string `json:"app_name,omitempty"`
