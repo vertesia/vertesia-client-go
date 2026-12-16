@@ -47,7 +47,7 @@ func (r ApiCreateOidcFederationConnectionRequest) Execute() (*OidcFederationConn
 /*
 CreateOidcFederationConnection Create an OIDC federation connection
 
-Organization administrator sessions require `account:admin`. Repeating the same provisioning policy returns the original connection. GitHub Actions, GitLab.com and Google issuers require a recognized immutable signed tenant or application binding in required_claims, such as repository_id, namespace_id or azp.
+Organization administrator sessions require `account:admin`. An account provisioning credential cannot list `account:admin` in allowed_scopes. Repeating the same provisioning policy returns the original connection. GitHub Actions, GitLab.com and Google issuers require a recognized immutable signed tenant or application binding in required_claims, such as repository_id, namespace_id or azp.
 
 **Required permissions:** `account:admin`
 
