@@ -31,6 +31,7 @@ type ApiAuthorizeRemoteMcpConnectionRequest struct {
 	requiredScope *string
 	refusedTool   *string
 	scopeMode     *string
+	callback      *string
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
@@ -56,6 +57,12 @@ func (r ApiAuthorizeRemoteMcpConnectionRequest) ScopeMode(scopeMode string) ApiA
 	return r
 }
 
+// Use the secondary callback URL configured by the deployment operator.
+func (r ApiAuthorizeRemoteMcpConnectionRequest) Callback(callback string) ApiAuthorizeRemoteMcpConnectionRequest {
+	r.callback = &callback
+	return r
+}
+
 func (r ApiAuthorizeRemoteMcpConnectionRequest) Execute() (*OAuthAuthorizeResponse, *http.Response, error) {
 	return r.ApiService.AuthorizeRemoteMcpConnectionExecute(r)
 }
@@ -63,7 +70,7 @@ func (r ApiAuthorizeRemoteMcpConnectionRequest) Execute() (*OAuthAuthorizeRespon
 /*
 AuthorizeRemoteMcpConnection Authorize a remote MCP connection
 
-Starts the OAuth flow for an OAuth-enabled MCP collection and returns the authorization URL or immediate connected status. After the MCP server refused a tool call with `insufficient_scope`, `required_scope` asks for that scope too, together with the scope already granted and the server's advertised scopes.
+Starts the OAuth flow for an OAuth-enabled MCP collection and returns the authorization URL or immediate connected status. After the MCP server refused a tool call with `insufficient_scope`, `required_scope` asks for that scope too, together with the scope already granted and the server's advertised scopes. Set callback=external to use the secondary URL configured on this deployment.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param appInstallId
@@ -121,6 +128,9 @@ func (a *RemoteMCPConnectionsAPIService) AuthorizeRemoteMcpConnectionExecute(r A
 	}
 	if r.scopeMode != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "scope_mode", r.scopeMode, "form", "")
+	}
+	if r.callback != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "callback", r.callback, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -434,6 +444,156 @@ func (a *RemoteMCPConnectionsAPIService) DisconnectRemoteMcpConnectionExecute(r 
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiExchangeRemoteMcpConnectionCodeRequest struct {
+	ctx                     context.Context
+	ApiService              *RemoteMCPConnectionsAPIService
+	xApiVersion             *string
+	mcpOAuthExchangePayload *McpOAuthExchangePayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiExchangeRemoteMcpConnectionCodeRequest) XApiVersion(xApiVersion string) ApiExchangeRemoteMcpConnectionCodeRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiExchangeRemoteMcpConnectionCodeRequest) McpOAuthExchangePayload(mcpOAuthExchangePayload McpOAuthExchangePayload) ApiExchangeRemoteMcpConnectionCodeRequest {
+	r.mcpOAuthExchangePayload = &mcpOAuthExchangePayload
+	return r
+}
+
+func (r ApiExchangeRemoteMcpConnectionCodeRequest) Execute() (*McpOAuthConnectResponse, *http.Response, error) {
+	return r.ApiService.ExchangeRemoteMcpConnectionCodeExecute(r)
+}
+
+/*
+ExchangeRemoteMcpConnectionCode Exchange a remote MCP authorization code
+
+Exchanges an OAuth authorization code and state for a remote MCP connection. Provider tokens stay server-side.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiExchangeRemoteMcpConnectionCodeRequest
+*/
+func (a *RemoteMCPConnectionsAPIService) ExchangeRemoteMcpConnectionCode(ctx context.Context) ApiExchangeRemoteMcpConnectionCodeRequest {
+	return ApiExchangeRemoteMcpConnectionCodeRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return McpOAuthConnectResponse
+func (a *RemoteMCPConnectionsAPIService) ExchangeRemoteMcpConnectionCodeExecute(r ApiExchangeRemoteMcpConnectionCodeRequest) (*McpOAuthConnectResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *McpOAuthConnectResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "RemoteMCPConnectionsAPIService.ExchangeRemoteMcpConnectionCode")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/remote-mcp-connections/exchange"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.mcpOAuthExchangePayload == nil {
+		return localVarReturnValue, nil, reportError("mcpOAuthExchangePayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.mcpOAuthExchangePayload
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
