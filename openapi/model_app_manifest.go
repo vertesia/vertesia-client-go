@@ -22,6 +22,8 @@ var _ MappedNullable = &AppManifest{}
 type AppManifest struct {
 	// Shared MCP installation parameters available to every collection. Collection-local names must not overlap.
 	Parameters map[string]McpConnectionParameter `json:"parameters,omitempty"`
+	// Other app names this app may access in the session project. The app itself is always included. Tokens retain only names the user can already access. Applies to default installations only; does not grant permissions or membership.
+	AccessibleApps []string `json:"accessible_apps,omitempty"`
 	// Publisher-managed maximum OAuth scopes this app may request. App code and version promotion cannot expand this permission ceiling.
 	OauthScopes []string              `json:"oauth_scopes,omitempty"`
 	OauthClient *AppOAuthClientConfig `json:"oauth_client,omitempty"`
@@ -139,6 +141,38 @@ func (o *AppManifest) HasParameters() bool {
 // SetParameters gets a reference to the given map[string]McpConnectionParameter and assigns it to the Parameters field.
 func (o *AppManifest) SetParameters(v map[string]McpConnectionParameter) {
 	o.Parameters = v
+}
+
+// GetAccessibleApps returns the AccessibleApps field value if set, zero value otherwise.
+func (o *AppManifest) GetAccessibleApps() []string {
+	if o == nil || IsNil(o.AccessibleApps) {
+		var ret []string
+		return ret
+	}
+	return o.AccessibleApps
+}
+
+// GetAccessibleAppsOk returns a tuple with the AccessibleApps field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppManifest) GetAccessibleAppsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AccessibleApps) {
+		return nil, false
+	}
+	return o.AccessibleApps, true
+}
+
+// HasAccessibleApps returns a boolean if a field has been set.
+func (o *AppManifest) HasAccessibleApps() bool {
+	if o != nil && !IsNil(o.AccessibleApps) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccessibleApps gets a reference to the given []string and assigns it to the AccessibleApps field.
+func (o *AppManifest) SetAccessibleApps(v []string) {
+	o.AccessibleApps = v
 }
 
 // GetOauthScopes returns the OauthScopes field value if set, zero value otherwise.
@@ -1101,6 +1135,9 @@ func (o AppManifest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Parameters) {
 		toSerialize["parameters"] = o.Parameters
 	}
+	if !IsNil(o.AccessibleApps) {
+		toSerialize["accessible_apps"] = o.AccessibleApps
+	}
 	if !IsNil(o.OauthScopes) {
 		toSerialize["oauth_scopes"] = o.OauthScopes
 	}
@@ -1237,6 +1274,7 @@ func (o *AppManifest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "parameters")
+		delete(additionalProperties, "accessible_apps")
 		delete(additionalProperties, "oauth_scopes")
 		delete(additionalProperties, "oauth_client")
 		delete(additionalProperties, "edit_revision")
