@@ -39,6 +39,7 @@ const (
 	SUPPORTEDPROVIDERS_VIRTUAL_LB               SupportedProviders = "virtual_lb"
 	SUPPORTEDPROVIDERS_VIRTUAL_MEDIATOR         SupportedProviders = "virtual_mediator"
 	SUPPORTEDPROVIDERS_VIRTUAL_MODION           SupportedProviders = "virtual_modion"
+	SUPPORTEDPROVIDERS_VERTESIA                 SupportedProviders = "vertesia"
 	SUPPORTEDPROVIDERS_TEST                     SupportedProviders = "test"
 	SUPPORTEDPROVIDERS_UNKNOWN_DEFAULT_OPEN_API SupportedProviders = "unknown_default_open_api"
 )
@@ -64,6 +65,7 @@ var AllowedSupportedProvidersEnumValues = []SupportedProviders{
 	"virtual_lb",
 	"virtual_mediator",
 	"virtual_modion",
+	"vertesia",
 	"test",
 	"unknown_default_open_api",
 }
