@@ -20,6 +20,7 @@ import (
 type ProjectIntegrationConfigResponse struct {
 	AskUserWebhookConfiguration *AskUserWebhookConfiguration
 	AwsConfiguration            *AwsConfiguration
+	AzureConfiguration          *AzureConfiguration
 	ExaConfiguration            *ExaConfiguration
 	GithubConfiguration         *GithubConfiguration
 	GladiaConfiguration         *GladiaConfiguration
@@ -43,6 +44,13 @@ func AskUserWebhookConfigurationAsProjectIntegrationConfigResponse(v *AskUserWeb
 func AwsConfigurationAsProjectIntegrationConfigResponse(v *AwsConfiguration) ProjectIntegrationConfigResponse {
 	return ProjectIntegrationConfigResponse{
 		AwsConfiguration: v,
+	}
+}
+
+// AzureConfigurationAsProjectIntegrationConfigResponse is a convenience function that returns AzureConfiguration wrapped in ProjectIntegrationConfigResponse
+func AzureConfigurationAsProjectIntegrationConfigResponse(v *AzureConfiguration) ProjectIntegrationConfigResponse {
+	return ProjectIntegrationConfigResponse{
+		AzureConfiguration: v,
 	}
 }
 
@@ -138,6 +146,16 @@ func (dst *ProjectIntegrationConfigResponse) UnmarshalJSON(data []byte) error {
 		}
 		dst.AwsConfiguration = &value
 		return nil
+	case "azure":
+		var value AzureConfiguration
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.AzureConfiguration = &value
+		return nil
 	case "magic_pdf":
 		var value MagicPdfConfiguration
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -215,6 +233,10 @@ func (src ProjectIntegrationConfigResponse) MarshalJSON() ([]byte, error) {
 		return json.Marshal(&src.AwsConfiguration)
 	}
 
+	if src.AzureConfiguration != nil {
+		return json.Marshal(&src.AzureConfiguration)
+	}
+
 	if src.ExaConfiguration != nil {
 		return json.Marshal(&src.ExaConfiguration)
 	}
@@ -263,6 +285,10 @@ func (obj *ProjectIntegrationConfigResponse) GetActualInstance() interface{} {
 		return obj.AwsConfiguration
 	}
 
+	if obj.AzureConfiguration != nil {
+		return obj.AzureConfiguration
+	}
+
 	if obj.ExaConfiguration != nil {
 		return obj.ExaConfiguration
 	}
@@ -307,6 +333,10 @@ func (obj ProjectIntegrationConfigResponse) GetActualInstanceValue() interface{}
 
 	if obj.AwsConfiguration != nil {
 		return *obj.AwsConfiguration
+	}
+
+	if obj.AzureConfiguration != nil {
+		return *obj.AzureConfiguration
 	}
 
 	if obj.ExaConfiguration != nil {

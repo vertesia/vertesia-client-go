@@ -23,6 +23,7 @@ const (
 	SUPPORTEDINTEGRATIONS_GLADIA                   SupportedIntegrations = "gladia"
 	SUPPORTEDINTEGRATIONS_GITHUB                   SupportedIntegrations = "github"
 	SUPPORTEDINTEGRATIONS_AWS                      SupportedIntegrations = "aws"
+	SUPPORTEDINTEGRATIONS_AZURE                    SupportedIntegrations = "azure"
 	SUPPORTEDINTEGRATIONS_MAGIC_PDF                SupportedIntegrations = "magic_pdf"
 	SUPPORTEDINTEGRATIONS_SERPER                   SupportedIntegrations = "serper"
 	SUPPORTEDINTEGRATIONS_EXA                      SupportedIntegrations = "exa"
@@ -37,6 +38,7 @@ var AllowedSupportedIntegrationsEnumValues = []SupportedIntegrations{
 	"gladia",
 	"github",
 	"aws",
+	"azure",
 	"magic_pdf",
 	"serper",
 	"exa",

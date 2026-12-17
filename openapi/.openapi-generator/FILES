@@ -286,6 +286,7 @@ model_autonomous_run_response.go
 model_available_ai_model.go
 model_aws_configuration.go
 model_azure_block_blob_upload_session.go
+model_azure_configuration.go
 model_azure_foundry_chat_options.go
 model_batch_query_payload.go
 model_batch_query_payload_queries_inner.go
@@ -1270,6 +1271,7 @@ model_supported_embedding_types.go
 model_supported_integrations.go
 model_supported_integrations_ask_user_webhook.go
 model_supported_integrations_aws.go
+model_supported_integrations_azure.go
 model_supported_integrations_exa.go
 model_supported_integrations_github.go
 model_supported_integrations_gladia.go
