@@ -21,6 +21,10 @@ var _ MappedNullable = &McpOAuthConnectResponse{}
 // McpOAuthConnectResponse struct for McpOAuthConnectResponse
 type McpOAuthConnectResponse struct {
 	Success bool `json:"success"`
+	// The app installation the authorization connected, so a caller that kept only the state can tell which connection completed. Absent for an OAuth provider's own authorization flow.
+	AppInstallId *string `json:"app_install_id,omitempty"`
+	// The MCP collection of that installation the authorization connected. Absent when `app_install_id` is.
+	CollectionId *string `json:"collection_id,omitempty"`
 	// After a reconnect that asked for a scope the server had refused a call for: the part of that scope the authorization server did not grant. The account may lack the permission, or an administrator may need to consent to it.
 	MissingScope *string `json:"missing_scope,omitempty"`
 }
@@ -69,6 +73,70 @@ func (o *McpOAuthConnectResponse) SetSuccess(v bool) {
 	o.Success = v
 }
 
+// GetAppInstallId returns the AppInstallId field value if set, zero value otherwise.
+func (o *McpOAuthConnectResponse) GetAppInstallId() string {
+	if o == nil || IsNil(o.AppInstallId) {
+		var ret string
+		return ret
+	}
+	return *o.AppInstallId
+}
+
+// GetAppInstallIdOk returns a tuple with the AppInstallId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *McpOAuthConnectResponse) GetAppInstallIdOk() (*string, bool) {
+	if o == nil || IsNil(o.AppInstallId) {
+		return nil, false
+	}
+	return o.AppInstallId, true
+}
+
+// HasAppInstallId returns a boolean if a field has been set.
+func (o *McpOAuthConnectResponse) HasAppInstallId() bool {
+	if o != nil && !IsNil(o.AppInstallId) {
+		return true
+	}
+
+	return false
+}
+
+// SetAppInstallId gets a reference to the given string and assigns it to the AppInstallId field.
+func (o *McpOAuthConnectResponse) SetAppInstallId(v string) {
+	o.AppInstallId = &v
+}
+
+// GetCollectionId returns the CollectionId field value if set, zero value otherwise.
+func (o *McpOAuthConnectResponse) GetCollectionId() string {
+	if o == nil || IsNil(o.CollectionId) {
+		var ret string
+		return ret
+	}
+	return *o.CollectionId
+}
+
+// GetCollectionIdOk returns a tuple with the CollectionId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *McpOAuthConnectResponse) GetCollectionIdOk() (*string, bool) {
+	if o == nil || IsNil(o.CollectionId) {
+		return nil, false
+	}
+	return o.CollectionId, true
+}
+
+// HasCollectionId returns a boolean if a field has been set.
+func (o *McpOAuthConnectResponse) HasCollectionId() bool {
+	if o != nil && !IsNil(o.CollectionId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCollectionId gets a reference to the given string and assigns it to the CollectionId field.
+func (o *McpOAuthConnectResponse) SetCollectionId(v string) {
+	o.CollectionId = &v
+}
+
 // GetMissingScope returns the MissingScope field value if set, zero value otherwise.
 func (o *McpOAuthConnectResponse) GetMissingScope() string {
 	if o == nil || IsNil(o.MissingScope) {
@@ -112,6 +180,12 @@ func (o McpOAuthConnectResponse) MarshalJSON() ([]byte, error) {
 func (o McpOAuthConnectResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["success"] = o.Success
+	if !IsNil(o.AppInstallId) {
+		toSerialize["app_install_id"] = o.AppInstallId
+	}
+	if !IsNil(o.CollectionId) {
+		toSerialize["collection_id"] = o.CollectionId
+	}
 	if !IsNil(o.MissingScope) {
 		toSerialize["missing_scope"] = o.MissingScope
 	}
