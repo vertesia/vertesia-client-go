@@ -37,6 +37,8 @@ type ModionEnvConfig struct {
 	EffortModulation *ModionEffortModulationConfig `json:"effort_modulation,omitempty"`
 	Escalation       *ModionEscalationEnvConfig    `json:"escalation,omitempty"`
 	Verification     *ModionVerifyEnvConfig        `json:"verification,omitempty"`
+	// When true, spawned sub-agent workstreams route independently via Turn-0 Modion instead of inheriting the parent concrete model.
+	RouteSubagentsTurn0 *bool `json:"route_subagents_turn0,omitempty"`
 }
 
 // NewModionEnvConfig instantiates a new ModionEnvConfig object
@@ -472,6 +474,38 @@ func (o *ModionEnvConfig) SetVerification(v ModionVerifyEnvConfig) {
 	o.Verification = &v
 }
 
+// GetRouteSubagentsTurn0 returns the RouteSubagentsTurn0 field value if set, zero value otherwise.
+func (o *ModionEnvConfig) GetRouteSubagentsTurn0() bool {
+	if o == nil || IsNil(o.RouteSubagentsTurn0) {
+		var ret bool
+		return ret
+	}
+	return *o.RouteSubagentsTurn0
+}
+
+// GetRouteSubagentsTurn0Ok returns a tuple with the RouteSubagentsTurn0 field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModionEnvConfig) GetRouteSubagentsTurn0Ok() (*bool, bool) {
+	if o == nil || IsNil(o.RouteSubagentsTurn0) {
+		return nil, false
+	}
+	return o.RouteSubagentsTurn0, true
+}
+
+// HasRouteSubagentsTurn0 returns a boolean if a field has been set.
+func (o *ModionEnvConfig) HasRouteSubagentsTurn0() bool {
+	if o != nil && !IsNil(o.RouteSubagentsTurn0) {
+		return true
+	}
+
+	return false
+}
+
+// SetRouteSubagentsTurn0 gets a reference to the given bool and assigns it to the RouteSubagentsTurn0 field.
+func (o *ModionEnvConfig) SetRouteSubagentsTurn0(v bool) {
+	o.RouteSubagentsTurn0 = &v
+}
+
 func (o ModionEnvConfig) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -520,6 +554,9 @@ func (o ModionEnvConfig) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Verification) {
 		toSerialize["verification"] = o.Verification
+	}
+	if !IsNil(o.RouteSubagentsTurn0) {
+		toSerialize["route_subagents_turn0"] = o.RouteSubagentsTurn0
 	}
 	return toSerialize, nil
 }
