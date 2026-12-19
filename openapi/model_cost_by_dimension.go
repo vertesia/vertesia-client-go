@@ -20,17 +20,21 @@ var _ MappedNullable = &CostByDimension{}
 
 // CostByDimension struct for CostByDimension
 type CostByDimension struct {
-	Dimension             string                `json:"dimension"`
-	Label                 *string               `json:"label,omitempty"`
-	Provider              *string               `json:"provider,omitempty"`
-	ServiceTier           *string               `json:"service_tier,omitempty"`
-	Cost                  float32               `json:"cost"`
-	InputTokens           float32               `json:"input_tokens"`
-	CachedInputTokens     *float32              `json:"cached_input_tokens,omitempty"`
-	CacheWriteInputTokens *float32              `json:"cache_write_input_tokens,omitempty"`
-	OutputTokens          float32               `json:"output_tokens"`
-	Calls                 float32               `json:"calls"`
-	Periods               []CostTimeSeriesPoint `json:"periods,omitempty"`
+	Dimension             string   `json:"dimension"`
+	Label                 *string  `json:"label,omitempty"`
+	Provider              *string  `json:"provider,omitempty"`
+	ServiceTier           *string  `json:"service_tier,omitempty"`
+	Cost                  float32  `json:"cost"`
+	InputTokens           float32  `json:"input_tokens"`
+	CachedInputTokens     *float32 `json:"cached_input_tokens,omitempty"`
+	CacheWriteInputTokens *float32 `json:"cache_write_input_tokens,omitempty"`
+	OutputTokens          float32  `json:"output_tokens"`
+	Calls                 float32  `json:"calls"`
+	// Per-page inference units (`inference/pages`)
+	Pages *float32 `json:"pages,omitempty"`
+	// Per-run inference units (`inference/runs`)
+	Runs    *float32              `json:"runs,omitempty"`
+	Periods []CostTimeSeriesPoint `json:"periods,omitempty"`
 }
 
 type _CostByDimension CostByDimension
@@ -337,6 +341,70 @@ func (o *CostByDimension) SetCalls(v float32) {
 	o.Calls = v
 }
 
+// GetPages returns the Pages field value if set, zero value otherwise.
+func (o *CostByDimension) GetPages() float32 {
+	if o == nil || IsNil(o.Pages) {
+		var ret float32
+		return ret
+	}
+	return *o.Pages
+}
+
+// GetPagesOk returns a tuple with the Pages field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CostByDimension) GetPagesOk() (*float32, bool) {
+	if o == nil || IsNil(o.Pages) {
+		return nil, false
+	}
+	return o.Pages, true
+}
+
+// HasPages returns a boolean if a field has been set.
+func (o *CostByDimension) HasPages() bool {
+	if o != nil && !IsNil(o.Pages) {
+		return true
+	}
+
+	return false
+}
+
+// SetPages gets a reference to the given float32 and assigns it to the Pages field.
+func (o *CostByDimension) SetPages(v float32) {
+	o.Pages = &v
+}
+
+// GetRuns returns the Runs field value if set, zero value otherwise.
+func (o *CostByDimension) GetRuns() float32 {
+	if o == nil || IsNil(o.Runs) {
+		var ret float32
+		return ret
+	}
+	return *o.Runs
+}
+
+// GetRunsOk returns a tuple with the Runs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CostByDimension) GetRunsOk() (*float32, bool) {
+	if o == nil || IsNil(o.Runs) {
+		return nil, false
+	}
+	return o.Runs, true
+}
+
+// HasRuns returns a boolean if a field has been set.
+func (o *CostByDimension) HasRuns() bool {
+	if o != nil && !IsNil(o.Runs) {
+		return true
+	}
+
+	return false
+}
+
+// SetRuns gets a reference to the given float32 and assigns it to the Runs field.
+func (o *CostByDimension) SetRuns(v float32) {
+	o.Runs = &v
+}
+
 // GetPeriods returns the Periods field value if set, zero value otherwise.
 func (o *CostByDimension) GetPeriods() []CostTimeSeriesPoint {
 	if o == nil || IsNil(o.Periods) {
@@ -399,6 +467,12 @@ func (o CostByDimension) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["output_tokens"] = o.OutputTokens
 	toSerialize["calls"] = o.Calls
+	if !IsNil(o.Pages) {
+		toSerialize["pages"] = o.Pages
+	}
+	if !IsNil(o.Runs) {
+		toSerialize["runs"] = o.Runs
+	}
 	if !IsNil(o.Periods) {
 		toSerialize["periods"] = o.Periods
 	}

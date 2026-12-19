@@ -27,6 +27,10 @@ type CostTimeSeriesPoint struct {
 	CacheWriteInputTokens *float32 `json:"cache_write_input_tokens,omitempty"`
 	OutputTokens          float32  `json:"output_tokens"`
 	Calls                 float32  `json:"calls"`
+	// Per-page inference units (`inference/pages`) in this period
+	Pages *float32 `json:"pages,omitempty"`
+	// Per-run inference units (`inference/runs`) in this period
+	Runs *float32 `json:"runs,omitempty"`
 }
 
 type _CostTimeSeriesPoint CostTimeSeriesPoint
@@ -237,6 +241,70 @@ func (o *CostTimeSeriesPoint) SetCalls(v float32) {
 	o.Calls = v
 }
 
+// GetPages returns the Pages field value if set, zero value otherwise.
+func (o *CostTimeSeriesPoint) GetPages() float32 {
+	if o == nil || IsNil(o.Pages) {
+		var ret float32
+		return ret
+	}
+	return *o.Pages
+}
+
+// GetPagesOk returns a tuple with the Pages field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CostTimeSeriesPoint) GetPagesOk() (*float32, bool) {
+	if o == nil || IsNil(o.Pages) {
+		return nil, false
+	}
+	return o.Pages, true
+}
+
+// HasPages returns a boolean if a field has been set.
+func (o *CostTimeSeriesPoint) HasPages() bool {
+	if o != nil && !IsNil(o.Pages) {
+		return true
+	}
+
+	return false
+}
+
+// SetPages gets a reference to the given float32 and assigns it to the Pages field.
+func (o *CostTimeSeriesPoint) SetPages(v float32) {
+	o.Pages = &v
+}
+
+// GetRuns returns the Runs field value if set, zero value otherwise.
+func (o *CostTimeSeriesPoint) GetRuns() float32 {
+	if o == nil || IsNil(o.Runs) {
+		var ret float32
+		return ret
+	}
+	return *o.Runs
+}
+
+// GetRunsOk returns a tuple with the Runs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CostTimeSeriesPoint) GetRunsOk() (*float32, bool) {
+	if o == nil || IsNil(o.Runs) {
+		return nil, false
+	}
+	return o.Runs, true
+}
+
+// HasRuns returns a boolean if a field has been set.
+func (o *CostTimeSeriesPoint) HasRuns() bool {
+	if o != nil && !IsNil(o.Runs) {
+		return true
+	}
+
+	return false
+}
+
+// SetRuns gets a reference to the given float32 and assigns it to the Runs field.
+func (o *CostTimeSeriesPoint) SetRuns(v float32) {
+	o.Runs = &v
+}
+
 func (o CostTimeSeriesPoint) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -258,6 +326,12 @@ func (o CostTimeSeriesPoint) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["output_tokens"] = o.OutputTokens
 	toSerialize["calls"] = o.Calls
+	if !IsNil(o.Pages) {
+		toSerialize["pages"] = o.Pages
+	}
+	if !IsNil(o.Runs) {
+		toSerialize["runs"] = o.Runs
+	}
 	return toSerialize, nil
 }
 

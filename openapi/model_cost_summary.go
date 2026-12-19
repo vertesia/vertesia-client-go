@@ -27,6 +27,10 @@ type CostSummary struct {
 	TotalOutputTokens          float32  `json:"total_output_tokens"`
 	TotalCalls                 float32  `json:"total_calls"`
 	TotalDurationMs            float32  `json:"total_duration_ms"`
+	// Total per-page inference units (`inference/pages`)
+	TotalPages *float32 `json:"total_pages,omitempty"`
+	// Total per-run inference units (`inference/runs`)
+	TotalRuns *float32 `json:"total_runs,omitempty"`
 }
 
 type _CostSummary CostSummary
@@ -237,6 +241,70 @@ func (o *CostSummary) SetTotalDurationMs(v float32) {
 	o.TotalDurationMs = v
 }
 
+// GetTotalPages returns the TotalPages field value if set, zero value otherwise.
+func (o *CostSummary) GetTotalPages() float32 {
+	if o == nil || IsNil(o.TotalPages) {
+		var ret float32
+		return ret
+	}
+	return *o.TotalPages
+}
+
+// GetTotalPagesOk returns a tuple with the TotalPages field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CostSummary) GetTotalPagesOk() (*float32, bool) {
+	if o == nil || IsNil(o.TotalPages) {
+		return nil, false
+	}
+	return o.TotalPages, true
+}
+
+// HasTotalPages returns a boolean if a field has been set.
+func (o *CostSummary) HasTotalPages() bool {
+	if o != nil && !IsNil(o.TotalPages) {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalPages gets a reference to the given float32 and assigns it to the TotalPages field.
+func (o *CostSummary) SetTotalPages(v float32) {
+	o.TotalPages = &v
+}
+
+// GetTotalRuns returns the TotalRuns field value if set, zero value otherwise.
+func (o *CostSummary) GetTotalRuns() float32 {
+	if o == nil || IsNil(o.TotalRuns) {
+		var ret float32
+		return ret
+	}
+	return *o.TotalRuns
+}
+
+// GetTotalRunsOk returns a tuple with the TotalRuns field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CostSummary) GetTotalRunsOk() (*float32, bool) {
+	if o == nil || IsNil(o.TotalRuns) {
+		return nil, false
+	}
+	return o.TotalRuns, true
+}
+
+// HasTotalRuns returns a boolean if a field has been set.
+func (o *CostSummary) HasTotalRuns() bool {
+	if o != nil && !IsNil(o.TotalRuns) {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalRuns gets a reference to the given float32 and assigns it to the TotalRuns field.
+func (o *CostSummary) SetTotalRuns(v float32) {
+	o.TotalRuns = &v
+}
+
 func (o CostSummary) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -258,6 +326,12 @@ func (o CostSummary) ToMap() (map[string]interface{}, error) {
 	toSerialize["total_output_tokens"] = o.TotalOutputTokens
 	toSerialize["total_calls"] = o.TotalCalls
 	toSerialize["total_duration_ms"] = o.TotalDurationMs
+	if !IsNil(o.TotalPages) {
+		toSerialize["total_pages"] = o.TotalPages
+	}
+	if !IsNil(o.TotalRuns) {
+		toSerialize["total_runs"] = o.TotalRuns
+	}
 	return toSerialize, nil
 }
 
