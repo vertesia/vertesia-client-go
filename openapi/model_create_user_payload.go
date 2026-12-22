@@ -35,6 +35,8 @@ type CreateUserPayload struct {
 	Groups []string `json:"groups,omitempty"`
 	// Federation identities to bind when the user is created, at most one per connection. Repeating the request with identities already bound to the user returns the user.
 	FederationIdentities []IamFederationIdentity `json:"federation_identities,omitempty"`
+	// Role to give the user on the token's project, a built-in role or a custom role (`c:<name>`), in the same request. Available only in regions that enable it. Needs `project:admin` on that project, and the role cannot hold a permission the caller lacks. `groups` and authorization attributes are then refused, an existing user must already be a permanent member of the account, and a different role the user already has on the project is not replaced.
+	ProjectRole          *string `json:"project_role,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -338,6 +340,38 @@ func (o *CreateUserPayload) SetFederationIdentities(v []IamFederationIdentity) {
 	o.FederationIdentities = v
 }
 
+// GetProjectRole returns the ProjectRole field value if set, zero value otherwise.
+func (o *CreateUserPayload) GetProjectRole() string {
+	if o == nil || IsNil(o.ProjectRole) {
+		var ret string
+		return ret
+	}
+	return *o.ProjectRole
+}
+
+// GetProjectRoleOk returns a tuple with the ProjectRole field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateUserPayload) GetProjectRoleOk() (*string, bool) {
+	if o == nil || IsNil(o.ProjectRole) {
+		return nil, false
+	}
+	return o.ProjectRole, true
+}
+
+// HasProjectRole returns a boolean if a field has been set.
+func (o *CreateUserPayload) HasProjectRole() bool {
+	if o != nil && !IsNil(o.ProjectRole) {
+		return true
+	}
+
+	return false
+}
+
+// SetProjectRole gets a reference to the given string and assigns it to the ProjectRole field.
+func (o *CreateUserPayload) SetProjectRole(v string) {
+	o.ProjectRole = &v
+}
+
 func (o CreateUserPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -372,6 +406,9 @@ func (o CreateUserPayload) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.FederationIdentities) {
 		toSerialize["federation_identities"] = o.FederationIdentities
+	}
+	if !IsNil(o.ProjectRole) {
+		toSerialize["project_role"] = o.ProjectRole
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -432,6 +469,7 @@ func (o *CreateUserPayload) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "email")
 		delete(additionalProperties, "groups")
 		delete(additionalProperties, "federation_identities")
+		delete(additionalProperties, "project_role")
 		o.AdditionalProperties = additionalProperties
 	}
 
