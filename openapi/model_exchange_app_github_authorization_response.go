@@ -23,6 +23,8 @@ type ExchangeAppGithubAuthorizationResponse struct {
 	ConnectionId         string                  `json:"connection_id"`
 	Installations        []AppGithubInstallation `json:"installations"`
 	Accounts             []AppGithubAccount      `json:"accounts"`
+	UserConnectionId     *string                 `json:"user_connection_id,omitempty"`
+	GithubLogin          *string                 `json:"github_login,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -120,6 +122,70 @@ func (o *ExchangeAppGithubAuthorizationResponse) SetAccounts(v []AppGithubAccoun
 	o.Accounts = v
 }
 
+// GetUserConnectionId returns the UserConnectionId field value if set, zero value otherwise.
+func (o *ExchangeAppGithubAuthorizationResponse) GetUserConnectionId() string {
+	if o == nil || IsNil(o.UserConnectionId) {
+		var ret string
+		return ret
+	}
+	return *o.UserConnectionId
+}
+
+// GetUserConnectionIdOk returns a tuple with the UserConnectionId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ExchangeAppGithubAuthorizationResponse) GetUserConnectionIdOk() (*string, bool) {
+	if o == nil || IsNil(o.UserConnectionId) {
+		return nil, false
+	}
+	return o.UserConnectionId, true
+}
+
+// HasUserConnectionId returns a boolean if a field has been set.
+func (o *ExchangeAppGithubAuthorizationResponse) HasUserConnectionId() bool {
+	if o != nil && !IsNil(o.UserConnectionId) {
+		return true
+	}
+
+	return false
+}
+
+// SetUserConnectionId gets a reference to the given string and assigns it to the UserConnectionId field.
+func (o *ExchangeAppGithubAuthorizationResponse) SetUserConnectionId(v string) {
+	o.UserConnectionId = &v
+}
+
+// GetGithubLogin returns the GithubLogin field value if set, zero value otherwise.
+func (o *ExchangeAppGithubAuthorizationResponse) GetGithubLogin() string {
+	if o == nil || IsNil(o.GithubLogin) {
+		var ret string
+		return ret
+	}
+	return *o.GithubLogin
+}
+
+// GetGithubLoginOk returns a tuple with the GithubLogin field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ExchangeAppGithubAuthorizationResponse) GetGithubLoginOk() (*string, bool) {
+	if o == nil || IsNil(o.GithubLogin) {
+		return nil, false
+	}
+	return o.GithubLogin, true
+}
+
+// HasGithubLogin returns a boolean if a field has been set.
+func (o *ExchangeAppGithubAuthorizationResponse) HasGithubLogin() bool {
+	if o != nil && !IsNil(o.GithubLogin) {
+		return true
+	}
+
+	return false
+}
+
+// SetGithubLogin gets a reference to the given string and assigns it to the GithubLogin field.
+func (o *ExchangeAppGithubAuthorizationResponse) SetGithubLogin(v string) {
+	o.GithubLogin = &v
+}
+
 func (o ExchangeAppGithubAuthorizationResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -133,6 +199,12 @@ func (o ExchangeAppGithubAuthorizationResponse) ToMap() (map[string]interface{},
 	toSerialize["connection_id"] = o.ConnectionId
 	toSerialize["installations"] = o.Installations
 	toSerialize["accounts"] = o.Accounts
+	if !IsNil(o.UserConnectionId) {
+		toSerialize["user_connection_id"] = o.UserConnectionId
+	}
+	if !IsNil(o.GithubLogin) {
+		toSerialize["github_login"] = o.GithubLogin
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -188,6 +260,8 @@ func (o *ExchangeAppGithubAuthorizationResponse) UnmarshalJSON(data []byte) (err
 		delete(additionalProperties, "connection_id")
 		delete(additionalProperties, "installations")
 		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "user_connection_id")
+		delete(additionalProperties, "github_login")
 		o.AdditionalProperties = additionalProperties
 	}
 

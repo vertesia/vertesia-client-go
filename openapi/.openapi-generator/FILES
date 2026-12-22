@@ -164,12 +164,14 @@ model_app_git_source_provider.go
 model_app_github_account.go
 model_app_github_branch_state.go
 model_app_github_configuration.go
+model_app_github_connection_status.go
 model_app_github_installation.go
 model_app_github_repository.go
 model_app_github_repository_creation.go
 model_app_github_repository_list.go
 model_app_github_repository_setup.go
 model_app_github_source_token.go
+model_app_github_user_connection.go
 model_app_inspection_capability_report.go
 model_app_inspection_issue.go
 model_app_inspection_result.go
@@ -1136,6 +1138,7 @@ model_search_evidence_response.go
 model_search_evidence_response_unavailable_inner.go
 model_secret_kind.go
 model_secret_record.go
+model_select_app_github_connection_request.go
 model_semantic_column_type.go
 model_semantic_condition_mode.go
 model_semantic_condition_on_error.go

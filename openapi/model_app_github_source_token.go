@@ -21,9 +21,9 @@ var _ MappedNullable = &AppGithubSourceToken{}
 
 // AppGithubSourceToken struct for AppGithubSourceToken
 type AppGithubSourceToken struct {
-	// Secret GitHub installation token. Do not log or cache it.
+	// Secret repository-scoped GitHub App user token with contents:write and metadata:read permissions. Do not log or cache it.
 	Token string `json:"token"`
-	// Expiry supplied by GitHub, normally one hour after issuance.
+	// Expiry of the scoped credential supplied by GitHub. Use this timestamp when renewing.
 	ExpiresAt time.Time `json:"expires_at"`
 	// Verified owner/name repository bound to the target app.
 	Repository string `json:"repository"`
