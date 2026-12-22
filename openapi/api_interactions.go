@@ -5794,7 +5794,7 @@ ResolveInteraction Resolve an interaction
 
 Resolves an interaction by ID or endpoint name, including optional `@version` or `@tag` suffixes, and returns the environment and model that execution would use.
 
-**Required permissions:** `interaction:read`
+**Required permissions:** Any of `interaction:read`, `interaction:execute`
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param nameOrId
