@@ -4154,6 +4154,8 @@ type ApiStreamAgentRunRequest struct {
 	since       *float32
 	skipHistory *bool
 	sinceSeq    *int32
+	endAfter    *float32
+	endAfterSeq *int32
 }
 
 func (r ApiStreamAgentRunRequest) Since(since float32) ApiStreamAgentRunRequest {
@@ -4169,6 +4171,18 @@ func (r ApiStreamAgentRunRequest) SkipHistory(skipHistory bool) ApiStreamAgentRu
 // Resume after this &#x60;seq&#x60;: stored messages with a &#x60;seq&#x60; at or below it are not streamed again. Messages without a &#x60;seq&#x60; are still filtered by &#x60;since&#x60;.
 func (r ApiStreamAgentRunRequest) SinceSeq(sinceSeq int32) ApiStreamAgentRunRequest {
 	r.sinceSeq = &sinceSeq
+	return r
+}
+
+// The newest message timestamp the client already delivered, when it resumes with an overlap (&#x60;since&#x60; before it). A COMPLETE or TERMINATED message at or before it is still streamed, but does not end the stream: it belongs to what the client had already read, such as the previous attempt of a restarted run. Within that millisecond, &#x60;end_after_seq&#x60; tells a message stored after it.
+func (r ApiStreamAgentRunRequest) EndAfter(endAfter float32) ApiStreamAgentRunRequest {
+	r.endAfter = &endAfter
+	return r
+}
+
+// The highest &#x60;seq&#x60; the client delivered in the &#x60;end_after&#x60; millisecond. A terminal message of that millisecond with a higher &#x60;seq&#x60; was stored after what the client read, and ends the stream. Without it, no terminal message of that millisecond ends the stream.
+func (r ApiStreamAgentRunRequest) EndAfterSeq(endAfterSeq int32) ApiStreamAgentRunRequest {
+	r.endAfterSeq = &endAfterSeq
 	return r
 }
 
@@ -4226,6 +4240,12 @@ func (a *AgentRunsAPIService) StreamAgentRunExecute(r ApiStreamAgentRunRequest) 
 	}
 	if r.sinceSeq != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "since_seq", r.sinceSeq, "form", "")
+	}
+	if r.endAfter != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "end_after", r.endAfter, "form", "")
+	}
+	if r.endAfterSeq != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "end_after_seq", r.endAfterSeq, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
