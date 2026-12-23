@@ -19,8 +19,10 @@ var _ MappedNullable = &SyncContentSourcePayload{}
 
 // SyncContentSourcePayload struct for SyncContentSourcePayload
 type SyncContentSourcePayload struct {
-	// List the whole folder again and delete the documents of files that no longer exist, instead of reading only the changes.
+	// List the whole folder again and delete the documents of files that no longer exist, instead of reading only the changes. Bucket sources list everything on every round, so it changes nothing for them.
 	Full *bool `json:"full,omitempty"`
+	// Bucket sources only: import only these keys and folders, relative to the source prefix. A path that ends with `/` is a folder and everything under it; any other path is one file. Only the documents of files under these paths are deleted when their file is gone. Answers 400 for other sources.
+	Paths []string `json:"paths,omitempty"`
 }
 
 // NewSyncContentSourcePayload instantiates a new SyncContentSourcePayload object
@@ -72,6 +74,38 @@ func (o *SyncContentSourcePayload) SetFull(v bool) {
 	o.Full = &v
 }
 
+// GetPaths returns the Paths field value if set, zero value otherwise.
+func (o *SyncContentSourcePayload) GetPaths() []string {
+	if o == nil || IsNil(o.Paths) {
+		var ret []string
+		return ret
+	}
+	return o.Paths
+}
+
+// GetPathsOk returns a tuple with the Paths field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SyncContentSourcePayload) GetPathsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Paths) {
+		return nil, false
+	}
+	return o.Paths, true
+}
+
+// HasPaths returns a boolean if a field has been set.
+func (o *SyncContentSourcePayload) HasPaths() bool {
+	if o != nil && !IsNil(o.Paths) {
+		return true
+	}
+
+	return false
+}
+
+// SetPaths gets a reference to the given []string and assigns it to the Paths field.
+func (o *SyncContentSourcePayload) SetPaths(v []string) {
+	o.Paths = v
+}
+
 func (o SyncContentSourcePayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -84,6 +118,9 @@ func (o SyncContentSourcePayload) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Full) {
 		toSerialize["full"] = o.Full
+	}
+	if !IsNil(o.Paths) {
+		toSerialize["paths"] = o.Paths
 	}
 	return toSerialize, nil
 }

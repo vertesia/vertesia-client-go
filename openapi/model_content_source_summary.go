@@ -31,7 +31,7 @@ type ContentSourceSummary struct {
 	SiteUrl *string `json:"site_url,omitempty"`
 	// SharePoint only: the document library name.
 	LibraryName *string `json:"library_name,omitempty"`
-	// The folder synced: relative to the library root for SharePoint (empty for the whole library), the folder path below All Files for Box.
+	// The folder synced: relative to the library root for SharePoint (empty for the whole library), the folder path below All Files for Box, the key prefix for a bucket (empty for the whole bucket).
 	FolderPath string                    `json:"folder_path"`
 	Sync       ContentSourceSyncSettings `json:"sync"`
 	// `waiting` between syncs, `running` during one, `stopped` when its credentials were refused or the source is being deleted.

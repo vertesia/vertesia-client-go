@@ -16,14 +16,24 @@ import (
 	"gopkg.in/validator.v2"
 )
 
-// ExternalContentSource - A folder of an external content system whose files are synced into the project without copies.
+// ExternalContentSource - A folder of an external content system, or a prefix of a bucket, whose files are indexed in the project without copies.
 type ExternalContentSource struct {
+	AzureBlobContentSource   *AzureBlobContentSource
 	BoxContentSource         *BoxContentSource
+	GcsContentSource         *GcsContentSource
 	GoogleDriveContentSource *GoogleDriveContentSource
+	S3ContentSource          *S3ContentSource
 	SharePointContentSource  *SharePointContentSource
 	// Raw holds a variant this client version does not know, as the server sent it.
 	// It is nil for known variants, and MarshalJSON writes it back unchanged.
 	Raw json.RawMessage `json:"-"`
+}
+
+// AzureBlobContentSourceAsExternalContentSource is a convenience function that returns AzureBlobContentSource wrapped in ExternalContentSource
+func AzureBlobContentSourceAsExternalContentSource(v *AzureBlobContentSource) ExternalContentSource {
+	return ExternalContentSource{
+		AzureBlobContentSource: v,
+	}
 }
 
 // BoxContentSourceAsExternalContentSource is a convenience function that returns BoxContentSource wrapped in ExternalContentSource
@@ -33,10 +43,24 @@ func BoxContentSourceAsExternalContentSource(v *BoxContentSource) ExternalConten
 	}
 }
 
+// GcsContentSourceAsExternalContentSource is a convenience function that returns GcsContentSource wrapped in ExternalContentSource
+func GcsContentSourceAsExternalContentSource(v *GcsContentSource) ExternalContentSource {
+	return ExternalContentSource{
+		GcsContentSource: v,
+	}
+}
+
 // GoogleDriveContentSourceAsExternalContentSource is a convenience function that returns GoogleDriveContentSource wrapped in ExternalContentSource
 func GoogleDriveContentSourceAsExternalContentSource(v *GoogleDriveContentSource) ExternalContentSource {
 	return ExternalContentSource{
 		GoogleDriveContentSource: v,
+	}
+}
+
+// S3ContentSourceAsExternalContentSource is a convenience function that returns S3ContentSource wrapped in ExternalContentSource
+func S3ContentSourceAsExternalContentSource(v *S3ContentSource) ExternalContentSource {
+	return ExternalContentSource{
+		S3ContentSource: v,
 	}
 }
 
@@ -90,6 +114,36 @@ func (dst *ExternalContentSource) UnmarshalJSON(data []byte) error {
 		}
 		dst.GoogleDriveContentSource = &value
 		return nil
+	case "s3":
+		var value S3ContentSource
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.S3ContentSource = &value
+		return nil
+	case "gcs":
+		var value GcsContentSource
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.GcsContentSource = &value
+		return nil
+	case "azure-blob":
+		var value AzureBlobContentSource
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.AzureBlobContentSource = &value
+		return nil
 	default:
 		// A variant added after this client was generated: keep it as the server sent it.
 		dst.Raw = append(json.RawMessage(nil), data...)
@@ -99,12 +153,24 @@ func (dst *ExternalContentSource) UnmarshalJSON(data []byte) error {
 
 // Marshal data from the first non-nil pointers in the struct to JSON
 func (src ExternalContentSource) MarshalJSON() ([]byte, error) {
+	if src.AzureBlobContentSource != nil {
+		return json.Marshal(&src.AzureBlobContentSource)
+	}
+
 	if src.BoxContentSource != nil {
 		return json.Marshal(&src.BoxContentSource)
 	}
 
+	if src.GcsContentSource != nil {
+		return json.Marshal(&src.GcsContentSource)
+	}
+
 	if src.GoogleDriveContentSource != nil {
 		return json.Marshal(&src.GoogleDriveContentSource)
+	}
+
+	if src.S3ContentSource != nil {
+		return json.Marshal(&src.S3ContentSource)
 	}
 
 	if src.SharePointContentSource != nil {
@@ -123,12 +189,24 @@ func (obj *ExternalContentSource) GetActualInstance() interface{} {
 	if obj == nil {
 		return nil
 	}
+	if obj.AzureBlobContentSource != nil {
+		return obj.AzureBlobContentSource
+	}
+
 	if obj.BoxContentSource != nil {
 		return obj.BoxContentSource
 	}
 
+	if obj.GcsContentSource != nil {
+		return obj.GcsContentSource
+	}
+
 	if obj.GoogleDriveContentSource != nil {
 		return obj.GoogleDriveContentSource
+	}
+
+	if obj.S3ContentSource != nil {
+		return obj.S3ContentSource
 	}
 
 	if obj.SharePointContentSource != nil {
@@ -145,12 +223,24 @@ func (obj *ExternalContentSource) GetActualInstance() interface{} {
 
 // Get the actual instance value
 func (obj ExternalContentSource) GetActualInstanceValue() interface{} {
+	if obj.AzureBlobContentSource != nil {
+		return *obj.AzureBlobContentSource
+	}
+
 	if obj.BoxContentSource != nil {
 		return *obj.BoxContentSource
 	}
 
+	if obj.GcsContentSource != nil {
+		return *obj.GcsContentSource
+	}
+
 	if obj.GoogleDriveContentSource != nil {
 		return *obj.GoogleDriveContentSource
+	}
+
+	if obj.S3ContentSource != nil {
+		return *obj.S3ContentSource
 	}
 
 	if obj.SharePointContentSource != nil {

@@ -18,12 +18,22 @@ import (
 
 // CreateContentSourcePayload - Registers a content source. The server checks the folder with the system before saving, answers 409 when the name is already used in the project. Nothing is imported until a sync is requested.
 type CreateContentSourcePayload struct {
+	CreateAzureBlobContentSourcePayload   *CreateAzureBlobContentSourcePayload
 	CreateBoxContentSourcePayload         *CreateBoxContentSourcePayload
+	CreateGcsContentSourcePayload         *CreateGcsContentSourcePayload
 	CreateGoogleDriveContentSourcePayload *CreateGoogleDriveContentSourcePayload
+	CreateS3ContentSourcePayload          *CreateS3ContentSourcePayload
 	CreateSharePointContentSourcePayload  *CreateSharePointContentSourcePayload
 	// Raw holds a variant this client version does not know, as the server sent it.
 	// It is nil for known variants, and MarshalJSON writes it back unchanged.
 	Raw json.RawMessage `json:"-"`
+}
+
+// CreateAzureBlobContentSourcePayloadAsCreateContentSourcePayload is a convenience function that returns CreateAzureBlobContentSourcePayload wrapped in CreateContentSourcePayload
+func CreateAzureBlobContentSourcePayloadAsCreateContentSourcePayload(v *CreateAzureBlobContentSourcePayload) CreateContentSourcePayload {
+	return CreateContentSourcePayload{
+		CreateAzureBlobContentSourcePayload: v,
+	}
 }
 
 // CreateBoxContentSourcePayloadAsCreateContentSourcePayload is a convenience function that returns CreateBoxContentSourcePayload wrapped in CreateContentSourcePayload
@@ -33,10 +43,24 @@ func CreateBoxContentSourcePayloadAsCreateContentSourcePayload(v *CreateBoxConte
 	}
 }
 
+// CreateGcsContentSourcePayloadAsCreateContentSourcePayload is a convenience function that returns CreateGcsContentSourcePayload wrapped in CreateContentSourcePayload
+func CreateGcsContentSourcePayloadAsCreateContentSourcePayload(v *CreateGcsContentSourcePayload) CreateContentSourcePayload {
+	return CreateContentSourcePayload{
+		CreateGcsContentSourcePayload: v,
+	}
+}
+
 // CreateGoogleDriveContentSourcePayloadAsCreateContentSourcePayload is a convenience function that returns CreateGoogleDriveContentSourcePayload wrapped in CreateContentSourcePayload
 func CreateGoogleDriveContentSourcePayloadAsCreateContentSourcePayload(v *CreateGoogleDriveContentSourcePayload) CreateContentSourcePayload {
 	return CreateContentSourcePayload{
 		CreateGoogleDriveContentSourcePayload: v,
+	}
+}
+
+// CreateS3ContentSourcePayloadAsCreateContentSourcePayload is a convenience function that returns CreateS3ContentSourcePayload wrapped in CreateContentSourcePayload
+func CreateS3ContentSourcePayloadAsCreateContentSourcePayload(v *CreateS3ContentSourcePayload) CreateContentSourcePayload {
+	return CreateContentSourcePayload{
+		CreateS3ContentSourcePayload: v,
 	}
 }
 
@@ -90,6 +114,36 @@ func (dst *CreateContentSourcePayload) UnmarshalJSON(data []byte) error {
 		}
 		dst.CreateGoogleDriveContentSourcePayload = &value
 		return nil
+	case "s3":
+		var value CreateS3ContentSourcePayload
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.CreateS3ContentSourcePayload = &value
+		return nil
+	case "gcs":
+		var value CreateGcsContentSourcePayload
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.CreateGcsContentSourcePayload = &value
+		return nil
+	case "azure-blob":
+		var value CreateAzureBlobContentSourcePayload
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.CreateAzureBlobContentSourcePayload = &value
+		return nil
 	default:
 		// A variant added after this client was generated: keep it as the server sent it.
 		dst.Raw = append(json.RawMessage(nil), data...)
@@ -99,12 +153,24 @@ func (dst *CreateContentSourcePayload) UnmarshalJSON(data []byte) error {
 
 // Marshal data from the first non-nil pointers in the struct to JSON
 func (src CreateContentSourcePayload) MarshalJSON() ([]byte, error) {
+	if src.CreateAzureBlobContentSourcePayload != nil {
+		return json.Marshal(&src.CreateAzureBlobContentSourcePayload)
+	}
+
 	if src.CreateBoxContentSourcePayload != nil {
 		return json.Marshal(&src.CreateBoxContentSourcePayload)
 	}
 
+	if src.CreateGcsContentSourcePayload != nil {
+		return json.Marshal(&src.CreateGcsContentSourcePayload)
+	}
+
 	if src.CreateGoogleDriveContentSourcePayload != nil {
 		return json.Marshal(&src.CreateGoogleDriveContentSourcePayload)
+	}
+
+	if src.CreateS3ContentSourcePayload != nil {
+		return json.Marshal(&src.CreateS3ContentSourcePayload)
 	}
 
 	if src.CreateSharePointContentSourcePayload != nil {
@@ -123,12 +189,24 @@ func (obj *CreateContentSourcePayload) GetActualInstance() interface{} {
 	if obj == nil {
 		return nil
 	}
+	if obj.CreateAzureBlobContentSourcePayload != nil {
+		return obj.CreateAzureBlobContentSourcePayload
+	}
+
 	if obj.CreateBoxContentSourcePayload != nil {
 		return obj.CreateBoxContentSourcePayload
 	}
 
+	if obj.CreateGcsContentSourcePayload != nil {
+		return obj.CreateGcsContentSourcePayload
+	}
+
 	if obj.CreateGoogleDriveContentSourcePayload != nil {
 		return obj.CreateGoogleDriveContentSourcePayload
+	}
+
+	if obj.CreateS3ContentSourcePayload != nil {
+		return obj.CreateS3ContentSourcePayload
 	}
 
 	if obj.CreateSharePointContentSourcePayload != nil {
@@ -145,12 +223,24 @@ func (obj *CreateContentSourcePayload) GetActualInstance() interface{} {
 
 // Get the actual instance value
 func (obj CreateContentSourcePayload) GetActualInstanceValue() interface{} {
+	if obj.CreateAzureBlobContentSourcePayload != nil {
+		return *obj.CreateAzureBlobContentSourcePayload
+	}
+
 	if obj.CreateBoxContentSourcePayload != nil {
 		return *obj.CreateBoxContentSourcePayload
 	}
 
+	if obj.CreateGcsContentSourcePayload != nil {
+		return *obj.CreateGcsContentSourcePayload
+	}
+
 	if obj.CreateGoogleDriveContentSourcePayload != nil {
 		return *obj.CreateGoogleDriveContentSourcePayload
+	}
+
+	if obj.CreateS3ContentSourcePayload != nil {
+		return *obj.CreateS3ContentSourcePayload
 	}
 
 	if obj.CreateSharePointContentSourcePayload != nil {

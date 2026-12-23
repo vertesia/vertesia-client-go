@@ -290,6 +290,7 @@ model_auth_token_response.go
 model_autonomous_run_response.go
 model_available_ai_model.go
 model_aws_configuration.go
+model_azure_blob_content_source.go
 model_azure_block_blob_upload_session.go
 model_azure_configuration.go
 model_azure_foundry_chat_options.go
@@ -424,6 +425,8 @@ model_content_source_column.go
 model_content_source_column_type.go
 model_content_source_content_type.go
 model_content_source_content_type_count.go
+model_content_source_credentials.go
+model_content_source_federation.go
 model_content_source_file_download.go
 model_content_source_folder.go
 model_content_source_folders_discovery.go
@@ -488,6 +491,7 @@ model_create_api_key_payload.go
 model_create_app_repo_branch_request.go
 model_create_app_version_launch_request.go
 model_create_app_version_launch_response.go
+model_create_azure_blob_content_source_payload.go
 model_create_box_content_source_payload.go
 model_create_collection_payload.go
 model_create_comparison_experiment_payload.go
@@ -503,6 +507,7 @@ model_create_email_route_request.go
 model_create_email_route_response.go
 model_create_event_ingest_channel_payload.go
 model_create_event_subscription_payload.go
+model_create_gcs_content_source_payload.go
 model_create_google_drive_content_source_payload.go
 model_create_inference_profile_payload.go
 model_create_o_auth_client_payload.go
@@ -512,6 +517,7 @@ model_create_process_run_by_id_payload.go
 model_create_process_run_with_definition_payload.go
 model_create_process_test_suite_payload.go
 model_create_run_payload.go
+model_create_s3_content_source_payload.go
 model_create_secret_request.go
 model_create_share_point_content_source_payload.go
 model_create_snapshot_payload.go
@@ -591,11 +597,15 @@ model_delete_count_result.go
 model_delete_file_result.go
 model_delete_operation_result.go
 model_delete_secret_response.go
+model_discover_azure_blob_folders_payload.go
+model_discover_bucket_folders_payload.go
 model_discover_content_source_file_payload.go
 model_discover_content_source_folders_payload.go
 model_discover_content_source_sample_payload.go
 model_discover_content_source_schema_payload.go
 model_discover_content_source_site_payload.go
+model_discover_gcs_folders_payload.go
+model_discover_s3_folders_payload.go
 model_doc_analyze_run_status_response.go
 model_doc_analyzer_progress.go
 model_doc_analyzer_progress_status.go
@@ -732,6 +742,7 @@ model_forward_email_request.go
 model_forward_email_request_attachments_inner.go
 model_forward_email_request_email.go
 model_forward_email_response.go
+model_gcs_content_source.go
 model_gcs_resumable_upload_session.go
 model_generate_test_data_payload.go
 model_generation_run_metadata.go
@@ -1181,6 +1192,7 @@ model_run_search_query.go
 model_run_source.go
 model_run_source_types.go
 model_run_type.go
+model_s3_content_source.go
 model_s3_multipart_upload_session.go
 model_schema_ref.go
 model_score_aggregation_types.go

@@ -20,6 +20,7 @@ var _ MappedNullable = &UpdateContentSourcePayload{}
 // UpdateContentSourcePayload Changes the name, description, sync settings or sample, and, before the first sync, the root and folder to sync. Saving sync settings also hands the sync your credentials, which restarts a sync stopped because its previous credentials were refused.
 type UpdateContentSourcePayload struct {
 	Selection   *GoogleDriveSelection      `json:"selection,omitempty"`
+	Credentials *ContentSourceCredentials  `json:"credentials,omitempty"`
 	Name        *string                    `json:"name,omitempty"`
 	Description *string                    `json:"description,omitempty"`
 	Sync        *ContentSourceSyncSettings `json:"sync,omitempty"`
@@ -83,6 +84,38 @@ func (o *UpdateContentSourcePayload) HasSelection() bool {
 // SetSelection gets a reference to the given GoogleDriveSelection and assigns it to the Selection field.
 func (o *UpdateContentSourcePayload) SetSelection(v GoogleDriveSelection) {
 	o.Selection = &v
+}
+
+// GetCredentials returns the Credentials field value if set, zero value otherwise.
+func (o *UpdateContentSourcePayload) GetCredentials() ContentSourceCredentials {
+	if o == nil || IsNil(o.Credentials) {
+		var ret ContentSourceCredentials
+		return ret
+	}
+	return *o.Credentials
+}
+
+// GetCredentialsOk returns a tuple with the Credentials field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateContentSourcePayload) GetCredentialsOk() (*ContentSourceCredentials, bool) {
+	if o == nil || IsNil(o.Credentials) {
+		return nil, false
+	}
+	return o.Credentials, true
+}
+
+// HasCredentials returns a boolean if a field has been set.
+func (o *UpdateContentSourcePayload) HasCredentials() bool {
+	if o != nil && !IsNil(o.Credentials) {
+		return true
+	}
+
+	return false
+}
+
+// SetCredentials gets a reference to the given ContentSourceCredentials and assigns it to the Credentials field.
+func (o *UpdateContentSourcePayload) SetCredentials(v ContentSourceCredentials) {
+	o.Credentials = &v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -396,6 +429,9 @@ func (o UpdateContentSourcePayload) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Selection) {
 		toSerialize["selection"] = o.Selection
+	}
+	if !IsNil(o.Credentials) {
+		toSerialize["credentials"] = o.Credentials
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name

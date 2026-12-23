@@ -197,7 +197,7 @@ func (r ApiCreateContentSourceRequest) Execute() (*ExternalContentSource, *http.
 /*
 CreateContentSource Register a content source
 
-Checks the folder with its system (SharePoint or Box) through the OAuth provider, registers the source with its schedule on hold. Nothing is imported until a sync is asked for (`POST .../sync`): the first one imports the whole folder, and the schedule runs from then on. Answers 400 when the system refuses the configuration, 409 when the name is taken, and 503 with `Retry-After` when the system is throttling or unavailable.
+Checks the folder with its system (SharePoint or Box) through the OAuth provider, or lists one key of a bucket source’s prefix with its federated identity, then registers the source with its schedule on hold. Nothing is imported until a sync is asked for (`POST .../sync`): the first one imports the whole folder, and the schedule runs from then on (a bucket source has one only while scheduled sync is on; otherwise it imports on request only). Answers 400 when the system refuses the configuration, 409 when the name is taken, and 503 with `Retry-After` when the system is throttling or unavailable.
 
 **Required permissions:** Any of `content_source:manage`, `project:settings_write`
 
@@ -554,6 +554,156 @@ func (a *ContentSourcesAPIService) DisconnectGoogleDriveReaderExecute(r ApiDisco
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiDiscoverContentSourceBucketFoldersRequest struct {
+	ctx                          context.Context
+	ApiService                   *ContentSourcesAPIService
+	xApiVersion                  *string
+	discoverBucketFoldersPayload *DiscoverBucketFoldersPayload
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiDiscoverContentSourceBucketFoldersRequest) XApiVersion(xApiVersion string) ApiDiscoverContentSourceBucketFoldersRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiDiscoverContentSourceBucketFoldersRequest) DiscoverBucketFoldersPayload(discoverBucketFoldersPayload DiscoverBucketFoldersPayload) ApiDiscoverContentSourceBucketFoldersRequest {
+	r.discoverBucketFoldersPayload = &discoverBucketFoldersPayload
+	return r
+}
+
+func (r ApiDiscoverContentSourceBucketFoldersRequest) Execute() (*ContentSourceFoldersDiscovery, *http.Response, error) {
+	return r.ApiService.DiscoverContentSourceBucketFoldersExecute(r)
+}
+
+/*
+DiscoverContentSourceBucketFolders List the folders under a prefix of a bucket
+
+**Required permissions:** Any of `content_source:manage`, `project:settings_write`
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiDiscoverContentSourceBucketFoldersRequest
+*/
+func (a *ContentSourcesAPIService) DiscoverContentSourceBucketFolders(ctx context.Context) ApiDiscoverContentSourceBucketFoldersRequest {
+	return ApiDiscoverContentSourceBucketFoldersRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ContentSourceFoldersDiscovery
+func (a *ContentSourcesAPIService) DiscoverContentSourceBucketFoldersExecute(r ApiDiscoverContentSourceBucketFoldersRequest) (*ContentSourceFoldersDiscovery, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ContentSourceFoldersDiscovery
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ContentSourcesAPIService.DiscoverContentSourceBucketFolders")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/content-sources/discover/bucket-folders"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.discoverBucketFoldersPayload == nil {
+		return localVarReturnValue, nil, reportError("discoverBucketFoldersPayload is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.discoverBucketFoldersPayload
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -1429,6 +1579,158 @@ func (a *ContentSourcesAPIService) GetContentSourceExecute(r ApiGetContentSource
 		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
 	}
 
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetContentSourceFederationRequest struct {
+	ctx         context.Context
+	ApiService  *ContentSourcesAPIService
+	type_       *string
+	xApiVersion *string
+}
+
+// The bucket provider to set up.
+func (r ApiGetContentSourceFederationRequest) Type_(type_ string) ApiGetContentSourceFederationRequest {
+	r.type_ = &type_
+	return r
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiGetContentSourceFederationRequest) XApiVersion(xApiVersion string) ApiGetContentSourceFederationRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiGetContentSourceFederationRequest) Execute() (*ContentSourceFederation, *http.Response, error) {
+	return r.ApiService.GetContentSourceFederationExecute(r)
+}
+
+/*
+GetContentSourceFederation Read what a bucket must trust
+
+Returns the issuer, subject and, where Vertesia fixes it, the audience of the tokens this project’s bucket sources of a type are read with. The customer’s AWS role, Google workload identity provider or Microsoft Entra federated credential trusts them; no secret is exchanged.
+
+**Required permissions:** Any of `content_source:manage`, `project:settings_write`
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetContentSourceFederationRequest
+*/
+func (a *ContentSourcesAPIService) GetContentSourceFederation(ctx context.Context) ApiGetContentSourceFederationRequest {
+	return ApiGetContentSourceFederationRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ContentSourceFederation
+func (a *ContentSourcesAPIService) GetContentSourceFederationExecute(r ApiGetContentSourceFederationRequest) (*ContentSourceFederation, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ContentSourceFederation
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ContentSourcesAPIService.GetContentSourceFederation")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/content-sources/federation"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.type_ == nil {
+		return localVarReturnValue, nil, reportError("type_ is required and must be specified")
+	}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -3180,7 +3482,7 @@ func (r ApiSyncContentSourceRequest) Execute() (*ContentSourceStatus, *http.Resp
 /*
 SyncContentSource Sync a content source now
 
-Starts a sync round without waiting for the schedule: an update round that reads the changes, or, with `full`, an import that lists the whole folder and deletes the documents of files that no longer exist. A source that never synced imports its whole folder, and its schedule runs from then on. Also hands the sync your credentials, which restarts a sync stopped because its credentials were refused.
+Starts a sync round without waiting for the schedule: an update round that reads the changes, or, with `full`, an import that lists the whole folder and deletes the documents of files that no longer exist. A source that never synced imports its whole folder, and its schedule runs from then on. A bucket source may name `paths` (keys, and folders ending with `/`, relative to its prefix) for an import of those only; every request to a bucket source is an import, `full` or not. Also hands the sync your credentials, which restarts a sync stopped because its credentials were refused.
 
 **Required permissions:** Any of `content_source:manage`, `project:settings_write`
 
@@ -3333,7 +3635,7 @@ func (r ApiUpdateContentSourceRequest) Execute() (*ExternalContentSource, *http.
 /*
 UpdateContentSource Update a content source
 
-Changes the name, description, sync settings or sample, and, before the first sync, the library and folder to sync (409 afterwards). Saving sync settings also hands the sync your credentials, which restarts a sync stopped because its previous credentials were refused. Changing `sample_percent` or `sample_item_ids` makes the next sync an import; giving both in one request answers 400.
+Changes the name, description, sync settings or sample, and, before the first sync, the library and folder to sync (409 afterwards). Saving sync settings also hands the sync your credentials, which restarts a sync stopped because its previous credentials were refused. Changing `sample_percent` or `sample_item_ids` makes the next sync an import; giving both in one request answers 400. The bucket and prefix of a bucket source never change: create another source.
 
 **Required permissions:** Any of `content_source:manage`, `project:settings_write`
 
