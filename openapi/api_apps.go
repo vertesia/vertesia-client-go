@@ -490,7 +490,7 @@ func (r ApiCreateAppGithubSourceTokenRequest) Execute() (*AppGithubSourceToken, 
 /*
 CreateAppGithubSourceToken Issue temporary GitHub source credentials for an app
 
-Requires app:manage in the app development project. Interactive users and their agents are checked against live target-project grants, regardless of the selected project. Other credentials remain project-bound. Delegated OAuth clients cannot receive source credentials. Returns a repository-scoped GitHub installation token with contents:write and metadata:read. Tokens normally expire after one hour; call again to reauthorize and issue a new token. There is no refresh token. Keep the response out of logs and agent transcripts.
+Requires app:manage in the app development project. Interactive users and their agents are checked against live target-project grants, regardless of the selected project. Other credentials remain project-bound. Delegated OAuth clients cannot receive source credentials. Returns a derived GitHub App user token restricted to the recorded repository, with contents:write and metadata:read, after checking the initiating user’s repository write access. The original user grant stays on the server. No deployment, administration, or workflow-file write permissions are included. Call again after expires_at; refresh credentials stay on the server. Keep tokens out of logs and agent transcripts.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id
@@ -1670,11 +1670,155 @@ func (a *AppsAPIService) DeleteMcpCollectionApiKeyExecute(r ApiDeleteMcpCollecti
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiDisconnectAppGithubConnectionRequest struct {
+	ctx         context.Context
+	ApiService  *AppsAPIService
+	id          string
+	xApiVersion *string
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiDisconnectAppGithubConnectionRequest) XApiVersion(xApiVersion string) ApiDisconnectAppGithubConnectionRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiDisconnectAppGithubConnectionRequest) Execute() (*AppGithubConnectionStatus, *http.Response, error) {
+	return r.ApiService.DisconnectAppGithubConnectionExecute(r)
+}
+
+/*
+DisconnectAppGithubConnection Remove the selected GitHub authorization for the current user in this project
+
+Requires an interactive user session and live app:manage permission in the app’s development project, which may differ from the selected project. Also disconnects other apps using this same authorization in this project. Does not revoke GitHub App installation.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id
+	@return ApiDisconnectAppGithubConnectionRequest
+*/
+func (a *AppsAPIService) DisconnectAppGithubConnection(ctx context.Context, id string) ApiDisconnectAppGithubConnectionRequest {
+	return ApiDisconnectAppGithubConnectionRequest{
+		ApiService: a,
+		ctx:        ctx,
+		id:         id,
+	}
+}
+
+// Execute executes the request
+//
+//	@return AppGithubConnectionStatus
+func (a *AppsAPIService) DisconnectAppGithubConnectionExecute(r ApiDisconnectAppGithubConnectionRequest) (*AppGithubConnectionStatus, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodDelete
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *AppGithubConnectionStatus
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AppsAPIService.DisconnectAppGithubConnection")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/apps/{id}/github-connection"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiExchangeAppGithubAuthorizationRequest struct {
 	ctx                                   context.Context
 	ApiService                            *AppsAPIService
 	xApiVersion                           *string
 	exchangeAppGithubAuthorizationRequest *ExchangeAppGithubAuthorizationRequest
+	appId                                 *string
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
@@ -1688,6 +1832,12 @@ func (r ApiExchangeAppGithubAuthorizationRequest) ExchangeAppGithubAuthorization
 	return r
 }
 
+// Existing app ID or name. Authorizes and stores the connection in its development project; omitted when creating a new app in the selected project.
+func (r ApiExchangeAppGithubAuthorizationRequest) AppId(appId string) ApiExchangeAppGithubAuthorizationRequest {
+	r.appId = &appId
+	return r
+}
+
 func (r ApiExchangeAppGithubAuthorizationRequest) Execute() (*ExchangeAppGithubAuthorizationResponse, *http.Response, error) {
 	return r.ApiService.ExchangeAppGithubAuthorizationExecute(r)
 }
@@ -1695,7 +1845,7 @@ func (r ApiExchangeAppGithubAuthorizationRequest) Execute() (*ExchangeAppGithubA
 /*
 ExchangeAppGithubAuthorization Verify GitHub App installations visible to the current user
 
-**Required permissions:** `app:manage`
+Rechecks live app:manage in the authorization project. Pass the same app_id used to start authorization; the OAuth state must match this user, account and project.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiExchangeAppGithubAuthorizationRequest
@@ -1742,6 +1892,9 @@ func (a *AppsAPIService) ExchangeAppGithubAuthorizationExecute(r ApiExchangeAppG
 		return localVarReturnValue, nil, reportError("exchangeAppGithubAuthorizationRequest is required and must be specified")
 	}
 
+	if r.appId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "app_id", r.appId, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
 
@@ -2170,6 +2323,149 @@ func (a *AppsAPIService) GetAppGithubConfigurationExecute(r ApiGetAppGithubConfi
 	}
 
 	localVarPath := localBasePath + "/apps/source-providers/github"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetAppGithubConnectionRequest struct {
+	ctx         context.Context
+	ApiService  *AppsAPIService
+	id          string
+	xApiVersion *string
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiGetAppGithubConnectionRequest) XApiVersion(xApiVersion string) ApiGetAppGithubConnectionRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiGetAppGithubConnectionRequest) Execute() (*AppGithubConnectionStatus, *http.Response, error) {
+	return r.ApiService.GetAppGithubConnectionExecute(r)
+}
+
+/*
+GetAppGithubConnection Check the current user’s GitHub connection and repository access
+
+Requires an interactive user session and live app:manage permission in the app’s development project, which may differ from the selected project.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id
+	@return ApiGetAppGithubConnectionRequest
+*/
+func (a *AppsAPIService) GetAppGithubConnection(ctx context.Context, id string) ApiGetAppGithubConnectionRequest {
+	return ApiGetAppGithubConnectionRequest{
+		ApiService: a,
+		ctx:        ctx,
+		id:         id,
+	}
+}
+
+// Execute executes the request
+//
+//	@return AppGithubConnectionStatus
+func (a *AppsAPIService) GetAppGithubConnectionExecute(r ApiGetAppGithubConnectionRequest) (*AppGithubConnectionStatus, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *AppGithubConnectionStatus
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AppsAPIService.GetAppGithubConnection")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/apps/{id}/github-connection"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -7256,6 +7552,160 @@ func (a *AppsAPIService) RemoveAppVersionAliasExecute(r ApiRemoveAppVersionAlias
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiSelectAppGithubConnectionRequest struct {
+	ctx                              context.Context
+	ApiService                       *AppsAPIService
+	id                               string
+	xApiVersion                      *string
+	selectAppGithubConnectionRequest *SelectAppGithubConnectionRequest
+}
+
+// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
+func (r ApiSelectAppGithubConnectionRequest) XApiVersion(xApiVersion string) ApiSelectAppGithubConnectionRequest {
+	r.xApiVersion = &xApiVersion
+	return r
+}
+
+func (r ApiSelectAppGithubConnectionRequest) SelectAppGithubConnectionRequest(selectAppGithubConnectionRequest SelectAppGithubConnectionRequest) ApiSelectAppGithubConnectionRequest {
+	r.selectAppGithubConnectionRequest = &selectAppGithubConnectionRequest
+	return r
+}
+
+func (r ApiSelectAppGithubConnectionRequest) Execute() (*AppGithubConnectionStatus, *http.Response, error) {
+	return r.ApiService.SelectAppGithubConnectionExecute(r)
+}
+
+/*
+SelectAppGithubConnection Choose the current user’s GitHub account for this app
+
+Requires an interactive user session and live app:manage permission in the app’s development project, which may differ from the selected project.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id
+	@return ApiSelectAppGithubConnectionRequest
+*/
+func (a *AppsAPIService) SelectAppGithubConnection(ctx context.Context, id string) ApiSelectAppGithubConnectionRequest {
+	return ApiSelectAppGithubConnectionRequest{
+		ApiService: a,
+		ctx:        ctx,
+		id:         id,
+	}
+}
+
+// Execute executes the request
+//
+//	@return AppGithubConnectionStatus
+func (a *AppsAPIService) SelectAppGithubConnectionExecute(r ApiSelectAppGithubConnectionRequest) (*AppGithubConnectionStatus, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPut
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *AppGithubConnectionStatus
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AppsAPIService.SelectAppGithubConnection")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/apps/{id}/github-connection"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xApiVersion == nil {
+		version := a.client.cfg.DefaultHeader["x-api-version"]
+		if version == "" {
+			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
+		}
+		r.xApiVersion = &version
+	}
+	if strlen(*r.xApiVersion) < 1 {
+		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
+	}
+	if r.selectAppGithubConnectionRequest == nil {
+		return localVarReturnValue, nil, reportError("selectAppGithubConnectionRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
+	// body params
+	localVarPostBody = r.selectAppGithubConnectionRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiSetAppVanityNameRequest struct {
 	ctx                     context.Context
 	ApiService              *AppsAPIService
@@ -8051,11 +8501,18 @@ type ApiStartAppGithubAuthorizationRequest struct {
 	ctx         context.Context
 	ApiService  *AppsAPIService
 	xApiVersion *string
+	appId       *string
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
 func (r ApiStartAppGithubAuthorizationRequest) XApiVersion(xApiVersion string) ApiStartAppGithubAuthorizationRequest {
 	r.xApiVersion = &xApiVersion
+	return r
+}
+
+// Existing app ID or name. Authorizes and stores the connection in its development project; omitted when creating a new app in the selected project.
+func (r ApiStartAppGithubAuthorizationRequest) AppId(appId string) ApiStartAppGithubAuthorizationRequest {
+	r.appId = &appId
 	return r
 }
 
@@ -8066,7 +8523,7 @@ func (r ApiStartAppGithubAuthorizationRequest) Execute() (*StartAppGithubAuthori
 /*
 StartAppGithubAuthorization Start GitHub authorization for an App Builder source
 
-**Required permissions:** `app:manage`
+Requires an interactive user session and live app:manage permission in the target app’s development project, or the selected project when app_id is omitted.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiStartAppGithubAuthorizationRequest
@@ -8110,6 +8567,9 @@ func (a *AppsAPIService) StartAppGithubAuthorizationExecute(r ApiStartAppGithubA
 		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
 	}
 
+	if r.appId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "app_id", r.appId, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
