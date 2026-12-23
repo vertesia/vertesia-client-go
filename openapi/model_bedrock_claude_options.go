@@ -25,7 +25,7 @@ type BedrockClaudeOptions struct {
 	TopP         *float32 `json:"top_p,omitempty"`
 	StopSequence []string `json:"stop_sequence,omitempty"`
 	TopK         *float32 `json:"top_k,omitempty"`
-	// Thinking mode override. Sonnet 5.5 supports between_tools at low, medium, or high effort. It omits display and budget fields; keep effort fixed during the conversation. When unset, existing model-specific thinking behavior is preserved.
+	// Thinking mode override. Only Sonnet 5.5 supports between_tools, at low, medium, or high effort. It omits display and budget fields; keep effort fixed during the conversation. When unset, existing model-specific thinking behavior is preserved.
 	ThinkingMode         *string  `json:"thinking_mode,omitempty"`
 	ThinkingBudgetTokens *float32 `json:"thinking_budget_tokens,omitempty"`
 	IncludeThoughts      *bool    `json:"include_thoughts,omitempty"`
