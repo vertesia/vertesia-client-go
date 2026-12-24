@@ -20,7 +20,11 @@ var _ MappedNullable = &FileListResponse{}
 
 // FileListResponse struct for FileListResponse
 type FileListResponse struct {
+	// Deprecated: use items, which gives each path with its version. Kept for older clients.
+	// Deprecated
 	Files []string `json:"files"`
+	// The listed files, each with its version. An older server omits it; read files then.
+	Items []FileListItem `json:"items,omitempty"`
 }
 
 type _FileListResponse FileListResponse
@@ -44,6 +48,7 @@ func NewFileListResponseWithDefaults() *FileListResponse {
 }
 
 // GetFiles returns the Files field value
+// Deprecated
 func (o *FileListResponse) GetFiles() []string {
 	if o == nil {
 		var ret []string
@@ -55,6 +60,7 @@ func (o *FileListResponse) GetFiles() []string {
 
 // GetFilesOk returns a tuple with the Files field value
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *FileListResponse) GetFilesOk() ([]string, bool) {
 	if o == nil {
 		return nil, false
@@ -63,8 +69,41 @@ func (o *FileListResponse) GetFilesOk() ([]string, bool) {
 }
 
 // SetFiles sets field value
+// Deprecated
 func (o *FileListResponse) SetFiles(v []string) {
 	o.Files = v
+}
+
+// GetItems returns the Items field value if set, zero value otherwise.
+func (o *FileListResponse) GetItems() []FileListItem {
+	if o == nil || IsNil(o.Items) {
+		var ret []FileListItem
+		return ret
+	}
+	return o.Items
+}
+
+// GetItemsOk returns a tuple with the Items field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FileListResponse) GetItemsOk() ([]FileListItem, bool) {
+	if o == nil || IsNil(o.Items) {
+		return nil, false
+	}
+	return o.Items, true
+}
+
+// HasItems returns a boolean if a field has been set.
+func (o *FileListResponse) HasItems() bool {
+	if o != nil && !IsNil(o.Items) {
+		return true
+	}
+
+	return false
+}
+
+// SetItems gets a reference to the given []FileListItem and assigns it to the Items field.
+func (o *FileListResponse) SetItems(v []FileListItem) {
+	o.Items = v
 }
 
 func (o FileListResponse) MarshalJSON() ([]byte, error) {
@@ -78,6 +117,9 @@ func (o FileListResponse) MarshalJSON() ([]byte, error) {
 func (o FileListResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["files"] = o.Files
+	if !IsNil(o.Items) {
+		toSerialize["items"] = o.Items
+	}
 	return toSerialize, nil
 }
 

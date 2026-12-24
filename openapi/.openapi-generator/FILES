@@ -733,6 +733,7 @@ model_extraction_validation_error.go
 model_facet_spec.go
 model_fetch_a2_a_agent_card_payload.go
 model_file_bucket_response.go
+model_file_list_item.go
 model_file_list_response.go
 model_file_metadata_response.go
 model_file_metadata_update_result.go
