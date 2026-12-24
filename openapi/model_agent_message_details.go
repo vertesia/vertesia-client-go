@@ -46,14 +46,16 @@ type AgentMessageDetails struct {
 	Files       []AgentMessageDetailsFilesInner `json:"files,omitempty"`
 	Plan        []PlanTask                      `json:"plan,omitempty"`
 	// Deep-linkable references to resources a tool created/updated/deleted (see AgentResourceReference).
-	Resources            []AgentResourceReference `json:"resources,omitempty"`
-	StreamingId          *string                  `json:"streaming_id,omitempty"`
-	StreamingIdScope     *string                  `json:"streaming_id_scope,omitempty"`
-	ChunkIndex           *float32                 `json:"chunk_index,omitempty"`
-	IsFinal              *bool                    `json:"is_final,omitempty"`
-	Optimistic           *bool                    `json:"_optimistic,omitempty"`
-	MessageId            *string                  `json:"_messageId,omitempty"`
-	DeliveryStatus       *string                  `json:"_deliveryStatus,omitempty"`
+	Resources        []AgentResourceReference `json:"resources,omitempty"`
+	StreamingId      *string                  `json:"streaming_id,omitempty"`
+	StreamingIdScope *string                  `json:"streaming_id_scope,omitempty"`
+	ChunkIndex       *float32                 `json:"chunk_index,omitempty"`
+	IsFinal          *bool                    `json:"is_final,omitempty"`
+	// True on the last chunk of an attempt that failed: drop every chunk received with this streaming_id.
+	IsDiscarded          *bool   `json:"is_discarded,omitempty"`
+	Optimistic           *bool   `json:"_optimistic,omitempty"`
+	MessageId            *string `json:"_messageId,omitempty"`
+	DeliveryStatus       *string `json:"_deliveryStatus,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -1037,6 +1039,38 @@ func (o *AgentMessageDetails) SetIsFinal(v bool) {
 	o.IsFinal = &v
 }
 
+// GetIsDiscarded returns the IsDiscarded field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetIsDiscarded() bool {
+	if o == nil || IsNil(o.IsDiscarded) {
+		var ret bool
+		return ret
+	}
+	return *o.IsDiscarded
+}
+
+// GetIsDiscardedOk returns a tuple with the IsDiscarded field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetIsDiscardedOk() (*bool, bool) {
+	if o == nil || IsNil(o.IsDiscarded) {
+		return nil, false
+	}
+	return o.IsDiscarded, true
+}
+
+// HasIsDiscarded returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasIsDiscarded() bool {
+	if o != nil && !IsNil(o.IsDiscarded) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsDiscarded gets a reference to the given bool and assigns it to the IsDiscarded field.
+func (o *AgentMessageDetails) SetIsDiscarded(v bool) {
+	o.IsDiscarded = &v
+}
+
 // GetOptimistic returns the Optimistic field value if set, zero value otherwise.
 func (o *AgentMessageDetails) GetOptimistic() bool {
 	if o == nil || IsNil(o.Optimistic) {
@@ -1233,6 +1267,9 @@ func (o AgentMessageDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsFinal) {
 		toSerialize["is_final"] = o.IsFinal
 	}
+	if !IsNil(o.IsDiscarded) {
+		toSerialize["is_discarded"] = o.IsDiscarded
+	}
 	if !IsNil(o.Optimistic) {
 		toSerialize["_optimistic"] = o.Optimistic
 	}
@@ -1294,6 +1331,7 @@ func (o *AgentMessageDetails) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "streaming_id_scope")
 		delete(additionalProperties, "chunk_index")
 		delete(additionalProperties, "is_final")
+		delete(additionalProperties, "is_discarded")
 		delete(additionalProperties, "_optimistic")
 		delete(additionalProperties, "_messageId")
 		delete(additionalProperties, "_deliveryStatus")
