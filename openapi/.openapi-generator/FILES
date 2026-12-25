@@ -1202,6 +1202,8 @@ model_search_diversity.go
 model_search_evidence_payload.go
 model_search_evidence_response.go
 model_search_evidence_response_unavailable_inner.go
+model_search_match_location.go
+model_search_match_location_type.go
 model_secret_kind.go
 model_secret_record.go
 model_select_app_github_connection_request.go

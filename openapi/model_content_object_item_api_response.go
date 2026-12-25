@@ -35,20 +35,22 @@ type ContentObjectItemApiResponse struct {
 	// ISO timestamp of when the object was created
 	CreatedAt string `json:"created_at"`
 	// ISO timestamp of when the object was last updated
-	UpdatedAt            string                                          `json:"updated_at"`
-	Parent               *string                                         `json:"parent,omitempty"`
-	Location             string                                          `json:"location"`
-	Status               ContentObjectStatus                             `json:"status"`
-	Type                 *ContentObjectTypeRef                           `json:"type,omitempty"`
-	Content              *ContentSource                                  `json:"content,omitempty"`
-	ExternalId           *string                                         `json:"external_id,omitempty"`
-	Properties           map[string]interface{}                          `json:"properties"`
-	Metadata             map[string]interface{}                          `json:"metadata,omitempty"`
-	Tokens               *ContentObjectApiResponseTokens                 `json:"tokens,omitempty"`
-	Revision             ContentObjectApiRevision                        `json:"revision"`
-	IsDeleted            *bool                                           `json:"is_deleted,omitempty"`
-	IsLocked             *bool                                           `json:"is_locked,omitempty"`
-	Score                *float32                                        `json:"score,omitempty"`
+	UpdatedAt  string                          `json:"updated_at"`
+	Parent     *string                         `json:"parent,omitempty"`
+	Location   string                          `json:"location"`
+	Status     ContentObjectStatus             `json:"status"`
+	Type       *ContentObjectTypeRef           `json:"type,omitempty"`
+	Content    *ContentSource                  `json:"content,omitempty"`
+	ExternalId *string                         `json:"external_id,omitempty"`
+	Properties map[string]interface{}          `json:"properties"`
+	Metadata   map[string]interface{}          `json:"metadata,omitempty"`
+	Tokens     *ContentObjectApiResponseTokens `json:"tokens,omitempty"`
+	Revision   ContentObjectApiRevision        `json:"revision"`
+	IsDeleted  *bool                           `json:"is_deleted,omitempty"`
+	IsLocked   *bool                           `json:"is_locked,omitempty"`
+	Score      *float32                        `json:"score,omitempty"`
+	// Optional location pointers (page, section, sheet, or timecode) where semantic sequence search matched, ordered by relevance. Never contains text snippets.
+	MatchedLocations     []SearchMatchLocation                           `json:"matched_locations,omitempty"`
 	UserPermissions      *ContentObjectUserPermissions                   `json:"user_permissions,omitempty"`
 	SearchTypeResult     []ContentObjectApiResponseSearchTypeResultInner `json:"searchTypeResult,omitempty"`
 	Text                 *string                                         `json:"text,omitempty"`
@@ -688,6 +690,38 @@ func (o *ContentObjectItemApiResponse) SetScore(v float32) {
 	o.Score = &v
 }
 
+// GetMatchedLocations returns the MatchedLocations field value if set, zero value otherwise.
+func (o *ContentObjectItemApiResponse) GetMatchedLocations() []SearchMatchLocation {
+	if o == nil || IsNil(o.MatchedLocations) {
+		var ret []SearchMatchLocation
+		return ret
+	}
+	return o.MatchedLocations
+}
+
+// GetMatchedLocationsOk returns a tuple with the MatchedLocations field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentObjectItemApiResponse) GetMatchedLocationsOk() ([]SearchMatchLocation, bool) {
+	if o == nil || IsNil(o.MatchedLocations) {
+		return nil, false
+	}
+	return o.MatchedLocations, true
+}
+
+// HasMatchedLocations returns a boolean if a field has been set.
+func (o *ContentObjectItemApiResponse) HasMatchedLocations() bool {
+	if o != nil && !IsNil(o.MatchedLocations) {
+		return true
+	}
+
+	return false
+}
+
+// SetMatchedLocations gets a reference to the given []SearchMatchLocation and assigns it to the MatchedLocations field.
+func (o *ContentObjectItemApiResponse) SetMatchedLocations(v []SearchMatchLocation) {
+	o.MatchedLocations = v
+}
+
 // GetUserPermissions returns the UserPermissions field value if set, zero value otherwise.
 func (o *ContentObjectItemApiResponse) GetUserPermissions() ContentObjectUserPermissions {
 	if o == nil || IsNil(o.UserPermissions) {
@@ -1201,6 +1235,9 @@ func (o ContentObjectItemApiResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Score) {
 		toSerialize["score"] = o.Score
 	}
+	if !IsNil(o.MatchedLocations) {
+		toSerialize["matched_locations"] = o.MatchedLocations
+	}
 	if !IsNil(o.UserPermissions) {
 		toSerialize["user_permissions"] = o.UserPermissions
 	}
@@ -1323,6 +1360,7 @@ func (o *ContentObjectItemApiResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "is_deleted")
 		delete(additionalProperties, "is_locked")
 		delete(additionalProperties, "score")
+		delete(additionalProperties, "matched_locations")
 		delete(additionalProperties, "user_permissions")
 		delete(additionalProperties, "searchTypeResult")
 		delete(additionalProperties, "text")

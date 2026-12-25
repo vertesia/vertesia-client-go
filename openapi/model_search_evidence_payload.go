@@ -26,6 +26,8 @@ type SearchEvidencePayload struct {
 	ObjectIds []string `json:"object_ids"`
 	// Number of blocks to return, best first. Default 20.
 	Limit *int32 `json:"limit,omitempty"`
+	// Optional 1-based page numbers to focus on (for example from search matched_locations). Omit to search all pages.
+	Pages []int32 `json:"pages,omitempty"`
 }
 
 type _SearchEvidencePayload SearchEvidencePayload
@@ -129,6 +131,38 @@ func (o *SearchEvidencePayload) SetLimit(v int32) {
 	o.Limit = &v
 }
 
+// GetPages returns the Pages field value if set, zero value otherwise.
+func (o *SearchEvidencePayload) GetPages() []int32 {
+	if o == nil || IsNil(o.Pages) {
+		var ret []int32
+		return ret
+	}
+	return o.Pages
+}
+
+// GetPagesOk returns a tuple with the Pages field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchEvidencePayload) GetPagesOk() ([]int32, bool) {
+	if o == nil || IsNil(o.Pages) {
+		return nil, false
+	}
+	return o.Pages, true
+}
+
+// HasPages returns a boolean if a field has been set.
+func (o *SearchEvidencePayload) HasPages() bool {
+	if o != nil && !IsNil(o.Pages) {
+		return true
+	}
+
+	return false
+}
+
+// SetPages gets a reference to the given []int32 and assigns it to the Pages field.
+func (o *SearchEvidencePayload) SetPages(v []int32) {
+	o.Pages = v
+}
+
 func (o SearchEvidencePayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -143,6 +177,9 @@ func (o SearchEvidencePayload) ToMap() (map[string]interface{}, error) {
 	toSerialize["object_ids"] = o.ObjectIds
 	if !IsNil(o.Limit) {
 		toSerialize["limit"] = o.Limit
+	}
+	if !IsNil(o.Pages) {
+		toSerialize["pages"] = o.Pages
 	}
 	return toSerialize, nil
 }
