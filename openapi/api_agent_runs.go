@@ -4323,9 +4323,37 @@ func (a *AgentRunsAPIService) StreamAgentRunExecute(r ApiStreamAgentRunRequest) 
 }
 
 type ApiStreamAgentRunDetailsRequest struct {
-	ctx        context.Context
-	ApiService *AgentRunsAPIService
-	agentRunId string
+	ctx         context.Context
+	ApiService  *AgentRunsAPIService
+	agentRunId  string
+	skipHistory *bool
+	signalsOnly *bool
+	mode        *string
+	lastEventId *string
+}
+
+// Stream only the events recorded after the stream opened, without replaying the history of the run. A client that loaded a snapshot before should load it again once the stream is open: an event recorded between the two is in neither. Defaults to false.
+func (r ApiStreamAgentRunDetailsRequest) SkipHistory(skipHistory bool) ApiStreamAgentRunDetailsRequest {
+	r.skipHistory = &skipHistory
+	return r
+}
+
+// Send compact change notifications (event id, time and type) without decoded activity inputs and results. Defaults to false.
+func (r ApiStreamAgentRunDetailsRequest) SignalsOnly(signalsOnly bool) ApiStreamAgentRunDetailsRequest {
+	r.signalsOnly = &signalsOnly
+	return r
+}
+
+// &#x60;signals&#x60; is the same as &#x60;signals_only&#x3D;true&#x60;.
+func (r ApiStreamAgentRunDetailsRequest) Mode(mode string) ApiStreamAgentRunDetailsRequest {
+	r.mode = &mode
+	return r
+}
+
+// Resume after this server-sent event id (&#x60;&lt;runId&gt;:&lt;eventId&gt;&#x60;): events up to it are not sent again. For clients that cannot set the standard &#x60;Last-Event-ID&#x60; header, such as a new browser EventSource; the header takes precedence. An id in another format is ignored.
+func (r ApiStreamAgentRunDetailsRequest) LastEventId(lastEventId string) ApiStreamAgentRunDetailsRequest {
+	r.lastEventId = &lastEventId
+	return r
 }
 
 func (r ApiStreamAgentRunDetailsRequest) Execute() (string, *http.Response, error) {
@@ -4374,6 +4402,18 @@ func (a *AgentRunsAPIService) StreamAgentRunDetailsExecute(r ApiStreamAgentRunDe
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.skipHistory != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "skip_history", r.skipHistory, "form", "")
+	}
+	if r.signalsOnly != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "signals_only", r.signalsOnly, "form", "")
+	}
+	if r.mode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "mode", r.mode, "form", "")
+	}
+	if r.lastEventId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "last_event_id", r.lastEventId, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
