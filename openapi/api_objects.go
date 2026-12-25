@@ -2604,6 +2604,7 @@ type ApiGetObjectRenditionRequest struct {
 	generateIfMissing *bool
 	maxHw             *float32
 	signUrl           *bool
+	firstPageOnly     *bool
 }
 
 // Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
@@ -2629,6 +2630,12 @@ func (r ApiGetObjectRenditionRequest) MaxHw(maxHw float32) ApiGetObjectRendition
 
 func (r ApiGetObjectRenditionRequest) SignUrl(signUrl bool) ApiGetObjectRenditionRequest {
 	r.signUrl = &signUrl
+	return r
+}
+
+// For a PDF rendered to an image format, generate and return the first page only, as a thumbnail needs. Other content ignores it. Defaults to false: every page.
+func (r ApiGetObjectRenditionRequest) FirstPageOnly(firstPageOnly bool) ApiGetObjectRenditionRequest {
+	r.firstPageOnly = &firstPageOnly
 	return r
 }
 
@@ -2702,6 +2709,9 @@ func (a *ObjectsAPIService) GetObjectRenditionExecute(r ApiGetObjectRenditionReq
 	}
 	if r.signUrl != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "sign_url", r.signUrl, "form", "")
+	}
+	if r.firstPageOnly != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "first_page_only", r.firstPageOnly, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
