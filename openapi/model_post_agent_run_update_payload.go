@@ -19,12 +19,12 @@ var _ MappedNullable = &PostAgentRunUpdatePayload{}
 
 // PostAgentRunUpdatePayload Payload for posting an update into an agent's workflow stream.
 type PostAgentRunUpdatePayload struct {
-	Timestamp     *float32             `json:"timestamp,omitempty"`
-	WorkflowRunId *string              `json:"workflow_run_id,omitempty"`
-	Type          *AgentMessageType    `json:"type,omitempty"`
-	Message       *string              `json:"message,omitempty"`
-	Details       *AgentMessageDetails `json:"details,omitempty"`
-	WorkstreamId  *string              `json:"workstream_id,omitempty"`
+	Timestamp     *float32                   `json:"timestamp,omitempty"`
+	WorkflowRunId *string                    `json:"workflow_run_id,omitempty"`
+	Type          *AgentMessageType          `json:"type,omitempty"`
+	Message       *string                    `json:"message,omitempty"`
+	Details       *PostAgentRunUpdateDetails `json:"details,omitempty"`
+	WorkstreamId  *string                    `json:"workstream_id,omitempty"`
 }
 
 // NewPostAgentRunUpdatePayload instantiates a new PostAgentRunUpdatePayload object
@@ -173,9 +173,9 @@ func (o *PostAgentRunUpdatePayload) SetMessage(v string) {
 }
 
 // GetDetails returns the Details field value if set, zero value otherwise.
-func (o *PostAgentRunUpdatePayload) GetDetails() AgentMessageDetails {
+func (o *PostAgentRunUpdatePayload) GetDetails() PostAgentRunUpdateDetails {
 	if o == nil || IsNil(o.Details) {
-		var ret AgentMessageDetails
+		var ret PostAgentRunUpdateDetails
 		return ret
 	}
 	return *o.Details
@@ -183,7 +183,7 @@ func (o *PostAgentRunUpdatePayload) GetDetails() AgentMessageDetails {
 
 // GetDetailsOk returns a tuple with the Details field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PostAgentRunUpdatePayload) GetDetailsOk() (*AgentMessageDetails, bool) {
+func (o *PostAgentRunUpdatePayload) GetDetailsOk() (*PostAgentRunUpdateDetails, bool) {
 	if o == nil || IsNil(o.Details) {
 		return nil, false
 	}
@@ -199,8 +199,8 @@ func (o *PostAgentRunUpdatePayload) HasDetails() bool {
 	return false
 }
 
-// SetDetails gets a reference to the given AgentMessageDetails and assigns it to the Details field.
-func (o *PostAgentRunUpdatePayload) SetDetails(v AgentMessageDetails) {
+// SetDetails gets a reference to the given PostAgentRunUpdateDetails and assigns it to the Details field.
+func (o *PostAgentRunUpdatePayload) SetDetails(v PostAgentRunUpdateDetails) {
 	o.Details = &v
 }
 

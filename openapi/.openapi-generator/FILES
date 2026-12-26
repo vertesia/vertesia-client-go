@@ -90,6 +90,7 @@ model_agent_delivery_match_mode.go
 model_agent_event_delivery_target.go
 model_agent_message_details.go
 model_agent_message_details_files_inner.go
+model_agent_message_event.go
 model_agent_message_type.go
 model_agent_project_configuration.go
 model_agent_resource_action.go
@@ -239,6 +240,11 @@ model_app_version_storage.go
 model_app_version_target.go
 model_app_version_urls.go
 model_app_widget_info.go
+model_approval_decided_event.go
+model_approval_decided_event_edit.go
+model_approval_decided_event_reviewer.go
+model_approval_decision_outcome.go
+model_approval_requested_event.go
 model_approve_a2_a_connection_payload.go
 model_approve_share_point_library_payload.go
 model_approve_share_point_library_payload_any_of.go
@@ -294,6 +300,8 @@ model_azure_blob_content_source.go
 model_azure_block_blob_upload_session.go
 model_azure_configuration.go
 model_azure_foundry_chat_options.go
+model_batch_progress_event.go
+model_batch_progress_event_items_inner.go
 model_batch_query_payload.go
 model_batch_query_payload_queries_inner.go
 model_batch_query_result.go
@@ -738,6 +746,7 @@ model_file_list_response.go
 model_file_metadata_response.go
 model_file_metadata_update_result.go
 model_file_processing_status.go
+model_files_updated_event.go
 model_find_payload.go
 model_forward_email_request.go
 model_forward_email_request_attachments_inner.go
@@ -806,6 +815,10 @@ model_inference_profile_usage.go
 model_inference_profile_usage_entry.go
 model_inherited_property_metadata.go
 model_initial_tool_call.go
+model_input_answer_outcome.go
+model_input_answered_event.go
+model_input_closed_event.go
+model_input_requested_event.go
 model_inspect_content_source_file_payload.go
 model_inspect_content_source_folders_payload.go
 model_inspect_content_source_sample_payload.go
@@ -1017,6 +1030,9 @@ model_pending_tool_approval_results.go
 model_permission.go
 model_plan.go
 model_plan_task.go
+model_plan_updated_event.go
+model_post_agent_run_update_details.go
+model_post_agent_run_update_details_event.go
 model_post_agent_run_update_payload.go
 model_post_agent_run_update_response.go
 model_preview_view_experience_request.go
@@ -1327,10 +1343,16 @@ model_timer_task.go
 model_token_upgrade_error_response.go
 model_token_upgrade_response.go
 model_tool_approval_grant.go
+model_tool_approval_origin.go
+model_tool_approval_reviewer_outcome.go
+model_tool_approval_risk_level.go
 model_tool_collection_auth_type.go
 model_tool_collection_object.go
+model_tool_completed_event.go
 model_tool_definition.go
+model_tool_failed_event.go
 model_tool_inspection.go
+model_tool_progress_event.go
 model_tool_reference.go
 model_tool_result.go
 model_tool_result_meta.go
@@ -1338,6 +1360,7 @@ model_tool_secret_approval_target.go
 model_tool_secret_approval_targets_response.go
 model_tool_secret_details.go
 model_tool_source.go
+model_tool_started_event.go
 model_tool_token_usage.go
 model_tool_usage.go
 model_tool_use.go

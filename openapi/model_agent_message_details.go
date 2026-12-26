@@ -19,6 +19,7 @@ var _ MappedNullable = &AgentMessageDetails{}
 
 // AgentMessageDetails struct for AgentMessageDetails
 type AgentMessageDetails struct {
+	Event               *AgentMessageEvent   `json:"event,omitempty"`
 	Ack                 *string              `json:"ack,omitempty"`
 	EventClass          *string              `json:"event_class,omitempty"`
 	Tool                *string              `json:"tool,omitempty"`
@@ -76,6 +77,38 @@ func NewAgentMessageDetails() *AgentMessageDetails {
 func NewAgentMessageDetailsWithDefaults() *AgentMessageDetails {
 	this := AgentMessageDetails{}
 	return &this
+}
+
+// GetEvent returns the Event field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetEvent() AgentMessageEvent {
+	if o == nil || IsNil(o.Event) {
+		var ret AgentMessageEvent
+		return ret
+	}
+	return *o.Event
+}
+
+// GetEventOk returns a tuple with the Event field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetEventOk() (*AgentMessageEvent, bool) {
+	if o == nil || IsNil(o.Event) {
+		return nil, false
+	}
+	return o.Event, true
+}
+
+// HasEvent returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasEvent() bool {
+	if o != nil && !IsNil(o.Event) {
+		return true
+	}
+
+	return false
+}
+
+// SetEvent gets a reference to the given AgentMessageEvent and assigns it to the Event field.
+func (o *AgentMessageDetails) SetEvent(v AgentMessageEvent) {
+	o.Event = &v
 }
 
 // GetAck returns the Ack field value if set, zero value otherwise.
@@ -1177,6 +1210,9 @@ func (o AgentMessageDetails) MarshalJSON() ([]byte, error) {
 
 func (o AgentMessageDetails) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Event) {
+		toSerialize["event"] = o.Event
+	}
 	if !IsNil(o.Ack) {
 		toSerialize["ack"] = o.Ack
 	}
@@ -1301,6 +1337,7 @@ func (o *AgentMessageDetails) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "event")
 		delete(additionalProperties, "ack")
 		delete(additionalProperties, "event_class")
 		delete(additionalProperties, "tool")
