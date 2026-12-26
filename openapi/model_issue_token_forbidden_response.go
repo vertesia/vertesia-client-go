@@ -20,9 +20,10 @@ var _ MappedNullable = &IssueTokenForbiddenResponse{}
 
 // IssueTokenForbiddenResponse A safe, machine-readable denial response. Requested resources are intentionally not identified or confirmed.
 type IssueTokenForbiddenResponse struct {
-	Error     string `json:"error"`
-	Message   string `json:"message"`
-	ErrorCode string `json:"errorCode"`
+	Error            string            `json:"error"`
+	Message          string            `json:"message"`
+	ErrorCode        string            `json:"errorCode"`
+	ProjectSelection *ProjectSelection `json:"project_selection,omitempty"`
 }
 
 type _IssueTokenForbiddenResponse IssueTokenForbiddenResponse
@@ -119,6 +120,38 @@ func (o *IssueTokenForbiddenResponse) SetErrorCode(v string) {
 	o.ErrorCode = v
 }
 
+// GetProjectSelection returns the ProjectSelection field value if set, zero value otherwise.
+func (o *IssueTokenForbiddenResponse) GetProjectSelection() ProjectSelection {
+	if o == nil || IsNil(o.ProjectSelection) {
+		var ret ProjectSelection
+		return ret
+	}
+	return *o.ProjectSelection
+}
+
+// GetProjectSelectionOk returns a tuple with the ProjectSelection field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *IssueTokenForbiddenResponse) GetProjectSelectionOk() (*ProjectSelection, bool) {
+	if o == nil || IsNil(o.ProjectSelection) {
+		return nil, false
+	}
+	return o.ProjectSelection, true
+}
+
+// HasProjectSelection returns a boolean if a field has been set.
+func (o *IssueTokenForbiddenResponse) HasProjectSelection() bool {
+	if o != nil && !IsNil(o.ProjectSelection) {
+		return true
+	}
+
+	return false
+}
+
+// SetProjectSelection gets a reference to the given ProjectSelection and assigns it to the ProjectSelection field.
+func (o *IssueTokenForbiddenResponse) SetProjectSelection(v ProjectSelection) {
+	o.ProjectSelection = &v
+}
+
 func (o IssueTokenForbiddenResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -132,6 +165,9 @@ func (o IssueTokenForbiddenResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["error"] = o.Error
 	toSerialize["message"] = o.Message
 	toSerialize["errorCode"] = o.ErrorCode
+	if !IsNil(o.ProjectSelection) {
+		toSerialize["project_selection"] = o.ProjectSelection
+	}
 	return toSerialize, nil
 }
 

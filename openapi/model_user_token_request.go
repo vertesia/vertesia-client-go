@@ -30,6 +30,8 @@ type UserTokenRequest struct {
 	ProjectId  *string           `json:"project_id,omitempty"`
 	ExpiresAt  *float32          `json:"expires_at,omitempty"`
 	OnBehalfOf *string           `json:"on_behalf_of,omitempty"`
+	// Set by a sign-in page that can ask the user to choose a project. When the project to open is unavailable or not decided, the answer lists the projects the user can open instead of choosing one. Applies to a sign-in with an identity provider token, and is ignored on a renewal.
+	ProjectSelection *bool `json:"project_selection,omitempty"`
 }
 
 type _UserTokenRequest UserTokenRequest
@@ -312,6 +314,38 @@ func (o *UserTokenRequest) SetOnBehalfOf(v string) {
 	o.OnBehalfOf = &v
 }
 
+// GetProjectSelection returns the ProjectSelection field value if set, zero value otherwise.
+func (o *UserTokenRequest) GetProjectSelection() bool {
+	if o == nil || IsNil(o.ProjectSelection) {
+		var ret bool
+		return ret
+	}
+	return *o.ProjectSelection
+}
+
+// GetProjectSelectionOk returns a tuple with the ProjectSelection field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UserTokenRequest) GetProjectSelectionOk() (*bool, bool) {
+	if o == nil || IsNil(o.ProjectSelection) {
+		return nil, false
+	}
+	return o.ProjectSelection, true
+}
+
+// HasProjectSelection returns a boolean if a field has been set.
+func (o *UserTokenRequest) HasProjectSelection() bool {
+	if o != nil && !IsNil(o.ProjectSelection) {
+		return true
+	}
+
+	return false
+}
+
+// SetProjectSelection gets a reference to the given bool and assigns it to the ProjectSelection field.
+func (o *UserTokenRequest) SetProjectSelection(v bool) {
+	o.ProjectSelection = &v
+}
+
 func (o UserTokenRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -343,6 +377,9 @@ func (o UserTokenRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.OnBehalfOf) {
 		toSerialize["on_behalf_of"] = o.OnBehalfOf
+	}
+	if !IsNil(o.ProjectSelection) {
+		toSerialize["project_selection"] = o.ProjectSelection
 	}
 	return toSerialize, nil
 }

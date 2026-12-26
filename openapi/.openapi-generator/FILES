@@ -874,6 +874,7 @@ model_invite_acceptance_response.go
 model_invite_decline_response.go
 model_invite_user_request_payload.go
 model_invite_user_response_payload.go
+model_issue_token_conflict_response.go
 model_issue_token_forbidden_response.go
 model_issue_token_request.go
 model_issue_token_response.go
@@ -1115,6 +1116,7 @@ model_project_ref.go
 model_project_search_property_mapping.go
 model_project_search_property_type.go
 model_project_search_tier.go
+model_project_selection.go
 model_project_share_point_library_response.go
 model_project_token_request.go
 model_project_tool_info.go
@@ -1223,6 +1225,8 @@ model_search_match_location_type.go
 model_secret_kind.go
 model_secret_record.go
 model_select_app_github_connection_request.go
+model_selectable_account.go
+model_selectable_project.go
 model_semantic_column_type.go
 model_semantic_condition_mode.go
 model_semantic_condition_on_error.go
