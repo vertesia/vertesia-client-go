@@ -18,7 +18,7 @@ import (
 // checks if the GroundedExtractionResultResponseReview type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GroundedExtractionResultResponseReview{}
 
-// GroundedExtractionResultResponseReview Review outcome, when a review pass ran.
+// GroundedExtractionResultResponseReview Deprecated. Outcome of the legacy review pass. Only documents extracted before Opton IDP have it.
 type GroundedExtractionResultResponseReview struct {
 	Assessment         string   `json:"assessment"`
 	Summary            *string  `json:"summary,omitempty"`

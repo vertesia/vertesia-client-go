@@ -34,10 +34,11 @@ type ContentTypeIntakePolicyExtraction struct {
 	// Static page ranges extraction sees (wins over `scope` when set).
 	PageRanges [][]int32 `json:"page_ranges,omitempty"`
 	// Cap on pages sent to extraction. Default 20.
-	MaxPages     *int32                                         `json:"max_pages,omitempty"`
-	Vision       *ContentTypeIntakePolicyExtractionVision       `json:"vision,omitempty"`
+	MaxPages *int32                                   `json:"max_pages,omitempty"`
+	Vision   *ContentTypeIntakePolicyExtractionVision `json:"vision,omitempty"`
+	// Deprecated
 	Verification *ContentTypeIntakePolicyExtractionVerification `json:"verification,omitempty"`
-	// Controls PDF block-level citation grounding with annotated proof output.
+	// Extracts with Opton IDP: every value gets its place in the document and a confidence, and the document a verdict.
 	Grounding *ContentTypeExtractionGroundingPolicy `json:"grounding,omitempty"`
 }
 
@@ -347,6 +348,7 @@ func (o *ContentTypeIntakePolicyExtraction) SetVision(v ContentTypeIntakePolicyE
 }
 
 // GetVerification returns the Verification field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeIntakePolicyExtraction) GetVerification() ContentTypeIntakePolicyExtractionVerification {
 	if o == nil || IsNil(o.Verification) {
 		var ret ContentTypeIntakePolicyExtractionVerification
@@ -357,6 +359,7 @@ func (o *ContentTypeIntakePolicyExtraction) GetVerification() ContentTypeIntakeP
 
 // GetVerificationOk returns a tuple with the Verification field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeIntakePolicyExtraction) GetVerificationOk() (*ContentTypeIntakePolicyExtractionVerification, bool) {
 	if o == nil || IsNil(o.Verification) {
 		return nil, false
@@ -374,6 +377,7 @@ func (o *ContentTypeIntakePolicyExtraction) HasVerification() bool {
 }
 
 // SetVerification gets a reference to the given ContentTypeIntakePolicyExtractionVerification and assigns it to the Verification field.
+// Deprecated
 func (o *ContentTypeIntakePolicyExtraction) SetVerification(v ContentTypeIntakePolicyExtractionVerification) {
 	o.Verification = &v
 }

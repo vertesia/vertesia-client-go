@@ -19,15 +19,20 @@ var _ MappedNullable = &ContentTypeExtractionGroundingReviewPolicy{}
 
 // ContentTypeExtractionGroundingReviewPolicy struct for ContentTypeExtractionGroundingReviewPolicy
 type ContentTypeExtractionGroundingReviewPolicy struct {
-	// Set false to disable an inherited grounding review pass for this type.
+	// Deprecated. Legacy review switch (ignored by Opton IDP, which verifies on its own).
+	// Deprecated
 	Enabled *bool `json:"enabled,omitempty"`
-	// Model execution configuration for the review interaction.
+	// Deprecated. Legacy review model configuration (ignored by Opton IDP).
+	// Deprecated
 	Config *InteractionExecutionConfiguration `json:"config,omitempty"`
-	// Hardness score at or above which review runs. Defaults to hardness_threshold.
+	// Deprecated. Legacy hardness threshold (ignored by Opton IDP; use grounding.confidence_threshold).
+	// Deprecated
 	Threshold *float32 `json:"threshold,omitempty"`
-	// Review also runs when any page's citation coverage falls below this floor (evidence of missed content). Default 0.2.
+	// Deprecated. Legacy page citation coverage floor (ignored by Opton IDP; use grounding.confidence_threshold).
+	// Deprecated
 	CoverageThreshold *float32 `json:"coverage_threshold,omitempty"`
-	// Run review regardless of hardness.
+	// Deprecated. Run legacy review regardless of hardness.
+	// Deprecated
 	Force *bool `json:"force,omitempty"`
 }
 
@@ -49,6 +54,7 @@ func NewContentTypeExtractionGroundingReviewPolicyWithDefaults() *ContentTypeExt
 }
 
 // GetEnabled returns the Enabled field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetEnabled() bool {
 	if o == nil || IsNil(o.Enabled) {
 		var ret bool
@@ -59,6 +65,7 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) GetEnabled() bool {
 
 // GetEnabledOk returns a tuple with the Enabled field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetEnabledOk() (*bool, bool) {
 	if o == nil || IsNil(o.Enabled) {
 		return nil, false
@@ -76,11 +83,13 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) HasEnabled() bool {
 }
 
 // SetEnabled gets a reference to the given bool and assigns it to the Enabled field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
 // GetConfig returns the Config field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetConfig() InteractionExecutionConfiguration {
 	if o == nil || IsNil(o.Config) {
 		var ret InteractionExecutionConfiguration
@@ -91,6 +100,7 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) GetConfig() InteractionExec
 
 // GetConfigOk returns a tuple with the Config field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetConfigOk() (*InteractionExecutionConfiguration, bool) {
 	if o == nil || IsNil(o.Config) {
 		return nil, false
@@ -108,11 +118,13 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) HasConfig() bool {
 }
 
 // SetConfig gets a reference to the given InteractionExecutionConfiguration and assigns it to the Config field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) SetConfig(v InteractionExecutionConfiguration) {
 	o.Config = &v
 }
 
 // GetThreshold returns the Threshold field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetThreshold() float32 {
 	if o == nil || IsNil(o.Threshold) {
 		var ret float32
@@ -123,6 +135,7 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) GetThreshold() float32 {
 
 // GetThresholdOk returns a tuple with the Threshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetThresholdOk() (*float32, bool) {
 	if o == nil || IsNil(o.Threshold) {
 		return nil, false
@@ -140,11 +153,13 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) HasThreshold() bool {
 }
 
 // SetThreshold gets a reference to the given float32 and assigns it to the Threshold field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) SetThreshold(v float32) {
 	o.Threshold = &v
 }
 
 // GetCoverageThreshold returns the CoverageThreshold field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetCoverageThreshold() float32 {
 	if o == nil || IsNil(o.CoverageThreshold) {
 		var ret float32
@@ -155,6 +170,7 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) GetCoverageThreshold() floa
 
 // GetCoverageThresholdOk returns a tuple with the CoverageThreshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetCoverageThresholdOk() (*float32, bool) {
 	if o == nil || IsNil(o.CoverageThreshold) {
 		return nil, false
@@ -172,11 +188,13 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) HasCoverageThreshold() bool
 }
 
 // SetCoverageThreshold gets a reference to the given float32 and assigns it to the CoverageThreshold field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) SetCoverageThreshold(v float32) {
 	o.CoverageThreshold = &v
 }
 
 // GetForce returns the Force field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetForce() bool {
 	if o == nil || IsNil(o.Force) {
 		var ret bool
@@ -187,6 +205,7 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) GetForce() bool {
 
 // GetForceOk returns a tuple with the Force field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) GetForceOk() (*bool, bool) {
 	if o == nil || IsNil(o.Force) {
 		return nil, false
@@ -204,6 +223,7 @@ func (o *ContentTypeExtractionGroundingReviewPolicy) HasForce() bool {
 }
 
 // SetForce gets a reference to the given bool and assigns it to the Force field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingReviewPolicy) SetForce(v bool) {
 	o.Force = &v
 }

@@ -18,15 +18,15 @@ import (
 // checks if the GroundedVerificationBreakdown type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GroundedVerificationBreakdown{}
 
-// GroundedVerificationBreakdown How each extracted value was verified. Two kinds, both trustworthy: digitally verified (matched the document's text — digital layer or OCR) and AI verified (the reviewer confirmed it against the page image — the primary signal for scanned or handwritten content, which has no text layer to match).
+// GroundedVerificationBreakdown How each extracted value was verified. Two kinds, both trustworthy: digitally verified (matched the document's text — digital layer or OCR) and AI verified (a second model confirmed it against the page image — the primary signal for scanned or handwritten content, which has no text layer to match).
 type GroundedVerificationBreakdown struct {
-	// Total number of cited values.
+	// Number of extracted values. Fields left empty do not count.
 	Total float32 `json:"total"`
-	// Values matched verbatim against the document's text (digital layer or OCR).
+	// Values matched against the document's text (digital layer or OCR), or set by a person in the review.
 	DigitallyVerified float32 `json:"digitally_verified"`
-	// Values the reviewer model confirmed against the page image.
+	// Values a second model confirmed against the page image.
 	AiVerified float32 `json:"ai_verified"`
-	// Values read from the image but neither text-matched nor reviewer-confirmed.
+	// Values read from the document but neither text-matched nor confirmed.
 	Unverified float32 `json:"unverified"`
 }
 

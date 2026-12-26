@@ -13,12 +13,13 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // checks if the GroundedExtractionResultResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GroundedExtractionResultResponse{}
 
-// GroundedExtractionResultResponse Completed grounded extraction result: the extracted data with its trust verdict and verification breakdown, plus a download URL for the full citations artifact.
+// GroundedExtractionResultResponse Completed grounded extraction result: the extracted data with its trust verdict, the confidence and places of each field, and a download URL for the full artifact.
 type GroundedExtractionResultResponse struct {
 	ObjectId string `json:"object_id"`
 	// The extracted data, shaped by the requested schema.
@@ -27,11 +28,22 @@ type GroundedExtractionResultResponse struct {
 	Verdict *GroundedExtractionVerdict `json:"verdict,omitempty"`
 	// One-sentence rationale for the verdict.
 	VerdictReason *string `json:"verdict_reason,omitempty"`
-	// Mean citation confidence in [0,1].
+	// Mean confidence of the fields in [0,1].
 	Confidence *float32 `json:"confidence,omitempty"`
+	// Confidence below which a field needs a review.
+	ConfidenceThreshold *float32 `json:"confidence_threshold,omitempty"`
+	// Opton tier that read the document.
+	Tier *string `json:"tier,omitempty"`
+	// When the document was extracted.
+	GeneratedAt *time.Time `json:"generated_at,omitempty"`
+	// JSON pointers (RFC 6901) of the fields to review, including required fields the document did not give.
+	ReviewFields []string `json:"review_fields,omitempty"`
+	// Confidence, origin and places of every extracted field, by JSON pointer (RFC 6901) into data. Absent for a document extracted before Opton IDP.
+	Fields map[string]GroundedExtractionField `json:"fields,omitempty"`
 	// Per-value verification breakdown.
-	Verification GroundedVerificationBreakdown           `json:"verification"`
-	Review       *GroundedExtractionResultResponseReview `json:"review,omitempty"`
+	Verification GroundedVerificationBreakdown `json:"verification"`
+	// Deprecated
+	Review *GroundedExtractionResultResponseReview `json:"review,omitempty"`
 	// Signed download URL for the full grounded-extraction.json (data + citations + boxes).
 	ResultUrl            NullableString `json:"result_url,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -203,6 +215,166 @@ func (o *GroundedExtractionResultResponse) SetConfidence(v float32) {
 	o.Confidence = &v
 }
 
+// GetConfidenceThreshold returns the ConfidenceThreshold field value if set, zero value otherwise.
+func (o *GroundedExtractionResultResponse) GetConfidenceThreshold() float32 {
+	if o == nil || IsNil(o.ConfidenceThreshold) {
+		var ret float32
+		return ret
+	}
+	return *o.ConfidenceThreshold
+}
+
+// GetConfidenceThresholdOk returns a tuple with the ConfidenceThreshold field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionResultResponse) GetConfidenceThresholdOk() (*float32, bool) {
+	if o == nil || IsNil(o.ConfidenceThreshold) {
+		return nil, false
+	}
+	return o.ConfidenceThreshold, true
+}
+
+// HasConfidenceThreshold returns a boolean if a field has been set.
+func (o *GroundedExtractionResultResponse) HasConfidenceThreshold() bool {
+	if o != nil && !IsNil(o.ConfidenceThreshold) {
+		return true
+	}
+
+	return false
+}
+
+// SetConfidenceThreshold gets a reference to the given float32 and assigns it to the ConfidenceThreshold field.
+func (o *GroundedExtractionResultResponse) SetConfidenceThreshold(v float32) {
+	o.ConfidenceThreshold = &v
+}
+
+// GetTier returns the Tier field value if set, zero value otherwise.
+func (o *GroundedExtractionResultResponse) GetTier() string {
+	if o == nil || IsNil(o.Tier) {
+		var ret string
+		return ret
+	}
+	return *o.Tier
+}
+
+// GetTierOk returns a tuple with the Tier field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionResultResponse) GetTierOk() (*string, bool) {
+	if o == nil || IsNil(o.Tier) {
+		return nil, false
+	}
+	return o.Tier, true
+}
+
+// HasTier returns a boolean if a field has been set.
+func (o *GroundedExtractionResultResponse) HasTier() bool {
+	if o != nil && !IsNil(o.Tier) {
+		return true
+	}
+
+	return false
+}
+
+// SetTier gets a reference to the given string and assigns it to the Tier field.
+func (o *GroundedExtractionResultResponse) SetTier(v string) {
+	o.Tier = &v
+}
+
+// GetGeneratedAt returns the GeneratedAt field value if set, zero value otherwise.
+func (o *GroundedExtractionResultResponse) GetGeneratedAt() time.Time {
+	if o == nil || IsNil(o.GeneratedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.GeneratedAt
+}
+
+// GetGeneratedAtOk returns a tuple with the GeneratedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionResultResponse) GetGeneratedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.GeneratedAt) {
+		return nil, false
+	}
+	return o.GeneratedAt, true
+}
+
+// HasGeneratedAt returns a boolean if a field has been set.
+func (o *GroundedExtractionResultResponse) HasGeneratedAt() bool {
+	if o != nil && !IsNil(o.GeneratedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetGeneratedAt gets a reference to the given time.Time and assigns it to the GeneratedAt field.
+func (o *GroundedExtractionResultResponse) SetGeneratedAt(v time.Time) {
+	o.GeneratedAt = &v
+}
+
+// GetReviewFields returns the ReviewFields field value if set, zero value otherwise.
+func (o *GroundedExtractionResultResponse) GetReviewFields() []string {
+	if o == nil || IsNil(o.ReviewFields) {
+		var ret []string
+		return ret
+	}
+	return o.ReviewFields
+}
+
+// GetReviewFieldsOk returns a tuple with the ReviewFields field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionResultResponse) GetReviewFieldsOk() ([]string, bool) {
+	if o == nil || IsNil(o.ReviewFields) {
+		return nil, false
+	}
+	return o.ReviewFields, true
+}
+
+// HasReviewFields returns a boolean if a field has been set.
+func (o *GroundedExtractionResultResponse) HasReviewFields() bool {
+	if o != nil && !IsNil(o.ReviewFields) {
+		return true
+	}
+
+	return false
+}
+
+// SetReviewFields gets a reference to the given []string and assigns it to the ReviewFields field.
+func (o *GroundedExtractionResultResponse) SetReviewFields(v []string) {
+	o.ReviewFields = v
+}
+
+// GetFields returns the Fields field value if set, zero value otherwise.
+func (o *GroundedExtractionResultResponse) GetFields() map[string]GroundedExtractionField {
+	if o == nil || IsNil(o.Fields) {
+		var ret map[string]GroundedExtractionField
+		return ret
+	}
+	return o.Fields
+}
+
+// GetFieldsOk returns a tuple with the Fields field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionResultResponse) GetFieldsOk() (map[string]GroundedExtractionField, bool) {
+	if o == nil || IsNil(o.Fields) {
+		return map[string]GroundedExtractionField{}, false
+	}
+	return o.Fields, true
+}
+
+// HasFields returns a boolean if a field has been set.
+func (o *GroundedExtractionResultResponse) HasFields() bool {
+	if o != nil && !IsNil(o.Fields) {
+		return true
+	}
+
+	return false
+}
+
+// SetFields gets a reference to the given map[string]GroundedExtractionField and assigns it to the Fields field.
+func (o *GroundedExtractionResultResponse) SetFields(v map[string]GroundedExtractionField) {
+	o.Fields = v
+}
+
 // GetVerification returns the Verification field value
 func (o *GroundedExtractionResultResponse) GetVerification() GroundedVerificationBreakdown {
 	if o == nil {
@@ -228,6 +400,7 @@ func (o *GroundedExtractionResultResponse) SetVerification(v GroundedVerificatio
 }
 
 // GetReview returns the Review field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionResultResponse) GetReview() GroundedExtractionResultResponseReview {
 	if o == nil || IsNil(o.Review) {
 		var ret GroundedExtractionResultResponseReview
@@ -238,6 +411,7 @@ func (o *GroundedExtractionResultResponse) GetReview() GroundedExtractionResultR
 
 // GetReviewOk returns a tuple with the Review field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionResultResponse) GetReviewOk() (*GroundedExtractionResultResponseReview, bool) {
 	if o == nil || IsNil(o.Review) {
 		return nil, false
@@ -255,6 +429,7 @@ func (o *GroundedExtractionResultResponse) HasReview() bool {
 }
 
 // SetReview gets a reference to the given GroundedExtractionResultResponseReview and assigns it to the Review field.
+// Deprecated
 func (o *GroundedExtractionResultResponse) SetReview(v GroundedExtractionResultResponseReview) {
 	o.Review = &v
 }
@@ -323,6 +498,21 @@ func (o GroundedExtractionResultResponse) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Confidence) {
 		toSerialize["confidence"] = o.Confidence
 	}
+	if !IsNil(o.ConfidenceThreshold) {
+		toSerialize["confidence_threshold"] = o.ConfidenceThreshold
+	}
+	if !IsNil(o.Tier) {
+		toSerialize["tier"] = o.Tier
+	}
+	if !IsNil(o.GeneratedAt) {
+		toSerialize["generated_at"] = o.GeneratedAt
+	}
+	if !IsNil(o.ReviewFields) {
+		toSerialize["review_fields"] = o.ReviewFields
+	}
+	if !IsNil(o.Fields) {
+		toSerialize["fields"] = o.Fields
+	}
 	toSerialize["verification"] = o.Verification
 	if !IsNil(o.Review) {
 		toSerialize["review"] = o.Review
@@ -387,6 +577,11 @@ func (o *GroundedExtractionResultResponse) UnmarshalJSON(data []byte) (err error
 		delete(additionalProperties, "verdict")
 		delete(additionalProperties, "verdict_reason")
 		delete(additionalProperties, "confidence")
+		delete(additionalProperties, "confidence_threshold")
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "generated_at")
+		delete(additionalProperties, "review_fields")
+		delete(additionalProperties, "fields")
 		delete(additionalProperties, "verification")
 		delete(additionalProperties, "review")
 		delete(additionalProperties, "result_url")

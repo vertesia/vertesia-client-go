@@ -2165,7 +2165,7 @@ func (r ApiGetObjectDocumentGroundedExtractionResultRequest) Execute() (*Grounde
 /*
 GetObjectDocumentGroundedExtractionResult Get grounded extraction result
 
-Returns the extracted grounded data, trust verdict, verification breakdown, and artifact URL.
+Returns the extracted data, its trust verdict, the confidence and places of each field, and the artifact URL.
 
 **Required permissions:** `content:read`
 
@@ -4616,7 +4616,7 @@ func (r ApiStartObjectDocumentGroundedExtractionRequest) Execute() (*DocAnalyzeR
 /*
 StartObjectDocumentGroundedExtraction Start grounded extraction
 
-Starts citation-grounded structured extraction for a content object. Poll /analyze/status for progress.
+Extracts structured data from a PDF, Word, PowerPoint or image object with Opton IDP: every value gets its place in the document and a confidence. Poll /analyze/status for progress.
 
 **Required permissions:** `content:write`
 
@@ -4649,159 +4649,6 @@ func (a *ObjectsAPIService) StartObjectDocumentGroundedExtractionExecute(r ApiSt
 	}
 
 	localVarPath := localBasePath + "/objects/{objectId}/analyze/grounded"
-	localVarPath = strings.Replace(localVarPath, "{"+"objectId"+"}", url.PathEscape(parameterValueToString(r.objectId, "objectId")), -1)
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-	if r.xApiVersion == nil {
-		version := a.client.cfg.DefaultHeader["x-api-version"]
-		if version == "" {
-			return localVarReturnValue, nil, reportError("xApiVersion is required and must be specified")
-		}
-		r.xApiVersion = &version
-	}
-	if strlen(*r.xApiVersion) < 1 {
-		return localVarReturnValue, nil, reportError("xApiVersion must have at least 1 elements")
-	}
-
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{"application/json"}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	parameterAddToHeaderOrQuery(localVarHeaderParams, "x-api-version", r.xApiVersion, "simple", "")
-	// body params
-	localVarPostBody = r.groundedExtractionRequest
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 500 {
-			var v ErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode >= 400 && localVarHTTPResponse.StatusCode < 500 {
-			var v ErrorResponse
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
-type ApiStartObjectGroundedExtractionAssistantRequest struct {
-	ctx                       context.Context
-	ApiService                *ObjectsAPIService
-	objectId                  string
-	xApiVersion               *string
-	groundedExtractionRequest *GroundedExtractionRequest
-}
-
-// Required Vertesia API version header. Use &#x60;20260803&#x60; for the current stable API shape.
-func (r ApiStartObjectGroundedExtractionAssistantRequest) XApiVersion(xApiVersion string) ApiStartObjectGroundedExtractionAssistantRequest {
-	r.xApiVersion = &xApiVersion
-	return r
-}
-
-func (r ApiStartObjectGroundedExtractionAssistantRequest) GroundedExtractionRequest(groundedExtractionRequest GroundedExtractionRequest) ApiStartObjectGroundedExtractionAssistantRequest {
-	r.groundedExtractionRequest = &groundedExtractionRequest
-	return r
-}
-
-func (r ApiStartObjectGroundedExtractionAssistantRequest) Execute() (*GroundedAssistantResponse, *http.Response, error) {
-	return r.ApiService.StartObjectGroundedExtractionAssistantExecute(r)
-}
-
-/*
-StartObjectGroundedExtractionAssistant Start the interactive grounded extraction assistant
-
-Records an agent run, stages the document into the agent space, and launches an interactive assistant conversation that corrects the grounded extraction under operator direction. Returns the agent_run_id used to stream/render the conversation.
-
-**Required permissions:** `content:write`
-
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param objectId
-	@return ApiStartObjectGroundedExtractionAssistantRequest
-*/
-func (a *ObjectsAPIService) StartObjectGroundedExtractionAssistant(ctx context.Context, objectId string) ApiStartObjectGroundedExtractionAssistantRequest {
-	return ApiStartObjectGroundedExtractionAssistantRequest{
-		ApiService: a,
-		ctx:        ctx,
-		objectId:   objectId,
-	}
-}
-
-// Execute executes the request
-//
-//	@return GroundedAssistantResponse
-func (a *ObjectsAPIService) StartObjectGroundedExtractionAssistantExecute(r ApiStartObjectGroundedExtractionAssistantRequest) (*GroundedAssistantResponse, *http.Response, error) {
-	var (
-		localVarHTTPMethod  = http.MethodPost
-		localVarPostBody    interface{}
-		formFiles           []formFile
-		localVarReturnValue *GroundedAssistantResponse
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ObjectsAPIService.StartObjectGroundedExtractionAssistant")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/objects/{objectId}/analyze/grounded/assistant"
 	localVarPath = strings.Replace(localVarPath, "{"+"objectId"+"}", url.PathEscape(parameterValueToString(r.objectId, "objectId")), -1)
 
 	localVarHeaderParams := make(map[string]string)

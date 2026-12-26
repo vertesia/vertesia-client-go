@@ -23,46 +23,69 @@ type GroundedExtractionRequest struct {
 	Schema map[string]interface{} `json:"schema,omitempty"`
 	// Content type id or catalog ref whose object_schema drives the extraction.
 	TypeRef *string `json:"type_ref,omitempty"`
-	// Interaction to use. Defaults to sys:ExtractInformationGrounded.
+	// Deprecated and ignored: Opton IDP does not run an interaction.
+	// Deprecated
 	InteractionName *string `json:"interaction_name,omitempty"`
 	// Maximum number of pages to process.
 	MaxPages *float32 `json:"max_pages,omitempty"`
-	// Run OCR on every page even when a text layer exists.
+	// Deprecated and ignored: Opton IDP detects the pages that need OCR.
+	// Deprecated
 	ForceOcr *bool `json:"force_ocr,omitempty"`
-	// Re-run OCR on pages that need it instead of restoring the stored OCR result.
+	// Deprecated and ignored: Opton IDP reads the document again on each run.
+	// Deprecated
 	RefreshOcr *bool `json:"refresh_ocr,omitempty"`
-	// Attach clean page images for layout/semantic context; direct-vision pages also receive checkerboards.
+	// Deprecated and ignored: Opton IDP always reads the page images.
+	// Deprecated
 	UseVision *bool `json:"use_vision,omitempty"`
-	// A1 locate-grid cell size in PDF points for vision pages (drives both the drawn grid and cell→box resolution). Smaller = finer grid / more cells. Default: 14.
+	// Deprecated and ignored: Opton IDP locates values without a grid.
+	// Deprecated
 	GridCellPt *float32 `json:"grid_cell_pt,omitempty"`
-	// How to read pages that have no digital text layer (scans / image-only pages). 'vision' (default): read them off the page image with the extraction model, skipping OCR entirely. 'ocr': legacy path — OCR those pages and block-ground on the (lossy) OCR text. Set to 'ocr' to revert to the pre-vision behavior.
+	// Deprecated and ignored: Opton IDP reads scans from the page image.
+	// Deprecated
 	RasterMode *string `json:"raster_mode,omitempty"`
-	// Maximum pages per extraction call; larger documents are split into sequential windows.
+	// Deprecated and ignored: Opton IDP splits long documents on its own.
+	// Deprecated
 	WindowPages *float32 `json:"window_pages,omitempty"`
-	// Extract with an autonomous agent (views the whole document at once) instead of the deterministic windowed pipeline. Sidesteps window-boundary splits on long documents. The workflow stages the artifacts into an agent space, runs a conversation agent that writes the extraction, then folds it back.
+	// Deprecated and ignored: Opton IDP reads long documents without an agent.
+	// Deprecated
 	AgenticExtraction *bool `json:"agentic_extraction,omitempty"`
-	// Agent interaction for agentic_extraction. Defaults to sys:GeneralAgent.
+	// Deprecated and ignored: Opton IDP does not run an agent.
+	// Deprecated
 	ExtractAgent *string `json:"extract_agent,omitempty"`
 	// Update the object's properties with the extracted data. Default: true.
 	UpdateProperties *bool `json:"update_properties,omitempty"`
-	// LLM execution configuration (model, environment, ...) for the main pass.
+	// Deprecated and ignored: use opton_tier to choose the model.
+	// Deprecated
 	Config *InteractionExecutionConfiguration `json:"config,omitempty"`
-	// Execution configuration used instead of `config` on hard content (scans, handwriting).
+	// Deprecated and ignored: use opton_tier to choose the model.
+	// Deprecated
 	HardConfig *InteractionExecutionConfiguration `json:"hard_config,omitempty"`
-	// Hardness score (0..1) at or above which `hard_config` is used. Default: 0.5.
+	// Deprecated and ignored: use confidence_threshold.
+	// Deprecated
 	HardnessThreshold *float32 `json:"hardness_threshold,omitempty"`
-	// Execution configuration for the post-extraction review pass. No review runs when absent.
+	// Deprecated and ignored: Opton IDP verifies its own output.
+	// Deprecated
 	ReviewConfig *InteractionExecutionConfiguration `json:"review_config,omitempty"`
-	// Hardness score (0..1) at or above which the review runs. Defaults to hardness_threshold.
+	// Deprecated and ignored: use confidence_threshold.
+	// Deprecated
 	ReviewThreshold *float32 `json:"review_threshold,omitempty"`
-	// Review triggers when any page's citation coverage falls below this floor. Default: 0.2.
+	// Deprecated and ignored: use confidence_threshold.
+	// Deprecated
 	CoverageReviewThreshold *float32 `json:"coverage_review_threshold,omitempty"`
-	// Run the model review even when every citation was digitally verified. Requires review_config.
+	// Deprecated and ignored: Opton IDP verifies its own output.
+	// Deprecated
 	ForceReview *bool `json:"force_review,omitempty"`
-	// Free-text operator guidance folded into the extraction prompt to steer a (re-)extraction, e.g. \"part numbers are in the third column; some line items wrap onto the next row\".
+	// Free-text guidance that steers the extraction, e.g. \"part numbers are in the third column; some line items wrap onto the next row\".
 	OperatorInstructions *string `json:"operator_instructions,omitempty"`
-	// Interactive assistant only: the operator's opening message for the assistant conversation.
-	UserPrompt           *string `json:"user_prompt,omitempty"`
+	// Deprecated and ignored: the interactive assistant was removed.
+	// Deprecated
+	UserPrompt *string `json:"user_prompt,omitempty"`
+	// Opton tier that reads the document. Default: standard.
+	OptonTier *string `json:"opton_tier,omitempty"`
+	// Require sovereign in-region execution, with no fallback outside the region.
+	Sovereign *bool `json:"sovereign,omitempty"`
+	// Per-field calibrated confidence floor (0..1, default 0.8) below which the document verdict becomes needs_review.
+	ConfidenceThreshold  *float32 `json:"confidence_threshold,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -150,6 +173,7 @@ func (o *GroundedExtractionRequest) SetTypeRef(v string) {
 }
 
 // GetInteractionName returns the InteractionName field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetInteractionName() string {
 	if o == nil || IsNil(o.InteractionName) {
 		var ret string
@@ -160,6 +184,7 @@ func (o *GroundedExtractionRequest) GetInteractionName() string {
 
 // GetInteractionNameOk returns a tuple with the InteractionName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetInteractionNameOk() (*string, bool) {
 	if o == nil || IsNil(o.InteractionName) {
 		return nil, false
@@ -177,6 +202,7 @@ func (o *GroundedExtractionRequest) HasInteractionName() bool {
 }
 
 // SetInteractionName gets a reference to the given string and assigns it to the InteractionName field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetInteractionName(v string) {
 	o.InteractionName = &v
 }
@@ -214,6 +240,7 @@ func (o *GroundedExtractionRequest) SetMaxPages(v float32) {
 }
 
 // GetForceOcr returns the ForceOcr field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetForceOcr() bool {
 	if o == nil || IsNil(o.ForceOcr) {
 		var ret bool
@@ -224,6 +251,7 @@ func (o *GroundedExtractionRequest) GetForceOcr() bool {
 
 // GetForceOcrOk returns a tuple with the ForceOcr field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetForceOcrOk() (*bool, bool) {
 	if o == nil || IsNil(o.ForceOcr) {
 		return nil, false
@@ -241,11 +269,13 @@ func (o *GroundedExtractionRequest) HasForceOcr() bool {
 }
 
 // SetForceOcr gets a reference to the given bool and assigns it to the ForceOcr field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetForceOcr(v bool) {
 	o.ForceOcr = &v
 }
 
 // GetRefreshOcr returns the RefreshOcr field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetRefreshOcr() bool {
 	if o == nil || IsNil(o.RefreshOcr) {
 		var ret bool
@@ -256,6 +286,7 @@ func (o *GroundedExtractionRequest) GetRefreshOcr() bool {
 
 // GetRefreshOcrOk returns a tuple with the RefreshOcr field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetRefreshOcrOk() (*bool, bool) {
 	if o == nil || IsNil(o.RefreshOcr) {
 		return nil, false
@@ -273,11 +304,13 @@ func (o *GroundedExtractionRequest) HasRefreshOcr() bool {
 }
 
 // SetRefreshOcr gets a reference to the given bool and assigns it to the RefreshOcr field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetRefreshOcr(v bool) {
 	o.RefreshOcr = &v
 }
 
 // GetUseVision returns the UseVision field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetUseVision() bool {
 	if o == nil || IsNil(o.UseVision) {
 		var ret bool
@@ -288,6 +321,7 @@ func (o *GroundedExtractionRequest) GetUseVision() bool {
 
 // GetUseVisionOk returns a tuple with the UseVision field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetUseVisionOk() (*bool, bool) {
 	if o == nil || IsNil(o.UseVision) {
 		return nil, false
@@ -305,11 +339,13 @@ func (o *GroundedExtractionRequest) HasUseVision() bool {
 }
 
 // SetUseVision gets a reference to the given bool and assigns it to the UseVision field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetUseVision(v bool) {
 	o.UseVision = &v
 }
 
 // GetGridCellPt returns the GridCellPt field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetGridCellPt() float32 {
 	if o == nil || IsNil(o.GridCellPt) {
 		var ret float32
@@ -320,6 +356,7 @@ func (o *GroundedExtractionRequest) GetGridCellPt() float32 {
 
 // GetGridCellPtOk returns a tuple with the GridCellPt field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetGridCellPtOk() (*float32, bool) {
 	if o == nil || IsNil(o.GridCellPt) {
 		return nil, false
@@ -337,11 +374,13 @@ func (o *GroundedExtractionRequest) HasGridCellPt() bool {
 }
 
 // SetGridCellPt gets a reference to the given float32 and assigns it to the GridCellPt field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetGridCellPt(v float32) {
 	o.GridCellPt = &v
 }
 
 // GetRasterMode returns the RasterMode field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetRasterMode() string {
 	if o == nil || IsNil(o.RasterMode) {
 		var ret string
@@ -352,6 +391,7 @@ func (o *GroundedExtractionRequest) GetRasterMode() string {
 
 // GetRasterModeOk returns a tuple with the RasterMode field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetRasterModeOk() (*string, bool) {
 	if o == nil || IsNil(o.RasterMode) {
 		return nil, false
@@ -369,11 +409,13 @@ func (o *GroundedExtractionRequest) HasRasterMode() bool {
 }
 
 // SetRasterMode gets a reference to the given string and assigns it to the RasterMode field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetRasterMode(v string) {
 	o.RasterMode = &v
 }
 
 // GetWindowPages returns the WindowPages field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetWindowPages() float32 {
 	if o == nil || IsNil(o.WindowPages) {
 		var ret float32
@@ -384,6 +426,7 @@ func (o *GroundedExtractionRequest) GetWindowPages() float32 {
 
 // GetWindowPagesOk returns a tuple with the WindowPages field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetWindowPagesOk() (*float32, bool) {
 	if o == nil || IsNil(o.WindowPages) {
 		return nil, false
@@ -401,11 +444,13 @@ func (o *GroundedExtractionRequest) HasWindowPages() bool {
 }
 
 // SetWindowPages gets a reference to the given float32 and assigns it to the WindowPages field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetWindowPages(v float32) {
 	o.WindowPages = &v
 }
 
 // GetAgenticExtraction returns the AgenticExtraction field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetAgenticExtraction() bool {
 	if o == nil || IsNil(o.AgenticExtraction) {
 		var ret bool
@@ -416,6 +461,7 @@ func (o *GroundedExtractionRequest) GetAgenticExtraction() bool {
 
 // GetAgenticExtractionOk returns a tuple with the AgenticExtraction field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetAgenticExtractionOk() (*bool, bool) {
 	if o == nil || IsNil(o.AgenticExtraction) {
 		return nil, false
@@ -433,11 +479,13 @@ func (o *GroundedExtractionRequest) HasAgenticExtraction() bool {
 }
 
 // SetAgenticExtraction gets a reference to the given bool and assigns it to the AgenticExtraction field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetAgenticExtraction(v bool) {
 	o.AgenticExtraction = &v
 }
 
 // GetExtractAgent returns the ExtractAgent field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetExtractAgent() string {
 	if o == nil || IsNil(o.ExtractAgent) {
 		var ret string
@@ -448,6 +496,7 @@ func (o *GroundedExtractionRequest) GetExtractAgent() string {
 
 // GetExtractAgentOk returns a tuple with the ExtractAgent field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetExtractAgentOk() (*string, bool) {
 	if o == nil || IsNil(o.ExtractAgent) {
 		return nil, false
@@ -465,6 +514,7 @@ func (o *GroundedExtractionRequest) HasExtractAgent() bool {
 }
 
 // SetExtractAgent gets a reference to the given string and assigns it to the ExtractAgent field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetExtractAgent(v string) {
 	o.ExtractAgent = &v
 }
@@ -502,6 +552,7 @@ func (o *GroundedExtractionRequest) SetUpdateProperties(v bool) {
 }
 
 // GetConfig returns the Config field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetConfig() InteractionExecutionConfiguration {
 	if o == nil || IsNil(o.Config) {
 		var ret InteractionExecutionConfiguration
@@ -512,6 +563,7 @@ func (o *GroundedExtractionRequest) GetConfig() InteractionExecutionConfiguratio
 
 // GetConfigOk returns a tuple with the Config field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetConfigOk() (*InteractionExecutionConfiguration, bool) {
 	if o == nil || IsNil(o.Config) {
 		return nil, false
@@ -529,11 +581,13 @@ func (o *GroundedExtractionRequest) HasConfig() bool {
 }
 
 // SetConfig gets a reference to the given InteractionExecutionConfiguration and assigns it to the Config field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetConfig(v InteractionExecutionConfiguration) {
 	o.Config = &v
 }
 
 // GetHardConfig returns the HardConfig field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetHardConfig() InteractionExecutionConfiguration {
 	if o == nil || IsNil(o.HardConfig) {
 		var ret InteractionExecutionConfiguration
@@ -544,6 +598,7 @@ func (o *GroundedExtractionRequest) GetHardConfig() InteractionExecutionConfigur
 
 // GetHardConfigOk returns a tuple with the HardConfig field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetHardConfigOk() (*InteractionExecutionConfiguration, bool) {
 	if o == nil || IsNil(o.HardConfig) {
 		return nil, false
@@ -561,11 +616,13 @@ func (o *GroundedExtractionRequest) HasHardConfig() bool {
 }
 
 // SetHardConfig gets a reference to the given InteractionExecutionConfiguration and assigns it to the HardConfig field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetHardConfig(v InteractionExecutionConfiguration) {
 	o.HardConfig = &v
 }
 
 // GetHardnessThreshold returns the HardnessThreshold field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetHardnessThreshold() float32 {
 	if o == nil || IsNil(o.HardnessThreshold) {
 		var ret float32
@@ -576,6 +633,7 @@ func (o *GroundedExtractionRequest) GetHardnessThreshold() float32 {
 
 // GetHardnessThresholdOk returns a tuple with the HardnessThreshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetHardnessThresholdOk() (*float32, bool) {
 	if o == nil || IsNil(o.HardnessThreshold) {
 		return nil, false
@@ -593,11 +651,13 @@ func (o *GroundedExtractionRequest) HasHardnessThreshold() bool {
 }
 
 // SetHardnessThreshold gets a reference to the given float32 and assigns it to the HardnessThreshold field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetHardnessThreshold(v float32) {
 	o.HardnessThreshold = &v
 }
 
 // GetReviewConfig returns the ReviewConfig field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetReviewConfig() InteractionExecutionConfiguration {
 	if o == nil || IsNil(o.ReviewConfig) {
 		var ret InteractionExecutionConfiguration
@@ -608,6 +668,7 @@ func (o *GroundedExtractionRequest) GetReviewConfig() InteractionExecutionConfig
 
 // GetReviewConfigOk returns a tuple with the ReviewConfig field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetReviewConfigOk() (*InteractionExecutionConfiguration, bool) {
 	if o == nil || IsNil(o.ReviewConfig) {
 		return nil, false
@@ -625,11 +686,13 @@ func (o *GroundedExtractionRequest) HasReviewConfig() bool {
 }
 
 // SetReviewConfig gets a reference to the given InteractionExecutionConfiguration and assigns it to the ReviewConfig field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetReviewConfig(v InteractionExecutionConfiguration) {
 	o.ReviewConfig = &v
 }
 
 // GetReviewThreshold returns the ReviewThreshold field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetReviewThreshold() float32 {
 	if o == nil || IsNil(o.ReviewThreshold) {
 		var ret float32
@@ -640,6 +703,7 @@ func (o *GroundedExtractionRequest) GetReviewThreshold() float32 {
 
 // GetReviewThresholdOk returns a tuple with the ReviewThreshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetReviewThresholdOk() (*float32, bool) {
 	if o == nil || IsNil(o.ReviewThreshold) {
 		return nil, false
@@ -657,11 +721,13 @@ func (o *GroundedExtractionRequest) HasReviewThreshold() bool {
 }
 
 // SetReviewThreshold gets a reference to the given float32 and assigns it to the ReviewThreshold field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetReviewThreshold(v float32) {
 	o.ReviewThreshold = &v
 }
 
 // GetCoverageReviewThreshold returns the CoverageReviewThreshold field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetCoverageReviewThreshold() float32 {
 	if o == nil || IsNil(o.CoverageReviewThreshold) {
 		var ret float32
@@ -672,6 +738,7 @@ func (o *GroundedExtractionRequest) GetCoverageReviewThreshold() float32 {
 
 // GetCoverageReviewThresholdOk returns a tuple with the CoverageReviewThreshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetCoverageReviewThresholdOk() (*float32, bool) {
 	if o == nil || IsNil(o.CoverageReviewThreshold) {
 		return nil, false
@@ -689,11 +756,13 @@ func (o *GroundedExtractionRequest) HasCoverageReviewThreshold() bool {
 }
 
 // SetCoverageReviewThreshold gets a reference to the given float32 and assigns it to the CoverageReviewThreshold field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetCoverageReviewThreshold(v float32) {
 	o.CoverageReviewThreshold = &v
 }
 
 // GetForceReview returns the ForceReview field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetForceReview() bool {
 	if o == nil || IsNil(o.ForceReview) {
 		var ret bool
@@ -704,6 +773,7 @@ func (o *GroundedExtractionRequest) GetForceReview() bool {
 
 // GetForceReviewOk returns a tuple with the ForceReview field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetForceReviewOk() (*bool, bool) {
 	if o == nil || IsNil(o.ForceReview) {
 		return nil, false
@@ -721,6 +791,7 @@ func (o *GroundedExtractionRequest) HasForceReview() bool {
 }
 
 // SetForceReview gets a reference to the given bool and assigns it to the ForceReview field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetForceReview(v bool) {
 	o.ForceReview = &v
 }
@@ -758,6 +829,7 @@ func (o *GroundedExtractionRequest) SetOperatorInstructions(v string) {
 }
 
 // GetUserPrompt returns the UserPrompt field value if set, zero value otherwise.
+// Deprecated
 func (o *GroundedExtractionRequest) GetUserPrompt() string {
 	if o == nil || IsNil(o.UserPrompt) {
 		var ret string
@@ -768,6 +840,7 @@ func (o *GroundedExtractionRequest) GetUserPrompt() string {
 
 // GetUserPromptOk returns a tuple with the UserPrompt field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *GroundedExtractionRequest) GetUserPromptOk() (*string, bool) {
 	if o == nil || IsNil(o.UserPrompt) {
 		return nil, false
@@ -785,8 +858,105 @@ func (o *GroundedExtractionRequest) HasUserPrompt() bool {
 }
 
 // SetUserPrompt gets a reference to the given string and assigns it to the UserPrompt field.
+// Deprecated
 func (o *GroundedExtractionRequest) SetUserPrompt(v string) {
 	o.UserPrompt = &v
+}
+
+// GetOptonTier returns the OptonTier field value if set, zero value otherwise.
+func (o *GroundedExtractionRequest) GetOptonTier() string {
+	if o == nil || IsNil(o.OptonTier) {
+		var ret string
+		return ret
+	}
+	return *o.OptonTier
+}
+
+// GetOptonTierOk returns a tuple with the OptonTier field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionRequest) GetOptonTierOk() (*string, bool) {
+	if o == nil || IsNil(o.OptonTier) {
+		return nil, false
+	}
+	return o.OptonTier, true
+}
+
+// HasOptonTier returns a boolean if a field has been set.
+func (o *GroundedExtractionRequest) HasOptonTier() bool {
+	if o != nil && !IsNil(o.OptonTier) {
+		return true
+	}
+
+	return false
+}
+
+// SetOptonTier gets a reference to the given string and assigns it to the OptonTier field.
+func (o *GroundedExtractionRequest) SetOptonTier(v string) {
+	o.OptonTier = &v
+}
+
+// GetSovereign returns the Sovereign field value if set, zero value otherwise.
+func (o *GroundedExtractionRequest) GetSovereign() bool {
+	if o == nil || IsNil(o.Sovereign) {
+		var ret bool
+		return ret
+	}
+	return *o.Sovereign
+}
+
+// GetSovereignOk returns a tuple with the Sovereign field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionRequest) GetSovereignOk() (*bool, bool) {
+	if o == nil || IsNil(o.Sovereign) {
+		return nil, false
+	}
+	return o.Sovereign, true
+}
+
+// HasSovereign returns a boolean if a field has been set.
+func (o *GroundedExtractionRequest) HasSovereign() bool {
+	if o != nil && !IsNil(o.Sovereign) {
+		return true
+	}
+
+	return false
+}
+
+// SetSovereign gets a reference to the given bool and assigns it to the Sovereign field.
+func (o *GroundedExtractionRequest) SetSovereign(v bool) {
+	o.Sovereign = &v
+}
+
+// GetConfidenceThreshold returns the ConfidenceThreshold field value if set, zero value otherwise.
+func (o *GroundedExtractionRequest) GetConfidenceThreshold() float32 {
+	if o == nil || IsNil(o.ConfidenceThreshold) {
+		var ret float32
+		return ret
+	}
+	return *o.ConfidenceThreshold
+}
+
+// GetConfidenceThresholdOk returns a tuple with the ConfidenceThreshold field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionRequest) GetConfidenceThresholdOk() (*float32, bool) {
+	if o == nil || IsNil(o.ConfidenceThreshold) {
+		return nil, false
+	}
+	return o.ConfidenceThreshold, true
+}
+
+// HasConfidenceThreshold returns a boolean if a field has been set.
+func (o *GroundedExtractionRequest) HasConfidenceThreshold() bool {
+	if o != nil && !IsNil(o.ConfidenceThreshold) {
+		return true
+	}
+
+	return false
+}
+
+// SetConfidenceThreshold gets a reference to the given float32 and assigns it to the ConfidenceThreshold field.
+func (o *GroundedExtractionRequest) SetConfidenceThreshold(v float32) {
+	o.ConfidenceThreshold = &v
 }
 
 func (o GroundedExtractionRequest) MarshalJSON() ([]byte, error) {
@@ -865,6 +1035,15 @@ func (o GroundedExtractionRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UserPrompt) {
 		toSerialize["user_prompt"] = o.UserPrompt
 	}
+	if !IsNil(o.OptonTier) {
+		toSerialize["opton_tier"] = o.OptonTier
+	}
+	if !IsNil(o.Sovereign) {
+		toSerialize["sovereign"] = o.Sovereign
+	}
+	if !IsNil(o.ConfidenceThreshold) {
+		toSerialize["confidence_threshold"] = o.ConfidenceThreshold
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -909,6 +1088,9 @@ func (o *GroundedExtractionRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "force_review")
 		delete(additionalProperties, "operator_instructions")
 		delete(additionalProperties, "user_prompt")
+		delete(additionalProperties, "opton_tier")
+		delete(additionalProperties, "sovereign")
+		delete(additionalProperties, "confidence_threshold")
 		o.AdditionalProperties = additionalProperties
 	}
 

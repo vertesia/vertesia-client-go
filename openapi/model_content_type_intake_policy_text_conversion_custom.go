@@ -21,7 +21,8 @@ var _ MappedNullable = &ContentTypeIntakePolicyTextConversionCustom{}
 type ContentTypeIntakePolicyTextConversionCustom struct {
 	// Interaction ID or qualified name to use when method is custom.
 	Interaction *string `json:"interaction,omitempty"`
-	// Reserved custom-agent conversion target. Standard Intake currently supports custom.interaction only.
+	// Deprecated. Reserved custom-agent conversion target (not implemented; use custom.interaction).
+	// Deprecated
 	Agent *string `json:"agent,omitempty"`
 }
 
@@ -75,6 +76,7 @@ func (o *ContentTypeIntakePolicyTextConversionCustom) SetInteraction(v string) {
 }
 
 // GetAgent returns the Agent field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeIntakePolicyTextConversionCustom) GetAgent() string {
 	if o == nil || IsNil(o.Agent) {
 		var ret string
@@ -85,6 +87,7 @@ func (o *ContentTypeIntakePolicyTextConversionCustom) GetAgent() string {
 
 // GetAgentOk returns a tuple with the Agent field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeIntakePolicyTextConversionCustom) GetAgentOk() (*string, bool) {
 	if o == nil || IsNil(o.Agent) {
 		return nil, false
@@ -102,6 +105,7 @@ func (o *ContentTypeIntakePolicyTextConversionCustom) HasAgent() bool {
 }
 
 // SetAgent gets a reference to the given string and assigns it to the Agent field.
+// Deprecated
 func (o *ContentTypeIntakePolicyTextConversionCustom) SetAgent(v string) {
 	o.Agent = &v
 }

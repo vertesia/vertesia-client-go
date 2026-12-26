@@ -19,6 +19,7 @@ var _ MappedNullable = &ContentTypeIntakePolicy{}
 
 // ContentTypeIntakePolicy Shared intake processing policy. Workflow parameters override content-type policy, which overrides project defaults. Omitted processing fields inherit from the next layer.
 type ContentTypeIntakePolicy struct {
+	Opton *ContentTypeIntakePolicyOpton `json:"opton,omitempty"`
 	// Media analysis defaults. Subscription settings override the content type, which overrides project defaults.
 	MediaAnalysis *IntakeMediaAnalysisOverrides `json:"media_analysis,omitempty"`
 	// Intake orchestration: programmatic runs the standard processing pipeline; agentic delegates processing to the intake agent. Omit to inherit; platform default programmatic.
@@ -56,6 +57,38 @@ func NewContentTypeIntakePolicy() *ContentTypeIntakePolicy {
 func NewContentTypeIntakePolicyWithDefaults() *ContentTypeIntakePolicy {
 	this := ContentTypeIntakePolicy{}
 	return &this
+}
+
+// GetOpton returns the Opton field value if set, zero value otherwise.
+func (o *ContentTypeIntakePolicy) GetOpton() ContentTypeIntakePolicyOpton {
+	if o == nil || IsNil(o.Opton) {
+		var ret ContentTypeIntakePolicyOpton
+		return ret
+	}
+	return *o.Opton
+}
+
+// GetOptonOk returns a tuple with the Opton field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentTypeIntakePolicy) GetOptonOk() (*ContentTypeIntakePolicyOpton, bool) {
+	if o == nil || IsNil(o.Opton) {
+		return nil, false
+	}
+	return o.Opton, true
+}
+
+// HasOpton returns a boolean if a field has been set.
+func (o *ContentTypeIntakePolicy) HasOpton() bool {
+	if o != nil && !IsNil(o.Opton) {
+		return true
+	}
+
+	return false
+}
+
+// SetOpton gets a reference to the given ContentTypeIntakePolicyOpton and assigns it to the Opton field.
+func (o *ContentTypeIntakePolicy) SetOpton(v ContentTypeIntakePolicyOpton) {
+	o.Opton = &v
 }
 
 // GetMediaAnalysis returns the MediaAnalysis field value if set, zero value otherwise.
@@ -420,6 +453,9 @@ func (o ContentTypeIntakePolicy) MarshalJSON() ([]byte, error) {
 
 func (o ContentTypeIntakePolicy) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Opton) {
+		toSerialize["opton"] = o.Opton
+	}
 	if !IsNil(o.MediaAnalysis) {
 		toSerialize["media_analysis"] = o.MediaAnalysis
 	}
@@ -475,6 +511,7 @@ func (o *ContentTypeIntakePolicy) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "opton")
 		delete(additionalProperties, "media_analysis")
 		delete(additionalProperties, "mode")
 		delete(additionalProperties, "identification")

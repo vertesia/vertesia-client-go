@@ -19,37 +19,56 @@ var _ MappedNullable = &ContentTypeExtractionGroundingPolicy{}
 
 // ContentTypeExtractionGroundingPolicy struct for ContentTypeExtractionGroundingPolicy
 type ContentTypeExtractionGroundingPolicy struct {
-	// Enable PDF block-level citation grounding for property extraction.
+	// Enable Opton IDP citation grounding and per-field confidence for property extraction.
 	Enabled *bool `json:"enabled,omitempty"`
-	// Grounded extraction interaction. Defaults to the system grounded extractor.
+	// Opton tier override for grounded IDP extraction (inherits top-level policy opton.tier when omitted).
+	Tier *string `json:"tier,omitempty"`
+	// Require sovereign in-region execution for Opton IDP extraction (inherits top-level policy opton.sovereign when omitted).
+	Sovereign *bool `json:"sovereign,omitempty"`
+	// Per-field calibrated confidence floor (0..1, default 0.8). Any required or non-null field below this threshold sets the document verdict to needs_review.
+	ConfidenceThreshold *float32 `json:"confidence_threshold,omitempty"`
+	// Deprecated. Legacy grounded extraction interaction (ignored by Opton IDP).
+	// Deprecated
 	Interaction *string `json:"interaction,omitempty"`
 	// Maximum pages to process.
 	MaxPages *int32 `json:"max_pages,omitempty"`
-	// Run OCR on every page even when a text layer exists.
+	// Deprecated. Legacy OCR override (Opton auto-detects digital vs scanned pages).
+	// Deprecated
 	ForceOcr *bool `json:"force_ocr,omitempty"`
-	// Attach instrumented page images to the grounded extraction prompt.
+	// Deprecated. Legacy vision prompt flag (Opton is vision-first by default).
+	// Deprecated
 	UseVision *bool `json:"use_vision,omitempty"`
-	// How to read pages with no digital text layer (scans / image-only pages). 'vision' (default): read them off the page image and skip OCR. 'ocr': legacy path — OCR those pages and block-ground on the (lossy) OCR text.
+	// Deprecated. Legacy scan handling mode (Opton grounds scans natively).
+	// Deprecated
 	RasterMode *string `json:"raster_mode,omitempty"`
-	// A1 locate-grid cell size in PDF points for vision pages. Smaller = finer grid (more cells, tighter boxes) but can trip weaker models into over-reading; tune per the model in `config`. Default 15.
+	// Deprecated. Legacy A1 locate-grid cell size in PDF points.
+	// Deprecated
 	GridCellPt *float32 `json:"grid_cell_pt,omitempty"`
-	// Drop block bounding boxes from the extraction prompt. Only sound with use_vision (layout comes from the image).
+	// Deprecated. Legacy block-box prompt flag.
+	// Deprecated
 	OmitBlockBoxes *bool `json:"omit_block_boxes,omitempty"`
-	// Maximum pages per grounded extraction call before windowing.
+	// Deprecated. Legacy windowed extraction size.
+	// Deprecated
 	WindowPages *int32 `json:"window_pages,omitempty"`
 	// Update object properties with grounded extraction data. Default true.
 	UpdateProperties *bool `json:"update_properties,omitempty"`
-	// Model execution configuration for the main grounded extraction interaction.
+	// Deprecated for Opton IDP. Model execution configuration for legacy grounded extraction.
+	// Deprecated
 	Config *InteractionExecutionConfiguration `json:"config,omitempty"`
-	// Model execution configuration used for hard-to-read content.
+	// Deprecated for Opton IDP. Legacy escalation model configuration for hard-to-read content.
+	// Deprecated
 	HardConfig *InteractionExecutionConfiguration `json:"hard_config,omitempty"`
-	// Hardness score at or above which hard_config is used. Default 0.5.
+	// Deprecated for Opton IDP. Legacy hardness threshold for hard_config escalation.
+	// Deprecated
 	HardnessThreshold *float32 `json:"hardness_threshold,omitempty"`
-	// Minimum citations-per-leaf-value ratio; completions below it retry with escalation. Default 0.3.
+	// Deprecated. Legacy citation density floor (unused by Opton IDP).
+	// Deprecated
 	MinCitationDensity *float32 `json:"min_citation_density,omitempty"`
-	// Re-run OCR instead of restoring durable OCR artifacts (stale pipeline output).
+	// Deprecated. Legacy OCR cache bypass flag.
+	// Deprecated
 	RefreshOcr *bool `json:"refresh_ocr,omitempty"`
-	// Optional post-extraction review pass.
+	// Deprecated. Legacy post-extraction review pass (ignored by Opton IDP).
+	// Deprecated
 	Review *ContentTypeExtractionGroundingReviewPolicy `json:"review,omitempty"`
 }
 
@@ -102,7 +121,104 @@ func (o *ContentTypeExtractionGroundingPolicy) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
+// GetTier returns the Tier field value if set, zero value otherwise.
+func (o *ContentTypeExtractionGroundingPolicy) GetTier() string {
+	if o == nil || IsNil(o.Tier) {
+		var ret string
+		return ret
+	}
+	return *o.Tier
+}
+
+// GetTierOk returns a tuple with the Tier field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentTypeExtractionGroundingPolicy) GetTierOk() (*string, bool) {
+	if o == nil || IsNil(o.Tier) {
+		return nil, false
+	}
+	return o.Tier, true
+}
+
+// HasTier returns a boolean if a field has been set.
+func (o *ContentTypeExtractionGroundingPolicy) HasTier() bool {
+	if o != nil && !IsNil(o.Tier) {
+		return true
+	}
+
+	return false
+}
+
+// SetTier gets a reference to the given string and assigns it to the Tier field.
+func (o *ContentTypeExtractionGroundingPolicy) SetTier(v string) {
+	o.Tier = &v
+}
+
+// GetSovereign returns the Sovereign field value if set, zero value otherwise.
+func (o *ContentTypeExtractionGroundingPolicy) GetSovereign() bool {
+	if o == nil || IsNil(o.Sovereign) {
+		var ret bool
+		return ret
+	}
+	return *o.Sovereign
+}
+
+// GetSovereignOk returns a tuple with the Sovereign field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentTypeExtractionGroundingPolicy) GetSovereignOk() (*bool, bool) {
+	if o == nil || IsNil(o.Sovereign) {
+		return nil, false
+	}
+	return o.Sovereign, true
+}
+
+// HasSovereign returns a boolean if a field has been set.
+func (o *ContentTypeExtractionGroundingPolicy) HasSovereign() bool {
+	if o != nil && !IsNil(o.Sovereign) {
+		return true
+	}
+
+	return false
+}
+
+// SetSovereign gets a reference to the given bool and assigns it to the Sovereign field.
+func (o *ContentTypeExtractionGroundingPolicy) SetSovereign(v bool) {
+	o.Sovereign = &v
+}
+
+// GetConfidenceThreshold returns the ConfidenceThreshold field value if set, zero value otherwise.
+func (o *ContentTypeExtractionGroundingPolicy) GetConfidenceThreshold() float32 {
+	if o == nil || IsNil(o.ConfidenceThreshold) {
+		var ret float32
+		return ret
+	}
+	return *o.ConfidenceThreshold
+}
+
+// GetConfidenceThresholdOk returns a tuple with the ConfidenceThreshold field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentTypeExtractionGroundingPolicy) GetConfidenceThresholdOk() (*float32, bool) {
+	if o == nil || IsNil(o.ConfidenceThreshold) {
+		return nil, false
+	}
+	return o.ConfidenceThreshold, true
+}
+
+// HasConfidenceThreshold returns a boolean if a field has been set.
+func (o *ContentTypeExtractionGroundingPolicy) HasConfidenceThreshold() bool {
+	if o != nil && !IsNil(o.ConfidenceThreshold) {
+		return true
+	}
+
+	return false
+}
+
+// SetConfidenceThreshold gets a reference to the given float32 and assigns it to the ConfidenceThreshold field.
+func (o *ContentTypeExtractionGroundingPolicy) SetConfidenceThreshold(v float32) {
+	o.ConfidenceThreshold = &v
+}
+
 // GetInteraction returns the Interaction field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetInteraction() string {
 	if o == nil || IsNil(o.Interaction) {
 		var ret string
@@ -113,6 +229,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetInteraction() string {
 
 // GetInteractionOk returns a tuple with the Interaction field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetInteractionOk() (*string, bool) {
 	if o == nil || IsNil(o.Interaction) {
 		return nil, false
@@ -130,6 +247,7 @@ func (o *ContentTypeExtractionGroundingPolicy) HasInteraction() bool {
 }
 
 // SetInteraction gets a reference to the given string and assigns it to the Interaction field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetInteraction(v string) {
 	o.Interaction = &v
 }
@@ -167,6 +285,7 @@ func (o *ContentTypeExtractionGroundingPolicy) SetMaxPages(v int32) {
 }
 
 // GetForceOcr returns the ForceOcr field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetForceOcr() bool {
 	if o == nil || IsNil(o.ForceOcr) {
 		var ret bool
@@ -177,6 +296,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetForceOcr() bool {
 
 // GetForceOcrOk returns a tuple with the ForceOcr field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetForceOcrOk() (*bool, bool) {
 	if o == nil || IsNil(o.ForceOcr) {
 		return nil, false
@@ -194,11 +314,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasForceOcr() bool {
 }
 
 // SetForceOcr gets a reference to the given bool and assigns it to the ForceOcr field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetForceOcr(v bool) {
 	o.ForceOcr = &v
 }
 
 // GetUseVision returns the UseVision field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetUseVision() bool {
 	if o == nil || IsNil(o.UseVision) {
 		var ret bool
@@ -209,6 +331,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetUseVision() bool {
 
 // GetUseVisionOk returns a tuple with the UseVision field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetUseVisionOk() (*bool, bool) {
 	if o == nil || IsNil(o.UseVision) {
 		return nil, false
@@ -226,11 +349,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasUseVision() bool {
 }
 
 // SetUseVision gets a reference to the given bool and assigns it to the UseVision field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetUseVision(v bool) {
 	o.UseVision = &v
 }
 
 // GetRasterMode returns the RasterMode field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetRasterMode() string {
 	if o == nil || IsNil(o.RasterMode) {
 		var ret string
@@ -241,6 +366,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetRasterMode() string {
 
 // GetRasterModeOk returns a tuple with the RasterMode field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetRasterModeOk() (*string, bool) {
 	if o == nil || IsNil(o.RasterMode) {
 		return nil, false
@@ -258,11 +384,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasRasterMode() bool {
 }
 
 // SetRasterMode gets a reference to the given string and assigns it to the RasterMode field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetRasterMode(v string) {
 	o.RasterMode = &v
 }
 
 // GetGridCellPt returns the GridCellPt field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetGridCellPt() float32 {
 	if o == nil || IsNil(o.GridCellPt) {
 		var ret float32
@@ -273,6 +401,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetGridCellPt() float32 {
 
 // GetGridCellPtOk returns a tuple with the GridCellPt field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetGridCellPtOk() (*float32, bool) {
 	if o == nil || IsNil(o.GridCellPt) {
 		return nil, false
@@ -290,11 +419,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasGridCellPt() bool {
 }
 
 // SetGridCellPt gets a reference to the given float32 and assigns it to the GridCellPt field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetGridCellPt(v float32) {
 	o.GridCellPt = &v
 }
 
 // GetOmitBlockBoxes returns the OmitBlockBoxes field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetOmitBlockBoxes() bool {
 	if o == nil || IsNil(o.OmitBlockBoxes) {
 		var ret bool
@@ -305,6 +436,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetOmitBlockBoxes() bool {
 
 // GetOmitBlockBoxesOk returns a tuple with the OmitBlockBoxes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetOmitBlockBoxesOk() (*bool, bool) {
 	if o == nil || IsNil(o.OmitBlockBoxes) {
 		return nil, false
@@ -322,11 +454,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasOmitBlockBoxes() bool {
 }
 
 // SetOmitBlockBoxes gets a reference to the given bool and assigns it to the OmitBlockBoxes field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetOmitBlockBoxes(v bool) {
 	o.OmitBlockBoxes = &v
 }
 
 // GetWindowPages returns the WindowPages field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetWindowPages() int32 {
 	if o == nil || IsNil(o.WindowPages) {
 		var ret int32
@@ -337,6 +471,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetWindowPages() int32 {
 
 // GetWindowPagesOk returns a tuple with the WindowPages field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetWindowPagesOk() (*int32, bool) {
 	if o == nil || IsNil(o.WindowPages) {
 		return nil, false
@@ -354,6 +489,7 @@ func (o *ContentTypeExtractionGroundingPolicy) HasWindowPages() bool {
 }
 
 // SetWindowPages gets a reference to the given int32 and assigns it to the WindowPages field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetWindowPages(v int32) {
 	o.WindowPages = &v
 }
@@ -391,6 +527,7 @@ func (o *ContentTypeExtractionGroundingPolicy) SetUpdateProperties(v bool) {
 }
 
 // GetConfig returns the Config field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetConfig() InteractionExecutionConfiguration {
 	if o == nil || IsNil(o.Config) {
 		var ret InteractionExecutionConfiguration
@@ -401,6 +538,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetConfig() InteractionExecutionC
 
 // GetConfigOk returns a tuple with the Config field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetConfigOk() (*InteractionExecutionConfiguration, bool) {
 	if o == nil || IsNil(o.Config) {
 		return nil, false
@@ -418,11 +556,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasConfig() bool {
 }
 
 // SetConfig gets a reference to the given InteractionExecutionConfiguration and assigns it to the Config field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetConfig(v InteractionExecutionConfiguration) {
 	o.Config = &v
 }
 
 // GetHardConfig returns the HardConfig field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetHardConfig() InteractionExecutionConfiguration {
 	if o == nil || IsNil(o.HardConfig) {
 		var ret InteractionExecutionConfiguration
@@ -433,6 +573,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetHardConfig() InteractionExecut
 
 // GetHardConfigOk returns a tuple with the HardConfig field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetHardConfigOk() (*InteractionExecutionConfiguration, bool) {
 	if o == nil || IsNil(o.HardConfig) {
 		return nil, false
@@ -450,11 +591,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasHardConfig() bool {
 }
 
 // SetHardConfig gets a reference to the given InteractionExecutionConfiguration and assigns it to the HardConfig field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetHardConfig(v InteractionExecutionConfiguration) {
 	o.HardConfig = &v
 }
 
 // GetHardnessThreshold returns the HardnessThreshold field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetHardnessThreshold() float32 {
 	if o == nil || IsNil(o.HardnessThreshold) {
 		var ret float32
@@ -465,6 +608,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetHardnessThreshold() float32 {
 
 // GetHardnessThresholdOk returns a tuple with the HardnessThreshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetHardnessThresholdOk() (*float32, bool) {
 	if o == nil || IsNil(o.HardnessThreshold) {
 		return nil, false
@@ -482,11 +626,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasHardnessThreshold() bool {
 }
 
 // SetHardnessThreshold gets a reference to the given float32 and assigns it to the HardnessThreshold field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetHardnessThreshold(v float32) {
 	o.HardnessThreshold = &v
 }
 
 // GetMinCitationDensity returns the MinCitationDensity field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetMinCitationDensity() float32 {
 	if o == nil || IsNil(o.MinCitationDensity) {
 		var ret float32
@@ -497,6 +643,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetMinCitationDensity() float32 {
 
 // GetMinCitationDensityOk returns a tuple with the MinCitationDensity field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetMinCitationDensityOk() (*float32, bool) {
 	if o == nil || IsNil(o.MinCitationDensity) {
 		return nil, false
@@ -514,11 +661,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasMinCitationDensity() bool {
 }
 
 // SetMinCitationDensity gets a reference to the given float32 and assigns it to the MinCitationDensity field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetMinCitationDensity(v float32) {
 	o.MinCitationDensity = &v
 }
 
 // GetRefreshOcr returns the RefreshOcr field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetRefreshOcr() bool {
 	if o == nil || IsNil(o.RefreshOcr) {
 		var ret bool
@@ -529,6 +678,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetRefreshOcr() bool {
 
 // GetRefreshOcrOk returns a tuple with the RefreshOcr field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetRefreshOcrOk() (*bool, bool) {
 	if o == nil || IsNil(o.RefreshOcr) {
 		return nil, false
@@ -546,11 +696,13 @@ func (o *ContentTypeExtractionGroundingPolicy) HasRefreshOcr() bool {
 }
 
 // SetRefreshOcr gets a reference to the given bool and assigns it to the RefreshOcr field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetRefreshOcr(v bool) {
 	o.RefreshOcr = &v
 }
 
 // GetReview returns the Review field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetReview() ContentTypeExtractionGroundingReviewPolicy {
 	if o == nil || IsNil(o.Review) {
 		var ret ContentTypeExtractionGroundingReviewPolicy
@@ -561,6 +713,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetReview() ContentTypeExtraction
 
 // GetReviewOk returns a tuple with the Review field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetReviewOk() (*ContentTypeExtractionGroundingReviewPolicy, bool) {
 	if o == nil || IsNil(o.Review) {
 		return nil, false
@@ -578,6 +731,7 @@ func (o *ContentTypeExtractionGroundingPolicy) HasReview() bool {
 }
 
 // SetReview gets a reference to the given ContentTypeExtractionGroundingReviewPolicy and assigns it to the Review field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetReview(v ContentTypeExtractionGroundingReviewPolicy) {
 	o.Review = &v
 }
@@ -594,6 +748,15 @@ func (o ContentTypeExtractionGroundingPolicy) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
+	}
+	if !IsNil(o.Tier) {
+		toSerialize["tier"] = o.Tier
+	}
+	if !IsNil(o.Sovereign) {
+		toSerialize["sovereign"] = o.Sovereign
+	}
+	if !IsNil(o.ConfidenceThreshold) {
+		toSerialize["confidence_threshold"] = o.ConfidenceThreshold
 	}
 	if !IsNil(o.Interaction) {
 		toSerialize["interaction"] = o.Interaction

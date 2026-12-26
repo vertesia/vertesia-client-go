@@ -23,7 +23,8 @@ type EmbeddingTypeEnabledMap struct {
 	Text *bool `json:"text,omitempty"`
 	// Generate image embeddings when applicable. False disables this step; true still requires image embeddings to be enabled in the project.
 	Image *bool `json:"image,omitempty"`
-	// Generate embeddings from extracted properties. False disables this step; true still requires property embeddings to be enabled in the project.
+	// Deprecated. Separate property embeddings are retired; non-null properties are embedded inside the Document Identity text vector.
+	// Deprecated
 	Properties *bool `json:"properties,omitempty"`
 }
 
@@ -109,6 +110,7 @@ func (o *EmbeddingTypeEnabledMap) SetImage(v bool) {
 }
 
 // GetProperties returns the Properties field value if set, zero value otherwise.
+// Deprecated
 func (o *EmbeddingTypeEnabledMap) GetProperties() bool {
 	if o == nil || IsNil(o.Properties) {
 		var ret bool
@@ -119,6 +121,7 @@ func (o *EmbeddingTypeEnabledMap) GetProperties() bool {
 
 // GetPropertiesOk returns a tuple with the Properties field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *EmbeddingTypeEnabledMap) GetPropertiesOk() (*bool, bool) {
 	if o == nil || IsNil(o.Properties) {
 		return nil, false
@@ -136,6 +139,7 @@ func (o *EmbeddingTypeEnabledMap) HasProperties() bool {
 }
 
 // SetProperties gets a reference to the given bool and assigns it to the Properties field.
+// Deprecated
 func (o *EmbeddingTypeEnabledMap) SetProperties(v bool) {
 	o.Properties = &v
 }
