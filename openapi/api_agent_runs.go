@@ -4017,7 +4017,7 @@ func (r ApiSignalAgentRunRequest) Execute() (*SignalAgentResponse, *http.Respons
 /*
 SignalAgentRun Signal an agent run
 
-Sends a named signal to an agent run.
+Sends a named signal to an agent run. Input sent with the token of an agent run or a service account never answers a tool approval. Such a token cannot change the tool approval mode (403).
 
 **Required permissions:** `workflow:run`
 

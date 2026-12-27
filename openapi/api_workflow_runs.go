@@ -1463,7 +1463,7 @@ func (r ApiSignalWorkflowRunRequest) Execute() (*SignalAgentResponse, *http.Resp
 /*
 SignalWorkflowRun Signal a workflow run
 
-Sends a named signal to a running workflow.
+Sends a named signal to a running workflow. Input sent with the token of an agent run or a service account never answers a tool approval. Such a token cannot change the tool approval mode (403).
 
 **Required permissions:** `workflow:run`
 

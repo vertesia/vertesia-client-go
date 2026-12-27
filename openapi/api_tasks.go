@@ -192,7 +192,7 @@ func (r ApiCompleteTaskRequest) Execute() (*Task, *http.Response, error) {
 /*
 CompleteTask Complete a task
 
-Completes a durable task and signals the backing agent or process workflow with the submitted result. Answers 409 when the task was already given a different answer or its run has ended. A tool approval task (`source.node: tool_approval`) takes `{ decision, feedback? }` where decision is `allow_once`, `allow_for_run`, `deny` or `deny_with_feedback` (which needs feedback); completing it again with the same decision returns the task without signalling the run twice.
+Completes a durable task and signals the backing agent or process workflow with the submitted result. Answers 409 when the task was already given a different answer or its run has ended. A tool approval task (`source.node: tool_approval`) takes `{ decision, feedback? }` where decision is `allow_once`, `allow_for_run`, `deny` or `deny_with_feedback` (which needs feedback); completing it again with the same decision returns the task without signalling the run twice. The token of an agent run or a service account cannot complete it (403): a person decides.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param taskId The task ID, as 24 hexadecimal characters.
