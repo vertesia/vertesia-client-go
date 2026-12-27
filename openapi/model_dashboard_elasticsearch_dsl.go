@@ -19,11 +19,11 @@ var _ MappedNullable = &DashboardElasticsearchDsl{}
 
 // DashboardElasticsearchDsl Elasticsearch DSL supported by dashboard data sources. Queries execute through Vertesia Store, so project/security filtering remains server-side.
 type DashboardElasticsearchDsl struct {
-	Query                map[string]interface{}   `json:"query,omitempty"`
-	Aggs                 map[string]interface{}   `json:"aggs,omitempty"`
-	Size                 *float32                 `json:"size,omitempty"`
-	From                 *float32                 `json:"from,omitempty"`
-	Sort                 []map[string]interface{} `json:"sort,omitempty"`
+	Query                map[string]interface{}    `json:"query,omitempty"`
+	Aggs                 map[string]interface{}    `json:"aggs,omitempty"`
+	Size                 *float32                  `json:"size,omitempty"`
+	From                 *float32                  `json:"from,omitempty"`
+	Sort                 []*map[string]interface{} `json:"sort,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -177,9 +177,9 @@ func (o *DashboardElasticsearchDsl) SetFrom(v float32) {
 }
 
 // GetSort returns the Sort field value if set, zero value otherwise.
-func (o *DashboardElasticsearchDsl) GetSort() []map[string]interface{} {
+func (o *DashboardElasticsearchDsl) GetSort() []*map[string]interface{} {
 	if o == nil || IsNil(o.Sort) {
-		var ret []map[string]interface{}
+		var ret []*map[string]interface{}
 		return ret
 	}
 	return o.Sort
@@ -187,7 +187,7 @@ func (o *DashboardElasticsearchDsl) GetSort() []map[string]interface{} {
 
 // GetSortOk returns a tuple with the Sort field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *DashboardElasticsearchDsl) GetSortOk() ([]map[string]interface{}, bool) {
+func (o *DashboardElasticsearchDsl) GetSortOk() ([]*map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Sort) {
 		return nil, false
 	}
@@ -203,8 +203,8 @@ func (o *DashboardElasticsearchDsl) HasSort() bool {
 	return false
 }
 
-// SetSort gets a reference to the given []map[string]interface{} and assigns it to the Sort field.
-func (o *DashboardElasticsearchDsl) SetSort(v []map[string]interface{}) {
+// SetSort gets a reference to the given []*map[string]interface{} and assigns it to the Sort field.
+func (o *DashboardElasticsearchDsl) SetSort(v []*map[string]interface{}) {
 	o.Sort = v
 }
 

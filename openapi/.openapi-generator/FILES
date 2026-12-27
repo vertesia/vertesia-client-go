@@ -427,6 +427,7 @@ model_content_object_type_status.go
 model_content_object_user_permissions.go
 model_content_query_payload.go
 model_content_query_payload_dsl.go
+model_content_query_payload_dsl__source.go
 model_content_query_result.go
 model_content_query_result_columns_inner.go
 model_content_query_result_hits_inner.go

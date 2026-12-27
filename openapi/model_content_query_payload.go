@@ -17,14 +17,22 @@ import (
 // checks if the ContentQueryPayload type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ContentQueryPayload{}
 
-// ContentQueryPayload Exactly one of `sql`, `esql` or `dsl`. An empty `sql` or `esql` counts as absent.
+// ContentQueryPayload Query the project content index. Provide `dsl` (recommended Elasticsearch Query DSL subset), or the deprecated `sql` or `esql` string. Exactly one of `dsl`, `sql`, or `esql` must be provided; an empty `sql` or `esql` counts as absent.
 type ContentQueryPayload struct {
-	Sql    *string                 `json:"sql,omitempty"`
-	Esql   *string                 `json:"esql,omitempty"`
-	Dsl    *ContentQueryPayloadDsl `json:"dsl,omitempty"`
-	Format *string                 `json:"format,omitempty"`
+	// Deprecated. SQL query against the project index (`FROM content`). Prefer `dsl`.
+	// Deprecated
+	Sql *string `json:"sql,omitempty"`
+	// Deprecated. ES|QL query against the project index (`FROM content`). Prefer `dsl`.
+	// Deprecated
+	Esql *string                 `json:"esql,omitempty"`
+	Dsl  *ContentQueryPayloadDsl `json:"dsl,omitempty"`
+	// Deprecated and ignored by the server.
+	// Deprecated
+	Format *string `json:"format,omitempty"`
 	// Optional collection ID to restrict a DSL query to the collection members (static or dynamic).
-	CollectionId         *string `json:"collection_id,omitempty"`
+	CollectionId *string `json:"collection_id,omitempty"`
+	// Include superseded document revisions across all query modes. Defaults to false (head revisions only).
+	AllRevisions         *bool `json:"all_revisions,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -48,6 +56,7 @@ func NewContentQueryPayloadWithDefaults() *ContentQueryPayload {
 }
 
 // GetSql returns the Sql field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentQueryPayload) GetSql() string {
 	if o == nil || IsNil(o.Sql) {
 		var ret string
@@ -58,6 +67,7 @@ func (o *ContentQueryPayload) GetSql() string {
 
 // GetSqlOk returns a tuple with the Sql field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentQueryPayload) GetSqlOk() (*string, bool) {
 	if o == nil || IsNil(o.Sql) {
 		return nil, false
@@ -75,11 +85,13 @@ func (o *ContentQueryPayload) HasSql() bool {
 }
 
 // SetSql gets a reference to the given string and assigns it to the Sql field.
+// Deprecated
 func (o *ContentQueryPayload) SetSql(v string) {
 	o.Sql = &v
 }
 
 // GetEsql returns the Esql field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentQueryPayload) GetEsql() string {
 	if o == nil || IsNil(o.Esql) {
 		var ret string
@@ -90,6 +102,7 @@ func (o *ContentQueryPayload) GetEsql() string {
 
 // GetEsqlOk returns a tuple with the Esql field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentQueryPayload) GetEsqlOk() (*string, bool) {
 	if o == nil || IsNil(o.Esql) {
 		return nil, false
@@ -107,6 +120,7 @@ func (o *ContentQueryPayload) HasEsql() bool {
 }
 
 // SetEsql gets a reference to the given string and assigns it to the Esql field.
+// Deprecated
 func (o *ContentQueryPayload) SetEsql(v string) {
 	o.Esql = &v
 }
@@ -144,6 +158,7 @@ func (o *ContentQueryPayload) SetDsl(v ContentQueryPayloadDsl) {
 }
 
 // GetFormat returns the Format field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentQueryPayload) GetFormat() string {
 	if o == nil || IsNil(o.Format) {
 		var ret string
@@ -154,6 +169,7 @@ func (o *ContentQueryPayload) GetFormat() string {
 
 // GetFormatOk returns a tuple with the Format field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentQueryPayload) GetFormatOk() (*string, bool) {
 	if o == nil || IsNil(o.Format) {
 		return nil, false
@@ -171,6 +187,7 @@ func (o *ContentQueryPayload) HasFormat() bool {
 }
 
 // SetFormat gets a reference to the given string and assigns it to the Format field.
+// Deprecated
 func (o *ContentQueryPayload) SetFormat(v string) {
 	o.Format = &v
 }
@@ -207,6 +224,38 @@ func (o *ContentQueryPayload) SetCollectionId(v string) {
 	o.CollectionId = &v
 }
 
+// GetAllRevisions returns the AllRevisions field value if set, zero value otherwise.
+func (o *ContentQueryPayload) GetAllRevisions() bool {
+	if o == nil || IsNil(o.AllRevisions) {
+		var ret bool
+		return ret
+	}
+	return *o.AllRevisions
+}
+
+// GetAllRevisionsOk returns a tuple with the AllRevisions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentQueryPayload) GetAllRevisionsOk() (*bool, bool) {
+	if o == nil || IsNil(o.AllRevisions) {
+		return nil, false
+	}
+	return o.AllRevisions, true
+}
+
+// HasAllRevisions returns a boolean if a field has been set.
+func (o *ContentQueryPayload) HasAllRevisions() bool {
+	if o != nil && !IsNil(o.AllRevisions) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllRevisions gets a reference to the given bool and assigns it to the AllRevisions field.
+func (o *ContentQueryPayload) SetAllRevisions(v bool) {
+	o.AllRevisions = &v
+}
+
 func (o ContentQueryPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -231,6 +280,9 @@ func (o ContentQueryPayload) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CollectionId) {
 		toSerialize["collection_id"] = o.CollectionId
+	}
+	if !IsNil(o.AllRevisions) {
+		toSerialize["all_revisions"] = o.AllRevisions
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -259,6 +311,7 @@ func (o *ContentQueryPayload) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "dsl")
 		delete(additionalProperties, "format")
 		delete(additionalProperties, "collection_id")
+		delete(additionalProperties, "all_revisions")
 		o.AdditionalProperties = additionalProperties
 	}
 

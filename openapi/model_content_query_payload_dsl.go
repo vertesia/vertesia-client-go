@@ -17,13 +17,19 @@ import (
 // checks if the ContentQueryPayloadDsl type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ContentQueryPayloadDsl{}
 
-// ContentQueryPayloadDsl struct for ContentQueryPayloadDsl
+// ContentQueryPayloadDsl Elasticsearch Query DSL subset supporting `query`, `aggs`, `size`, `from`, `sort`, and `_source`.
 type ContentQueryPayloadDsl struct {
-	Query map[string]interface{}    `json:"query,omitempty"`
-	Aggs  map[string]interface{}    `json:"aggs,omitempty"`
-	Size  *float32                  `json:"size,omitempty"`
-	From  *float32                  `json:"from,omitempty"`
-	Sort  []*map[string]interface{} `json:"sort,omitempty"`
+	// Elasticsearch query clause (for example `{ \"match_all\": {} }`).
+	Query map[string]interface{} `json:"query,omitempty"`
+	// Elasticsearch aggregations object.
+	Aggs map[string]interface{} `json:"aggs,omitempty"`
+	// Maximum number of hits to return (default 100). `from + size` must be at most 10000.
+	Size *float32 `json:"size,omitempty"`
+	// Pagination offset (default 0). `from + size` must be at most 10000.
+	From *float32 `json:"from,omitempty"`
+	// Sort clauses (for example `[{ \"created_at\": \"desc\" }]`).
+	Sort   []*map[string]interface{}     `json:"sort,omitempty"`
+	Source *ContentQueryPayloadDslSource `json:"_source,omitempty"`
 }
 
 // NewContentQueryPayloadDsl instantiates a new ContentQueryPayloadDsl object
@@ -43,9 +49,9 @@ func NewContentQueryPayloadDslWithDefaults() *ContentQueryPayloadDsl {
 	return &this
 }
 
-// GetQuery returns the Query field value if set, zero value otherwise (both if not set or set to explicit null).
+// GetQuery returns the Query field value if set, zero value otherwise.
 func (o *ContentQueryPayloadDsl) GetQuery() map[string]interface{} {
-	if o == nil {
+	if o == nil || IsNil(o.Query) {
 		var ret map[string]interface{}
 		return ret
 	}
@@ -54,7 +60,6 @@ func (o *ContentQueryPayloadDsl) GetQuery() map[string]interface{} {
 
 // GetQueryOk returns a tuple with the Query field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ContentQueryPayloadDsl) GetQueryOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Query) {
 		return map[string]interface{}{}, false
@@ -76,9 +81,9 @@ func (o *ContentQueryPayloadDsl) SetQuery(v map[string]interface{}) {
 	o.Query = v
 }
 
-// GetAggs returns the Aggs field value if set, zero value otherwise (both if not set or set to explicit null).
+// GetAggs returns the Aggs field value if set, zero value otherwise.
 func (o *ContentQueryPayloadDsl) GetAggs() map[string]interface{} {
-	if o == nil {
+	if o == nil || IsNil(o.Aggs) {
 		var ret map[string]interface{}
 		return ret
 	}
@@ -87,7 +92,6 @@ func (o *ContentQueryPayloadDsl) GetAggs() map[string]interface{} {
 
 // GetAggsOk returns a tuple with the Aggs field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ContentQueryPayloadDsl) GetAggsOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Aggs) {
 		return map[string]interface{}{}, false
@@ -205,6 +209,38 @@ func (o *ContentQueryPayloadDsl) SetSort(v []*map[string]interface{}) {
 	o.Sort = v
 }
 
+// GetSource returns the Source field value if set, zero value otherwise.
+func (o *ContentQueryPayloadDsl) GetSource() ContentQueryPayloadDslSource {
+	if o == nil || IsNil(o.Source) {
+		var ret ContentQueryPayloadDslSource
+		return ret
+	}
+	return *o.Source
+}
+
+// GetSourceOk returns a tuple with the Source field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentQueryPayloadDsl) GetSourceOk() (*ContentQueryPayloadDslSource, bool) {
+	if o == nil || IsNil(o.Source) {
+		return nil, false
+	}
+	return o.Source, true
+}
+
+// HasSource returns a boolean if a field has been set.
+func (o *ContentQueryPayloadDsl) HasSource() bool {
+	if o != nil && !IsNil(o.Source) {
+		return true
+	}
+
+	return false
+}
+
+// SetSource gets a reference to the given ContentQueryPayloadDslSource and assigns it to the Source field.
+func (o *ContentQueryPayloadDsl) SetSource(v ContentQueryPayloadDslSource) {
+	o.Source = &v
+}
+
 func (o ContentQueryPayloadDsl) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -215,10 +251,10 @@ func (o ContentQueryPayloadDsl) MarshalJSON() ([]byte, error) {
 
 func (o ContentQueryPayloadDsl) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if o.Query != nil {
+	if !IsNil(o.Query) {
 		toSerialize["query"] = o.Query
 	}
-	if o.Aggs != nil {
+	if !IsNil(o.Aggs) {
 		toSerialize["aggs"] = o.Aggs
 	}
 	if !IsNil(o.Size) {
@@ -229,6 +265,9 @@ func (o ContentQueryPayloadDsl) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Sort) {
 		toSerialize["sort"] = o.Sort
+	}
+	if !IsNil(o.Source) {
+		toSerialize["_source"] = o.Source
 	}
 	return toSerialize, nil
 }

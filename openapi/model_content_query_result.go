@@ -20,14 +20,18 @@ var _ MappedNullable = &ContentQueryResult{}
 
 // ContentQueryResult struct for ContentQueryResult
 type ContentQueryResult struct {
-	Type                 string                           `json:"type"`
-	Columns              []ContentQueryResultColumnsInner `json:"columns,omitempty"`
-	Rows                 [][]interface{}                  `json:"rows,omitempty"`
-	Hits                 []ContentQueryResultHitsInner    `json:"hits,omitempty"`
-	Total                *float32                         `json:"total,omitempty"`
-	Aggregations         map[string]interface{}           `json:"aggregations,omitempty"`
-	Cursor               *string                          `json:"cursor,omitempty"`
-	Took                 *float32                         `json:"took,omitempty"`
+	Type         string                           `json:"type"`
+	Columns      []ContentQueryResultColumnsInner `json:"columns,omitempty"`
+	Rows         [][]interface{}                  `json:"rows,omitempty"`
+	Hits         []ContentQueryResultHitsInner    `json:"hits,omitempty"`
+	Total        *float32                         `json:"total,omitempty"`
+	Aggregations map[string]interface{}           `json:"aggregations,omitempty"`
+	// Deprecated. No longer populated; check `truncated` instead.
+	// Deprecated
+	Cursor *string `json:"cursor,omitempty"`
+	// True when the backend truncated tabular results before returning (for example SQL fetch_size or ES|QL is_partial).
+	Truncated            *bool    `json:"truncated,omitempty"`
+	Took                 *float32 `json:"took,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -237,6 +241,7 @@ func (o *ContentQueryResult) SetAggregations(v map[string]interface{}) {
 }
 
 // GetCursor returns the Cursor field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentQueryResult) GetCursor() string {
 	if o == nil || IsNil(o.Cursor) {
 		var ret string
@@ -247,6 +252,7 @@ func (o *ContentQueryResult) GetCursor() string {
 
 // GetCursorOk returns a tuple with the Cursor field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentQueryResult) GetCursorOk() (*string, bool) {
 	if o == nil || IsNil(o.Cursor) {
 		return nil, false
@@ -264,8 +270,41 @@ func (o *ContentQueryResult) HasCursor() bool {
 }
 
 // SetCursor gets a reference to the given string and assigns it to the Cursor field.
+// Deprecated
 func (o *ContentQueryResult) SetCursor(v string) {
 	o.Cursor = &v
+}
+
+// GetTruncated returns the Truncated field value if set, zero value otherwise.
+func (o *ContentQueryResult) GetTruncated() bool {
+	if o == nil || IsNil(o.Truncated) {
+		var ret bool
+		return ret
+	}
+	return *o.Truncated
+}
+
+// GetTruncatedOk returns a tuple with the Truncated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContentQueryResult) GetTruncatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Truncated) {
+		return nil, false
+	}
+	return o.Truncated, true
+}
+
+// HasTruncated returns a boolean if a field has been set.
+func (o *ContentQueryResult) HasTruncated() bool {
+	if o != nil && !IsNil(o.Truncated) {
+		return true
+	}
+
+	return false
+}
+
+// SetTruncated gets a reference to the given bool and assigns it to the Truncated field.
+func (o *ContentQueryResult) SetTruncated(v bool) {
+	o.Truncated = &v
 }
 
 // GetTook returns the Took field value if set, zero value otherwise.
@@ -329,6 +368,9 @@ func (o ContentQueryResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Cursor) {
 		toSerialize["cursor"] = o.Cursor
 	}
+	if !IsNil(o.Truncated) {
+		toSerialize["truncated"] = o.Truncated
+	}
 	if !IsNil(o.Took) {
 		toSerialize["took"] = o.Took
 	}
@@ -389,6 +431,7 @@ func (o *ContentQueryResult) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "total")
 		delete(additionalProperties, "aggregations")
 		delete(additionalProperties, "cursor")
+		delete(additionalProperties, "truncated")
 		delete(additionalProperties, "took")
 		o.AdditionalProperties = additionalProperties
 	}
