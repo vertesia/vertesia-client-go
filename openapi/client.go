@@ -118,6 +118,8 @@ type APIClient struct {
 
 	ObjectsAPI *ObjectsAPIService
 
+	OntologyAPI *OntologyAPIService
+
 	PendingAsksAPI *PendingAsksAPIService
 
 	ProcessesAPI *ProcessesAPIService
@@ -222,6 +224,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.OAuthProvidersAPI = (*OAuthProvidersAPIService)(&c.common)
 	c.OIDCFederationAPI = (*OIDCFederationAPIService)(&c.common)
 	c.ObjectsAPI = (*ObjectsAPIService)(&c.common)
+	c.OntologyAPI = (*OntologyAPIService)(&c.common)
 	c.PendingAsksAPI = (*PendingAsksAPIService)(&c.common)
 	c.ProcessesAPI = (*ProcessesAPIService)(&c.common)
 	c.ProjectsAPI = (*ProjectsAPIService)(&c.common)

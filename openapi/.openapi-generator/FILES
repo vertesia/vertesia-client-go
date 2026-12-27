@@ -33,6 +33,7 @@ api_o_auth_grants.go
 api_o_auth_providers.go
 api_objects.go
 api_oidc_federation.go
+api_ontology.go
 api_pending_asks.go
 api_processes.go
 api_projects.go
@@ -366,6 +367,7 @@ model_comparison_experiment_scorecard.go
 model_comparison_run_metrics.go
 model_comparison_verdict_outcome.go
 model_comparison_verdict_record.go
+model_compartment_definition.go
 model_complete_interactive_share_point_link_payload.go
 model_complete_share_point_organization_link_payload.go
 model_complete_task_payload.go
@@ -1004,6 +1006,15 @@ model_object_search_response.go
 model_oidc_federation_connection.go
 model_oidc_federation_connection_payload.go
 model_onboarding_progress.go
+model_ontology_document_counts.go
+model_ontology_document_counts_by_sensitivity_inner.go
+model_ontology_field_known_values.go
+model_ontology_known_value.go
+model_ontology_known_values_response.go
+model_ontology_mode.go
+model_ontology_summary_classification.go
+model_ontology_summary_response.go
+model_ontology_summary_type.go
 model_open_ai_audio_options.go
 model_open_ai_compatible_api.go
 model_open_ai_dalle_options.go
@@ -1238,6 +1249,7 @@ model_semantic_evaluation_status.go
 model_semantic_evaluator.go
 model_send_email_request.go
 model_send_email_response.go
+model_sensitivity_level_definition.go
 model_serper_configuration.go
 model_serper_configuration_input.go
 model_service_account_token_request.go
