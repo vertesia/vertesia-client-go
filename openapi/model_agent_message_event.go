@@ -18,18 +18,19 @@ import (
 
 // AgentMessageEvent - What an agent message means. New types are added over time: ignore the ones you do not know.
 type AgentMessageEvent struct {
-	ApprovalDecidedEvent   *ApprovalDecidedEvent
-	ApprovalRequestedEvent *ApprovalRequestedEvent
-	BatchProgressEvent     *BatchProgressEvent
-	FilesUpdatedEvent      *FilesUpdatedEvent
-	InputAnsweredEvent     *InputAnsweredEvent
-	InputClosedEvent       *InputClosedEvent
-	InputRequestedEvent    *InputRequestedEvent
-	PlanUpdatedEvent       *PlanUpdatedEvent
-	ToolCompletedEvent     *ToolCompletedEvent
-	ToolFailedEvent        *ToolFailedEvent
-	ToolProgressEvent      *ToolProgressEvent
-	ToolStartedEvent       *ToolStartedEvent
+	ApprovalDecidedEvent     *ApprovalDecidedEvent
+	ApprovalRequestedEvent   *ApprovalRequestedEvent
+	BatchProgressEvent       *BatchProgressEvent
+	FilesUpdatedEvent        *FilesUpdatedEvent
+	InputAnsweredEvent       *InputAnsweredEvent
+	InputClosedEvent         *InputClosedEvent
+	InputRequestedEvent      *InputRequestedEvent
+	PlanUpdatedEvent         *PlanUpdatedEvent
+	ToolCompletedEvent       *ToolCompletedEvent
+	ToolFailedEvent          *ToolFailedEvent
+	ToolProgressEvent        *ToolProgressEvent
+	ToolStartedEvent         *ToolStartedEvent
+	WorkstreamCancelingEvent *WorkstreamCancelingEvent
 	// Raw holds a variant this client version does not know, as the server sent it.
 	// It is nil for known variants, and MarshalJSON writes it back unchanged.
 	Raw json.RawMessage `json:"-"`
@@ -116,6 +117,13 @@ func ToolProgressEventAsAgentMessageEvent(v *ToolProgressEvent) AgentMessageEven
 func ToolStartedEventAsAgentMessageEvent(v *ToolStartedEvent) AgentMessageEvent {
 	return AgentMessageEvent{
 		ToolStartedEvent: v,
+	}
+}
+
+// WorkstreamCancelingEventAsAgentMessageEvent is a convenience function that returns WorkstreamCancelingEvent wrapped in AgentMessageEvent
+func WorkstreamCancelingEventAsAgentMessageEvent(v *WorkstreamCancelingEvent) AgentMessageEvent {
+	return AgentMessageEvent{
+		WorkstreamCancelingEvent: v,
 	}
 }
 
@@ -252,6 +260,16 @@ func (dst *AgentMessageEvent) UnmarshalJSON(data []byte) error {
 		}
 		dst.FilesUpdatedEvent = &value
 		return nil
+	case "workstream.canceling":
+		var value WorkstreamCancelingEvent
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if err := validator.Validate(&value); err != nil {
+			return err
+		}
+		dst.WorkstreamCancelingEvent = &value
+		return nil
 	default:
 		// A variant added after this client was generated: keep it as the server sent it.
 		dst.Raw = append(json.RawMessage(nil), data...)
@@ -307,6 +325,10 @@ func (src AgentMessageEvent) MarshalJSON() ([]byte, error) {
 
 	if src.ToolStartedEvent != nil {
 		return json.Marshal(&src.ToolStartedEvent)
+	}
+
+	if src.WorkstreamCancelingEvent != nil {
+		return json.Marshal(&src.WorkstreamCancelingEvent)
 	}
 
 	if src.Raw != nil {
@@ -369,6 +391,10 @@ func (obj *AgentMessageEvent) GetActualInstance() interface{} {
 		return obj.ToolStartedEvent
 	}
 
+	if obj.WorkstreamCancelingEvent != nil {
+		return obj.WorkstreamCancelingEvent
+	}
+
 	// all schemas are nil
 	if obj.Raw != nil {
 		return obj.Raw
@@ -425,6 +451,10 @@ func (obj AgentMessageEvent) GetActualInstanceValue() interface{} {
 
 	if obj.ToolStartedEvent != nil {
 		return *obj.ToolStartedEvent
+	}
+
+	if obj.WorkstreamCancelingEvent != nil {
+		return *obj.WorkstreamCancelingEvent
 	}
 
 	// all schemas are nil

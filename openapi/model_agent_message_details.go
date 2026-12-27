@@ -47,11 +47,19 @@ type AgentMessageDetails struct {
 	Files       []AgentMessageDetailsFilesInner `json:"files,omitempty"`
 	Plan        []PlanTask                      `json:"plan,omitempty"`
 	// Deep-linkable references to resources a tool created/updated/deleted (see AgentResourceReference).
-	Resources        []AgentResourceReference `json:"resources,omitempty"`
-	StreamingId      *string                  `json:"streaming_id,omitempty"`
-	StreamingIdScope *string                  `json:"streaming_id_scope,omitempty"`
-	ChunkIndex       *float32                 `json:"chunk_index,omitempty"`
-	IsFinal          *bool                    `json:"is_final,omitempty"`
+	Resources []AgentResourceReference `json:"resources,omitempty"`
+	// On a message about the launch, resume or end of a sub-agent: the tool call that launched or resumed it. An error with it and no `launch_id` says that the launch failed.
+	LaunchToolUseId *string `json:"launch_tool_use_id,omitempty"`
+	// On a message about the launch, resume or end of a sub-agent: how many times it was resumed. It keeps its `launch_id`, so the highest count is the current one. Absent on its first run.
+	ResumeCount *float32 `json:"resume_count,omitempty"`
+	// On a message about the launch, resume or end of a sub-agent: how long it may run, in milliseconds from that launch or resume.
+	DeadlineMs *float32 `json:"deadline_ms,omitempty"`
+	// On the launch of a sub-agent: its end is posted when it happens, not once the agent reads it, so there is no need to poll for it.
+	ReportsEnd       *bool    `json:"reports_end,omitempty"`
+	StreamingId      *string  `json:"streaming_id,omitempty"`
+	StreamingIdScope *string  `json:"streaming_id_scope,omitempty"`
+	ChunkIndex       *float32 `json:"chunk_index,omitempty"`
+	IsFinal          *bool    `json:"is_final,omitempty"`
 	// True on the last chunk of an attempt that failed: drop every chunk received with this streaming_id.
 	IsDiscarded          *bool   `json:"is_discarded,omitempty"`
 	Optimistic           *bool   `json:"_optimistic,omitempty"`
@@ -944,6 +952,134 @@ func (o *AgentMessageDetails) SetResources(v []AgentResourceReference) {
 	o.Resources = v
 }
 
+// GetLaunchToolUseId returns the LaunchToolUseId field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetLaunchToolUseId() string {
+	if o == nil || IsNil(o.LaunchToolUseId) {
+		var ret string
+		return ret
+	}
+	return *o.LaunchToolUseId
+}
+
+// GetLaunchToolUseIdOk returns a tuple with the LaunchToolUseId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetLaunchToolUseIdOk() (*string, bool) {
+	if o == nil || IsNil(o.LaunchToolUseId) {
+		return nil, false
+	}
+	return o.LaunchToolUseId, true
+}
+
+// HasLaunchToolUseId returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasLaunchToolUseId() bool {
+	if o != nil && !IsNil(o.LaunchToolUseId) {
+		return true
+	}
+
+	return false
+}
+
+// SetLaunchToolUseId gets a reference to the given string and assigns it to the LaunchToolUseId field.
+func (o *AgentMessageDetails) SetLaunchToolUseId(v string) {
+	o.LaunchToolUseId = &v
+}
+
+// GetResumeCount returns the ResumeCount field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetResumeCount() float32 {
+	if o == nil || IsNil(o.ResumeCount) {
+		var ret float32
+		return ret
+	}
+	return *o.ResumeCount
+}
+
+// GetResumeCountOk returns a tuple with the ResumeCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetResumeCountOk() (*float32, bool) {
+	if o == nil || IsNil(o.ResumeCount) {
+		return nil, false
+	}
+	return o.ResumeCount, true
+}
+
+// HasResumeCount returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasResumeCount() bool {
+	if o != nil && !IsNil(o.ResumeCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetResumeCount gets a reference to the given float32 and assigns it to the ResumeCount field.
+func (o *AgentMessageDetails) SetResumeCount(v float32) {
+	o.ResumeCount = &v
+}
+
+// GetDeadlineMs returns the DeadlineMs field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetDeadlineMs() float32 {
+	if o == nil || IsNil(o.DeadlineMs) {
+		var ret float32
+		return ret
+	}
+	return *o.DeadlineMs
+}
+
+// GetDeadlineMsOk returns a tuple with the DeadlineMs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetDeadlineMsOk() (*float32, bool) {
+	if o == nil || IsNil(o.DeadlineMs) {
+		return nil, false
+	}
+	return o.DeadlineMs, true
+}
+
+// HasDeadlineMs returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasDeadlineMs() bool {
+	if o != nil && !IsNil(o.DeadlineMs) {
+		return true
+	}
+
+	return false
+}
+
+// SetDeadlineMs gets a reference to the given float32 and assigns it to the DeadlineMs field.
+func (o *AgentMessageDetails) SetDeadlineMs(v float32) {
+	o.DeadlineMs = &v
+}
+
+// GetReportsEnd returns the ReportsEnd field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetReportsEnd() bool {
+	if o == nil || IsNil(o.ReportsEnd) {
+		var ret bool
+		return ret
+	}
+	return *o.ReportsEnd
+}
+
+// GetReportsEndOk returns a tuple with the ReportsEnd field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetReportsEndOk() (*bool, bool) {
+	if o == nil || IsNil(o.ReportsEnd) {
+		return nil, false
+	}
+	return o.ReportsEnd, true
+}
+
+// HasReportsEnd returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasReportsEnd() bool {
+	if o != nil && !IsNil(o.ReportsEnd) {
+		return true
+	}
+
+	return false
+}
+
+// SetReportsEnd gets a reference to the given bool and assigns it to the ReportsEnd field.
+func (o *AgentMessageDetails) SetReportsEnd(v bool) {
+	o.ReportsEnd = &v
+}
+
 // GetStreamingId returns the StreamingId field value if set, zero value otherwise.
 func (o *AgentMessageDetails) GetStreamingId() string {
 	if o == nil || IsNil(o.StreamingId) {
@@ -1291,6 +1427,18 @@ func (o AgentMessageDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Resources) {
 		toSerialize["resources"] = o.Resources
 	}
+	if !IsNil(o.LaunchToolUseId) {
+		toSerialize["launch_tool_use_id"] = o.LaunchToolUseId
+	}
+	if !IsNil(o.ResumeCount) {
+		toSerialize["resume_count"] = o.ResumeCount
+	}
+	if !IsNil(o.DeadlineMs) {
+		toSerialize["deadline_ms"] = o.DeadlineMs
+	}
+	if !IsNil(o.ReportsEnd) {
+		toSerialize["reports_end"] = o.ReportsEnd
+	}
 	if !IsNil(o.StreamingId) {
 		toSerialize["streaming_id"] = o.StreamingId
 	}
@@ -1364,6 +1512,10 @@ func (o *AgentMessageDetails) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "files")
 		delete(additionalProperties, "plan")
 		delete(additionalProperties, "resources")
+		delete(additionalProperties, "launch_tool_use_id")
+		delete(additionalProperties, "resume_count")
+		delete(additionalProperties, "deadline_ms")
+		delete(additionalProperties, "reports_end")
 		delete(additionalProperties, "streaming_id")
 		delete(additionalProperties, "streaming_id_scope")
 		delete(additionalProperties, "chunk_index")
