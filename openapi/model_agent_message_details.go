@@ -61,10 +61,22 @@ type AgentMessageDetails struct {
 	ChunkIndex       *float32 `json:"chunk_index,omitempty"`
 	IsFinal          *bool    `json:"is_final,omitempty"`
 	// True on the last chunk of an attempt that failed: drop every chunk received with this streaming_id.
-	IsDiscarded          *bool   `json:"is_discarded,omitempty"`
-	Optimistic           *bool   `json:"_optimistic,omitempty"`
-	MessageId            *string `json:"_messageId,omitempty"`
-	DeliveryStatus       *string `json:"_deliveryStatus,omitempty"`
+	IsDiscarded *bool `json:"is_discarded,omitempty"`
+	// Why the run posted this status, such as `user_stopped` or `awaiting_budget`.
+	StatusReason *string `json:"status_reason,omitempty"`
+	// How it ended. On IDLE and REQUEST_INPUT it describes the turn; on COMPLETE and TERMINATED, the run. Absent means unknown, not success.
+	Outcome *AgentMessageOutcome `json:"outcome,omitempty"`
+	// Why the turn or run failed. An open list; expect new values. Known: `rate_limit`, `timeout`, `sandbox_unavailable`, `provider_unavailable`, `provider_rejected`, `permission`, `not_found`, `validation`, `contract_rejection`, `context_too_long`, `output_limit`, `max_iterations`, `budget_exhausted`, `tool_loop`, `invalid_tools`, `tool_failure_budget`, `content_filter`, `agent_failure`, `tool_runtime`, `unknown`.
+	ErrorCode *string `json:"error_code,omitempty"`
+	// A description of the failure that is safe to show to anyone. It never contains the raw cause, which `message`, `original_error` and `root_cause` may.
+	ErrorMessage *string `json:"error_message,omitempty"`
+	// Whether the same request, sent again unchanged, may succeed. Absent when it is not known.
+	Retryable *bool `json:"retryable,omitempty"`
+	// Tokens used since the previous turn ended, one entry per provider and model. Work delegated to another workstream is reported there. `token_usage` is the last model call only.
+	TurnUsage            []AgentTokenUsage `json:"turn_usage,omitempty"`
+	Optimistic           *bool             `json:"_optimistic,omitempty"`
+	MessageId            *string           `json:"_messageId,omitempty"`
+	DeliveryStatus       *string           `json:"_deliveryStatus,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -1240,6 +1252,198 @@ func (o *AgentMessageDetails) SetIsDiscarded(v bool) {
 	o.IsDiscarded = &v
 }
 
+// GetStatusReason returns the StatusReason field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetStatusReason() string {
+	if o == nil || IsNil(o.StatusReason) {
+		var ret string
+		return ret
+	}
+	return *o.StatusReason
+}
+
+// GetStatusReasonOk returns a tuple with the StatusReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetStatusReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.StatusReason) {
+		return nil, false
+	}
+	return o.StatusReason, true
+}
+
+// HasStatusReason returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasStatusReason() bool {
+	if o != nil && !IsNil(o.StatusReason) {
+		return true
+	}
+
+	return false
+}
+
+// SetStatusReason gets a reference to the given string and assigns it to the StatusReason field.
+func (o *AgentMessageDetails) SetStatusReason(v string) {
+	o.StatusReason = &v
+}
+
+// GetOutcome returns the Outcome field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetOutcome() AgentMessageOutcome {
+	if o == nil || IsNil(o.Outcome) {
+		var ret AgentMessageOutcome
+		return ret
+	}
+	return *o.Outcome
+}
+
+// GetOutcomeOk returns a tuple with the Outcome field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetOutcomeOk() (*AgentMessageOutcome, bool) {
+	if o == nil || IsNil(o.Outcome) {
+		return nil, false
+	}
+	return o.Outcome, true
+}
+
+// HasOutcome returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasOutcome() bool {
+	if o != nil && !IsNil(o.Outcome) {
+		return true
+	}
+
+	return false
+}
+
+// SetOutcome gets a reference to the given AgentMessageOutcome and assigns it to the Outcome field.
+func (o *AgentMessageDetails) SetOutcome(v AgentMessageOutcome) {
+	o.Outcome = &v
+}
+
+// GetErrorCode returns the ErrorCode field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetErrorCode() string {
+	if o == nil || IsNil(o.ErrorCode) {
+		var ret string
+		return ret
+	}
+	return *o.ErrorCode
+}
+
+// GetErrorCodeOk returns a tuple with the ErrorCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetErrorCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.ErrorCode) {
+		return nil, false
+	}
+	return o.ErrorCode, true
+}
+
+// HasErrorCode returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasErrorCode() bool {
+	if o != nil && !IsNil(o.ErrorCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetErrorCode gets a reference to the given string and assigns it to the ErrorCode field.
+func (o *AgentMessageDetails) SetErrorCode(v string) {
+	o.ErrorCode = &v
+}
+
+// GetErrorMessage returns the ErrorMessage field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetErrorMessage() string {
+	if o == nil || IsNil(o.ErrorMessage) {
+		var ret string
+		return ret
+	}
+	return *o.ErrorMessage
+}
+
+// GetErrorMessageOk returns a tuple with the ErrorMessage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetErrorMessageOk() (*string, bool) {
+	if o == nil || IsNil(o.ErrorMessage) {
+		return nil, false
+	}
+	return o.ErrorMessage, true
+}
+
+// HasErrorMessage returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasErrorMessage() bool {
+	if o != nil && !IsNil(o.ErrorMessage) {
+		return true
+	}
+
+	return false
+}
+
+// SetErrorMessage gets a reference to the given string and assigns it to the ErrorMessage field.
+func (o *AgentMessageDetails) SetErrorMessage(v string) {
+	o.ErrorMessage = &v
+}
+
+// GetRetryable returns the Retryable field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetRetryable() bool {
+	if o == nil || IsNil(o.Retryable) {
+		var ret bool
+		return ret
+	}
+	return *o.Retryable
+}
+
+// GetRetryableOk returns a tuple with the Retryable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetRetryableOk() (*bool, bool) {
+	if o == nil || IsNil(o.Retryable) {
+		return nil, false
+	}
+	return o.Retryable, true
+}
+
+// HasRetryable returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasRetryable() bool {
+	if o != nil && !IsNil(o.Retryable) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryable gets a reference to the given bool and assigns it to the Retryable field.
+func (o *AgentMessageDetails) SetRetryable(v bool) {
+	o.Retryable = &v
+}
+
+// GetTurnUsage returns the TurnUsage field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetTurnUsage() []AgentTokenUsage {
+	if o == nil || IsNil(o.TurnUsage) {
+		var ret []AgentTokenUsage
+		return ret
+	}
+	return o.TurnUsage
+}
+
+// GetTurnUsageOk returns a tuple with the TurnUsage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetTurnUsageOk() ([]AgentTokenUsage, bool) {
+	if o == nil || IsNil(o.TurnUsage) {
+		return nil, false
+	}
+	return o.TurnUsage, true
+}
+
+// HasTurnUsage returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasTurnUsage() bool {
+	if o != nil && !IsNil(o.TurnUsage) {
+		return true
+	}
+
+	return false
+}
+
+// SetTurnUsage gets a reference to the given []AgentTokenUsage and assigns it to the TurnUsage field.
+func (o *AgentMessageDetails) SetTurnUsage(v []AgentTokenUsage) {
+	o.TurnUsage = v
+}
+
 // GetOptimistic returns the Optimistic field value if set, zero value otherwise.
 func (o *AgentMessageDetails) GetOptimistic() bool {
 	if o == nil || IsNil(o.Optimistic) {
@@ -1454,6 +1658,24 @@ func (o AgentMessageDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsDiscarded) {
 		toSerialize["is_discarded"] = o.IsDiscarded
 	}
+	if !IsNil(o.StatusReason) {
+		toSerialize["status_reason"] = o.StatusReason
+	}
+	if !IsNil(o.Outcome) {
+		toSerialize["outcome"] = o.Outcome
+	}
+	if !IsNil(o.ErrorCode) {
+		toSerialize["error_code"] = o.ErrorCode
+	}
+	if !IsNil(o.ErrorMessage) {
+		toSerialize["error_message"] = o.ErrorMessage
+	}
+	if !IsNil(o.Retryable) {
+		toSerialize["retryable"] = o.Retryable
+	}
+	if !IsNil(o.TurnUsage) {
+		toSerialize["turn_usage"] = o.TurnUsage
+	}
 	if !IsNil(o.Optimistic) {
 		toSerialize["_optimistic"] = o.Optimistic
 	}
@@ -1521,6 +1743,12 @@ func (o *AgentMessageDetails) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "chunk_index")
 		delete(additionalProperties, "is_final")
 		delete(additionalProperties, "is_discarded")
+		delete(additionalProperties, "status_reason")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "error_code")
+		delete(additionalProperties, "error_message")
+		delete(additionalProperties, "retryable")
+		delete(additionalProperties, "turn_usage")
 		delete(additionalProperties, "_optimistic")
 		delete(additionalProperties, "_messageId")
 		delete(additionalProperties, "_deliveryStatus")
