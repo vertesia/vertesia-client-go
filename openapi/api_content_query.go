@@ -44,13 +44,11 @@ func (r ApiExecuteContentQueryRequest) Execute() (*ContentQueryResult, *http.Res
 }
 
 /*
-ExecuteContentQuery Execute a SQL, ES|QL, or Elasticsearch DSL content query
+ExecuteContentQuery Execute an Elasticsearch DSL content query
 
-# Execute a query against the project's Elasticsearch index
+Execute an Elasticsearch DSL query against the project's content index.
 
 Security filtering is automatically applied based on the authenticated user's principals.
-SQL and ES|QL may only read the project index (`FROM content`).
-For DSL, a filter clause is added.
 
 **Required permissions:** `content:read`
 

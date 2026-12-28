@@ -20,18 +20,11 @@ var _ MappedNullable = &ContentQueryResult{}
 
 // ContentQueryResult struct for ContentQueryResult
 type ContentQueryResult struct {
-	Type         string                           `json:"type"`
-	Columns      []ContentQueryResultColumnsInner `json:"columns,omitempty"`
-	Rows         [][]interface{}                  `json:"rows,omitempty"`
-	Hits         []ContentQueryResultHitsInner    `json:"hits,omitempty"`
-	Total        *float32                         `json:"total,omitempty"`
-	Aggregations map[string]interface{}           `json:"aggregations,omitempty"`
-	// Deprecated. No longer populated; check `truncated` instead.
-	// Deprecated
-	Cursor *string `json:"cursor,omitempty"`
-	// True when the backend truncated tabular results before returning (for example SQL fetch_size or ES|QL is_partial).
-	Truncated            *bool    `json:"truncated,omitempty"`
-	Took                 *float32 `json:"took,omitempty"`
+	Type                 string                        `json:"type"`
+	Hits                 []ContentQueryResultHitsInner `json:"hits,omitempty"`
+	Total                *float32                      `json:"total,omitempty"`
+	Aggregations         map[string]interface{}        `json:"aggregations,omitempty"`
+	Took                 *float32                      `json:"took,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -77,70 +70,6 @@ func (o *ContentQueryResult) GetTypeOk() (*string, bool) {
 // SetType sets field value
 func (o *ContentQueryResult) SetType(v string) {
 	o.Type = v
-}
-
-// GetColumns returns the Columns field value if set, zero value otherwise.
-func (o *ContentQueryResult) GetColumns() []ContentQueryResultColumnsInner {
-	if o == nil || IsNil(o.Columns) {
-		var ret []ContentQueryResultColumnsInner
-		return ret
-	}
-	return o.Columns
-}
-
-// GetColumnsOk returns a tuple with the Columns field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ContentQueryResult) GetColumnsOk() ([]ContentQueryResultColumnsInner, bool) {
-	if o == nil || IsNil(o.Columns) {
-		return nil, false
-	}
-	return o.Columns, true
-}
-
-// HasColumns returns a boolean if a field has been set.
-func (o *ContentQueryResult) HasColumns() bool {
-	if o != nil && !IsNil(o.Columns) {
-		return true
-	}
-
-	return false
-}
-
-// SetColumns gets a reference to the given []ContentQueryResultColumnsInner and assigns it to the Columns field.
-func (o *ContentQueryResult) SetColumns(v []ContentQueryResultColumnsInner) {
-	o.Columns = v
-}
-
-// GetRows returns the Rows field value if set, zero value otherwise.
-func (o *ContentQueryResult) GetRows() [][]interface{} {
-	if o == nil || IsNil(o.Rows) {
-		var ret [][]interface{}
-		return ret
-	}
-	return o.Rows
-}
-
-// GetRowsOk returns a tuple with the Rows field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ContentQueryResult) GetRowsOk() ([][]interface{}, bool) {
-	if o == nil || IsNil(o.Rows) {
-		return nil, false
-	}
-	return o.Rows, true
-}
-
-// HasRows returns a boolean if a field has been set.
-func (o *ContentQueryResult) HasRows() bool {
-	if o != nil && !IsNil(o.Rows) {
-		return true
-	}
-
-	return false
-}
-
-// SetRows gets a reference to the given [][]interface{} and assigns it to the Rows field.
-func (o *ContentQueryResult) SetRows(v [][]interface{}) {
-	o.Rows = v
 }
 
 // GetHits returns the Hits field value if set, zero value otherwise.
@@ -240,73 +169,6 @@ func (o *ContentQueryResult) SetAggregations(v map[string]interface{}) {
 	o.Aggregations = v
 }
 
-// GetCursor returns the Cursor field value if set, zero value otherwise.
-// Deprecated
-func (o *ContentQueryResult) GetCursor() string {
-	if o == nil || IsNil(o.Cursor) {
-		var ret string
-		return ret
-	}
-	return *o.Cursor
-}
-
-// GetCursorOk returns a tuple with the Cursor field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *ContentQueryResult) GetCursorOk() (*string, bool) {
-	if o == nil || IsNil(o.Cursor) {
-		return nil, false
-	}
-	return o.Cursor, true
-}
-
-// HasCursor returns a boolean if a field has been set.
-func (o *ContentQueryResult) HasCursor() bool {
-	if o != nil && !IsNil(o.Cursor) {
-		return true
-	}
-
-	return false
-}
-
-// SetCursor gets a reference to the given string and assigns it to the Cursor field.
-// Deprecated
-func (o *ContentQueryResult) SetCursor(v string) {
-	o.Cursor = &v
-}
-
-// GetTruncated returns the Truncated field value if set, zero value otherwise.
-func (o *ContentQueryResult) GetTruncated() bool {
-	if o == nil || IsNil(o.Truncated) {
-		var ret bool
-		return ret
-	}
-	return *o.Truncated
-}
-
-// GetTruncatedOk returns a tuple with the Truncated field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ContentQueryResult) GetTruncatedOk() (*bool, bool) {
-	if o == nil || IsNil(o.Truncated) {
-		return nil, false
-	}
-	return o.Truncated, true
-}
-
-// HasTruncated returns a boolean if a field has been set.
-func (o *ContentQueryResult) HasTruncated() bool {
-	if o != nil && !IsNil(o.Truncated) {
-		return true
-	}
-
-	return false
-}
-
-// SetTruncated gets a reference to the given bool and assigns it to the Truncated field.
-func (o *ContentQueryResult) SetTruncated(v bool) {
-	o.Truncated = &v
-}
-
 // GetTook returns the Took field value if set, zero value otherwise.
 func (o *ContentQueryResult) GetTook() float32 {
 	if o == nil || IsNil(o.Took) {
@@ -350,12 +212,6 @@ func (o ContentQueryResult) MarshalJSON() ([]byte, error) {
 func (o ContentQueryResult) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
-	if !IsNil(o.Columns) {
-		toSerialize["columns"] = o.Columns
-	}
-	if !IsNil(o.Rows) {
-		toSerialize["rows"] = o.Rows
-	}
 	if !IsNil(o.Hits) {
 		toSerialize["hits"] = o.Hits
 	}
@@ -364,12 +220,6 @@ func (o ContentQueryResult) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Aggregations != nil {
 		toSerialize["aggregations"] = o.Aggregations
-	}
-	if !IsNil(o.Cursor) {
-		toSerialize["cursor"] = o.Cursor
-	}
-	if !IsNil(o.Truncated) {
-		toSerialize["truncated"] = o.Truncated
 	}
 	if !IsNil(o.Took) {
 		toSerialize["took"] = o.Took
@@ -425,13 +275,9 @@ func (o *ContentQueryResult) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "type")
-		delete(additionalProperties, "columns")
-		delete(additionalProperties, "rows")
 		delete(additionalProperties, "hits")
 		delete(additionalProperties, "total")
 		delete(additionalProperties, "aggregations")
-		delete(additionalProperties, "cursor")
-		delete(additionalProperties, "truncated")
 		delete(additionalProperties, "took")
 		o.AdditionalProperties = additionalProperties
 	}

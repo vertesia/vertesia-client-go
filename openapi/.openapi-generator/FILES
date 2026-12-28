@@ -431,7 +431,6 @@ model_content_query_payload.go
 model_content_query_payload_dsl.go
 model_content_query_payload_dsl__source.go
 model_content_query_result.go
-model_content_query_result_columns_inner.go
 model_content_query_result_hits_inner.go
 model_content_source.go
 model_content_source_column.go

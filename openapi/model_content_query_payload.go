@@ -12,26 +12,18 @@ package openapi
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // checks if the ContentQueryPayload type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ContentQueryPayload{}
 
-// ContentQueryPayload Query the project content index. Provide `dsl` (recommended Elasticsearch Query DSL subset), or the deprecated `sql` or `esql` string. Exactly one of `dsl`, `sql`, or `esql` must be provided; an empty `sql` or `esql` counts as absent.
+// ContentQueryPayload Query the project content index using Vertesia Elasticsearch Query DSL (`dsl`).
 type ContentQueryPayload struct {
-	// Deprecated. SQL query against the project index (`FROM content`). Prefer `dsl`.
-	// Deprecated
-	Sql *string `json:"sql,omitempty"`
-	// Deprecated. ES|QL query against the project index (`FROM content`). Prefer `dsl`.
-	// Deprecated
-	Esql *string                 `json:"esql,omitempty"`
-	Dsl  *ContentQueryPayloadDsl `json:"dsl,omitempty"`
-	// Deprecated and ignored by the server.
-	// Deprecated
-	Format *string `json:"format,omitempty"`
+	Dsl ContentQueryPayloadDsl `json:"dsl"`
 	// Optional collection ID to restrict a DSL query to the collection members (static or dynamic).
 	CollectionId *string `json:"collection_id,omitempty"`
-	// Include superseded document revisions across all query modes. Defaults to false (head revisions only).
+	// Include superseded document revisions. Defaults to false (head revisions only).
 	AllRevisions         *bool `json:"all_revisions,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -42,8 +34,9 @@ type _ContentQueryPayload ContentQueryPayload
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewContentQueryPayload() *ContentQueryPayload {
+func NewContentQueryPayload(dsl ContentQueryPayloadDsl) *ContentQueryPayload {
 	this := ContentQueryPayload{}
+	this.Dsl = dsl
 	return &this
 }
 
@@ -55,141 +48,28 @@ func NewContentQueryPayloadWithDefaults() *ContentQueryPayload {
 	return &this
 }
 
-// GetSql returns the Sql field value if set, zero value otherwise.
-// Deprecated
-func (o *ContentQueryPayload) GetSql() string {
-	if o == nil || IsNil(o.Sql) {
-		var ret string
-		return ret
-	}
-	return *o.Sql
-}
-
-// GetSqlOk returns a tuple with the Sql field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *ContentQueryPayload) GetSqlOk() (*string, bool) {
-	if o == nil || IsNil(o.Sql) {
-		return nil, false
-	}
-	return o.Sql, true
-}
-
-// HasSql returns a boolean if a field has been set.
-func (o *ContentQueryPayload) HasSql() bool {
-	if o != nil && !IsNil(o.Sql) {
-		return true
-	}
-
-	return false
-}
-
-// SetSql gets a reference to the given string and assigns it to the Sql field.
-// Deprecated
-func (o *ContentQueryPayload) SetSql(v string) {
-	o.Sql = &v
-}
-
-// GetEsql returns the Esql field value if set, zero value otherwise.
-// Deprecated
-func (o *ContentQueryPayload) GetEsql() string {
-	if o == nil || IsNil(o.Esql) {
-		var ret string
-		return ret
-	}
-	return *o.Esql
-}
-
-// GetEsqlOk returns a tuple with the Esql field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *ContentQueryPayload) GetEsqlOk() (*string, bool) {
-	if o == nil || IsNil(o.Esql) {
-		return nil, false
-	}
-	return o.Esql, true
-}
-
-// HasEsql returns a boolean if a field has been set.
-func (o *ContentQueryPayload) HasEsql() bool {
-	if o != nil && !IsNil(o.Esql) {
-		return true
-	}
-
-	return false
-}
-
-// SetEsql gets a reference to the given string and assigns it to the Esql field.
-// Deprecated
-func (o *ContentQueryPayload) SetEsql(v string) {
-	o.Esql = &v
-}
-
-// GetDsl returns the Dsl field value if set, zero value otherwise.
+// GetDsl returns the Dsl field value
 func (o *ContentQueryPayload) GetDsl() ContentQueryPayloadDsl {
-	if o == nil || IsNil(o.Dsl) {
+	if o == nil {
 		var ret ContentQueryPayloadDsl
 		return ret
 	}
-	return *o.Dsl
+
+	return o.Dsl
 }
 
-// GetDslOk returns a tuple with the Dsl field value if set, nil otherwise
+// GetDslOk returns a tuple with the Dsl field value
 // and a boolean to check if the value has been set.
 func (o *ContentQueryPayload) GetDslOk() (*ContentQueryPayloadDsl, bool) {
-	if o == nil || IsNil(o.Dsl) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Dsl, true
+	return &o.Dsl, true
 }
 
-// HasDsl returns a boolean if a field has been set.
-func (o *ContentQueryPayload) HasDsl() bool {
-	if o != nil && !IsNil(o.Dsl) {
-		return true
-	}
-
-	return false
-}
-
-// SetDsl gets a reference to the given ContentQueryPayloadDsl and assigns it to the Dsl field.
+// SetDsl sets field value
 func (o *ContentQueryPayload) SetDsl(v ContentQueryPayloadDsl) {
-	o.Dsl = &v
-}
-
-// GetFormat returns the Format field value if set, zero value otherwise.
-// Deprecated
-func (o *ContentQueryPayload) GetFormat() string {
-	if o == nil || IsNil(o.Format) {
-		var ret string
-		return ret
-	}
-	return *o.Format
-}
-
-// GetFormatOk returns a tuple with the Format field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *ContentQueryPayload) GetFormatOk() (*string, bool) {
-	if o == nil || IsNil(o.Format) {
-		return nil, false
-	}
-	return o.Format, true
-}
-
-// HasFormat returns a boolean if a field has been set.
-func (o *ContentQueryPayload) HasFormat() bool {
-	if o != nil && !IsNil(o.Format) {
-		return true
-	}
-
-	return false
-}
-
-// SetFormat gets a reference to the given string and assigns it to the Format field.
-// Deprecated
-func (o *ContentQueryPayload) SetFormat(v string) {
-	o.Format = &v
+	o.Dsl = v
 }
 
 // GetCollectionId returns the CollectionId field value if set, zero value otherwise.
@@ -266,18 +146,7 @@ func (o ContentQueryPayload) MarshalJSON() ([]byte, error) {
 
 func (o ContentQueryPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Sql) {
-		toSerialize["sql"] = o.Sql
-	}
-	if !IsNil(o.Esql) {
-		toSerialize["esql"] = o.Esql
-	}
-	if !IsNil(o.Dsl) {
-		toSerialize["dsl"] = o.Dsl
-	}
-	if !IsNil(o.Format) {
-		toSerialize["format"] = o.Format
-	}
+	toSerialize["dsl"] = o.Dsl
 	if !IsNil(o.CollectionId) {
 		toSerialize["collection_id"] = o.CollectionId
 	}
@@ -293,6 +162,34 @@ func (o ContentQueryPayload) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *ContentQueryPayload) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"dsl",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	// A required property that is not nullable cannot be null: it would decode as its zero value.
+	for _, requiredProperty := range []string{"dsl"} {
+		if allProperties[requiredProperty] == nil {
+			return fmt.Errorf("required property %v is null", requiredProperty)
+		}
+	}
+
 	varContentQueryPayload := _ContentQueryPayload{}
 
 	err = json.Unmarshal(data, &varContentQueryPayload)
@@ -306,10 +203,7 @@ func (o *ContentQueryPayload) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
-		delete(additionalProperties, "sql")
-		delete(additionalProperties, "esql")
 		delete(additionalProperties, "dsl")
-		delete(additionalProperties, "format")
 		delete(additionalProperties, "collection_id")
 		delete(additionalProperties, "all_revisions")
 		o.AdditionalProperties = additionalProperties
