@@ -22,6 +22,8 @@ var _ MappedNullable = &EnvironmentSpendLimitPayload{}
 type EnvironmentSpendLimitPayload struct {
 	// The most the environment may spend in a calendar month (UTC), in US dollars.
 	MonthlyLimitUsd float32 `json:"monthly_limit_usd"`
+	// Enforcement mode: `hard` blocks inference (HTTP 402), `soft` warns without blocking. Defaults to `hard` when omitted.
+	Mode *EnvironmentSpendLimitMode `json:"mode,omitempty"`
 }
 
 type _EnvironmentSpendLimitPayload EnvironmentSpendLimitPayload
@@ -68,6 +70,38 @@ func (o *EnvironmentSpendLimitPayload) SetMonthlyLimitUsd(v float32) {
 	o.MonthlyLimitUsd = v
 }
 
+// GetMode returns the Mode field value if set, zero value otherwise.
+func (o *EnvironmentSpendLimitPayload) GetMode() EnvironmentSpendLimitMode {
+	if o == nil || IsNil(o.Mode) {
+		var ret EnvironmentSpendLimitMode
+		return ret
+	}
+	return *o.Mode
+}
+
+// GetModeOk returns a tuple with the Mode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentSpendLimitPayload) GetModeOk() (*EnvironmentSpendLimitMode, bool) {
+	if o == nil || IsNil(o.Mode) {
+		return nil, false
+	}
+	return o.Mode, true
+}
+
+// HasMode returns a boolean if a field has been set.
+func (o *EnvironmentSpendLimitPayload) HasMode() bool {
+	if o != nil && !IsNil(o.Mode) {
+		return true
+	}
+
+	return false
+}
+
+// SetMode gets a reference to the given EnvironmentSpendLimitMode and assigns it to the Mode field.
+func (o *EnvironmentSpendLimitPayload) SetMode(v EnvironmentSpendLimitMode) {
+	o.Mode = &v
+}
+
 func (o EnvironmentSpendLimitPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -79,6 +113,9 @@ func (o EnvironmentSpendLimitPayload) MarshalJSON() ([]byte, error) {
 func (o EnvironmentSpendLimitPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["monthly_limit_usd"] = o.MonthlyLimitUsd
+	if !IsNil(o.Mode) {
+		toSerialize["mode"] = o.Mode
+	}
 	return toSerialize, nil
 }
 

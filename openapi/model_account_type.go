@@ -23,6 +23,7 @@ const (
 	ACCOUNTTYPE_VERTESIA                 AccountType = "vertesia"
 	ACCOUNTTYPE_PARTNER                  AccountType = "partner"
 	ACCOUNTTYPE_FREE                     AccountType = "free"
+	ACCOUNTTYPE_ONDEMAND                 AccountType = "ondemand"
 	ACCOUNTTYPE_CUSTOMER                 AccountType = "customer"
 	ACCOUNTTYPE_PROSPECT                 AccountType = "prospect"
 	ACCOUNTTYPE_UNKNOWN                  AccountType = "unknown"
@@ -34,6 +35,7 @@ var AllowedAccountTypeEnumValues = []AccountType{
 	"vertesia",
 	"partner",
 	"free",
+	"ondemand",
 	"customer",
 	"prospect",
 	"unknown",

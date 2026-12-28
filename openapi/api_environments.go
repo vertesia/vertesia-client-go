@@ -1100,7 +1100,7 @@ func (r ApiGetEnvironmentSpendRequest) Execute() (*EnvironmentSpendStatus, *http
 /*
 GetEnvironmentSpend Get an environment's spend and spend limits
 
-Spend this month, counted from the moment a limit first applied to the environment: each call's cost as the provider reported it, else its estimate at list price. Calls with neither are counted in `unpriced_calls`. Also returns the monthly limit set by the account and any limit Vertesia set on a managed environment. Inference is refused with HTTP 402 (`inference_spend_limit_reached`) once one is reached.
+Spend this month, counted from the moment a limit first applied to the environment: each call's cost as the provider reported it, else its estimate at list price. Calls with neither are counted in `unpriced_calls`. Returns the monthly limit set by the account, any Vertesia platform credit ceiling or managed budget, and whether each limit is `hard` (blocks with HTTP 402 `inference_spend_limit_reached`) or `soft` (warns without blocking).
 
 **Required permissions:** Any of `environment:admin`, `billing:read`, `account:billing`
 
@@ -2055,7 +2055,7 @@ func (r ApiSetEnvironmentSpendLimitRequest) Execute() (*EnvironmentSpendStatus, 
 /*
 SetEnvironmentSpendLimit Set an environment's monthly spend limit
 
-Inference on the environment is refused with HTTP 402 (`inference_spend_limit_reached`) once its estimated spend in the calendar month (UTC) reaches the limit. Spend is counted from the moment a limit first applies. On a limited environment, models without a known price and batch embedding jobs are refused, since their cost could not be counted. Also allowed on a managed environment.
+Sets the account monthly spend limit (UTC) and optional enforcement `mode` (`hard` or `soft`, defaulting to `hard` when omitted on a new limit). Spend is counted from the moment a limit first applies. When `mode` is `hard`, inference is refused with HTTP 402 (`inference_spend_limit_reached`) once reached, and models without a known price or batch embedding jobs are refused. When `mode` is `soft`, spend is tracked and warnings are surfaced without blocking inference. Also allowed on a managed environment.
 
 **Required permissions:** `environment:admin`
 

@@ -24,7 +24,8 @@ type EnvironmentVertesiaSpendLimit struct {
 	// The most Vertesia lets the environment spend, in US dollars.
 	LimitUsd float32 `json:"limit_usd"`
 	// What the environment spent against that limit.
-	SpentUsd float32 `json:"spent_usd"`
+	SpentUsd float32                    `json:"spent_usd"`
+	Mode     *EnvironmentSpendLimitMode `json:"mode,omitempty"`
 	// When inference stops whatever the spend.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 }
@@ -98,6 +99,38 @@ func (o *EnvironmentVertesiaSpendLimit) SetSpentUsd(v float32) {
 	o.SpentUsd = v
 }
 
+// GetMode returns the Mode field value if set, zero value otherwise.
+func (o *EnvironmentVertesiaSpendLimit) GetMode() EnvironmentSpendLimitMode {
+	if o == nil || IsNil(o.Mode) {
+		var ret EnvironmentSpendLimitMode
+		return ret
+	}
+	return *o.Mode
+}
+
+// GetModeOk returns a tuple with the Mode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentVertesiaSpendLimit) GetModeOk() (*EnvironmentSpendLimitMode, bool) {
+	if o == nil || IsNil(o.Mode) {
+		return nil, false
+	}
+	return o.Mode, true
+}
+
+// HasMode returns a boolean if a field has been set.
+func (o *EnvironmentVertesiaSpendLimit) HasMode() bool {
+	if o != nil && !IsNil(o.Mode) {
+		return true
+	}
+
+	return false
+}
+
+// SetMode gets a reference to the given EnvironmentSpendLimitMode and assigns it to the Mode field.
+func (o *EnvironmentVertesiaSpendLimit) SetMode(v EnvironmentSpendLimitMode) {
+	o.Mode = &v
+}
+
 // GetExpiresAt returns the ExpiresAt field value if set, zero value otherwise.
 func (o *EnvironmentVertesiaSpendLimit) GetExpiresAt() time.Time {
 	if o == nil || IsNil(o.ExpiresAt) {
@@ -142,6 +175,9 @@ func (o EnvironmentVertesiaSpendLimit) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["limit_usd"] = o.LimitUsd
 	toSerialize["spent_usd"] = o.SpentUsd
+	if !IsNil(o.Mode) {
+		toSerialize["mode"] = o.Mode
+	}
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expires_at"] = o.ExpiresAt
 	}

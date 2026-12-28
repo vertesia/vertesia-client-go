@@ -25,14 +25,26 @@ type EnvironmentSpendStatus struct {
 	Month string `json:"month"`
 	// Spend this month since a limit was first set: provider-reported cost, else an estimate at list price.
 	MonthSpentUsd float32 `json:"month_spent_usd"`
-	// The monthly limit, when one is set.
-	MonthlyLimitUsd *float32                       `json:"monthly_limit_usd,omitempty"`
-	VertesiaLimit   *EnvironmentVertesiaSpendLimit `json:"vertesia_limit,omitempty"`
+	// The account's monthly limit, when one is set.
+	MonthlyLimitUsd *float32 `json:"monthly_limit_usd,omitempty"`
+	// Enforcement mode of the account's monthly limit (`hard` blocks, `soft` warns only).
+	MonthlyLimitMode *EnvironmentSpendLimitMode `json:"monthly_limit_mode,omitempty"`
+	// True when this month's spend has reached the account's monthly limit.
+	MonthlyLimitExceeded *bool `json:"monthly_limit_exceeded,omitempty"`
+	// Platform monthly postpaid credit ceiling on a Vertesia-managed Stripe environment, when active.
+	PlatformMonthlyLimitUsd *float32 `json:"platform_monthly_limit_usd,omitempty"`
+	// Enforcement mode of the platform monthly credit ceiling (`hard` blocks, `soft` warns only).
+	PlatformMonthlyLimitMode *EnvironmentSpendLimitMode `json:"platform_monthly_limit_mode,omitempty"`
+	// True when this month's spend has reached the platform monthly credit ceiling.
+	PlatformMonthlyLimitExceeded *bool                          `json:"platform_monthly_limit_exceeded,omitempty"`
+	VertesiaLimit                *EnvironmentVertesiaSpendLimit `json:"vertesia_limit,omitempty"`
 	// Calls whose cost could not be measured, for example a call that failed mid-generation.
 	UnpricedCalls int32 `json:"unpriced_calls"`
-	// True when inference on the environment is refused.
+	// True when a hard limit refuses inference on the environment.
 	LimitReached bool                         `json:"limit_reached"`
 	ReachedLimit *EnvironmentSpendLimitReason `json:"reached_limit,omitempty"`
+	// True when a soft spend limit has been exceeded while inference remains allowed.
+	SoftLimitReached *bool `json:"soft_limit_reached,omitempty"`
 }
 
 type _EnvironmentSpendStatus EnvironmentSpendStatus
@@ -163,6 +175,166 @@ func (o *EnvironmentSpendStatus) SetMonthlyLimitUsd(v float32) {
 	o.MonthlyLimitUsd = &v
 }
 
+// GetMonthlyLimitMode returns the MonthlyLimitMode field value if set, zero value otherwise.
+func (o *EnvironmentSpendStatus) GetMonthlyLimitMode() EnvironmentSpendLimitMode {
+	if o == nil || IsNil(o.MonthlyLimitMode) {
+		var ret EnvironmentSpendLimitMode
+		return ret
+	}
+	return *o.MonthlyLimitMode
+}
+
+// GetMonthlyLimitModeOk returns a tuple with the MonthlyLimitMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentSpendStatus) GetMonthlyLimitModeOk() (*EnvironmentSpendLimitMode, bool) {
+	if o == nil || IsNil(o.MonthlyLimitMode) {
+		return nil, false
+	}
+	return o.MonthlyLimitMode, true
+}
+
+// HasMonthlyLimitMode returns a boolean if a field has been set.
+func (o *EnvironmentSpendStatus) HasMonthlyLimitMode() bool {
+	if o != nil && !IsNil(o.MonthlyLimitMode) {
+		return true
+	}
+
+	return false
+}
+
+// SetMonthlyLimitMode gets a reference to the given EnvironmentSpendLimitMode and assigns it to the MonthlyLimitMode field.
+func (o *EnvironmentSpendStatus) SetMonthlyLimitMode(v EnvironmentSpendLimitMode) {
+	o.MonthlyLimitMode = &v
+}
+
+// GetMonthlyLimitExceeded returns the MonthlyLimitExceeded field value if set, zero value otherwise.
+func (o *EnvironmentSpendStatus) GetMonthlyLimitExceeded() bool {
+	if o == nil || IsNil(o.MonthlyLimitExceeded) {
+		var ret bool
+		return ret
+	}
+	return *o.MonthlyLimitExceeded
+}
+
+// GetMonthlyLimitExceededOk returns a tuple with the MonthlyLimitExceeded field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentSpendStatus) GetMonthlyLimitExceededOk() (*bool, bool) {
+	if o == nil || IsNil(o.MonthlyLimitExceeded) {
+		return nil, false
+	}
+	return o.MonthlyLimitExceeded, true
+}
+
+// HasMonthlyLimitExceeded returns a boolean if a field has been set.
+func (o *EnvironmentSpendStatus) HasMonthlyLimitExceeded() bool {
+	if o != nil && !IsNil(o.MonthlyLimitExceeded) {
+		return true
+	}
+
+	return false
+}
+
+// SetMonthlyLimitExceeded gets a reference to the given bool and assigns it to the MonthlyLimitExceeded field.
+func (o *EnvironmentSpendStatus) SetMonthlyLimitExceeded(v bool) {
+	o.MonthlyLimitExceeded = &v
+}
+
+// GetPlatformMonthlyLimitUsd returns the PlatformMonthlyLimitUsd field value if set, zero value otherwise.
+func (o *EnvironmentSpendStatus) GetPlatformMonthlyLimitUsd() float32 {
+	if o == nil || IsNil(o.PlatformMonthlyLimitUsd) {
+		var ret float32
+		return ret
+	}
+	return *o.PlatformMonthlyLimitUsd
+}
+
+// GetPlatformMonthlyLimitUsdOk returns a tuple with the PlatformMonthlyLimitUsd field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentSpendStatus) GetPlatformMonthlyLimitUsdOk() (*float32, bool) {
+	if o == nil || IsNil(o.PlatformMonthlyLimitUsd) {
+		return nil, false
+	}
+	return o.PlatformMonthlyLimitUsd, true
+}
+
+// HasPlatformMonthlyLimitUsd returns a boolean if a field has been set.
+func (o *EnvironmentSpendStatus) HasPlatformMonthlyLimitUsd() bool {
+	if o != nil && !IsNil(o.PlatformMonthlyLimitUsd) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformMonthlyLimitUsd gets a reference to the given float32 and assigns it to the PlatformMonthlyLimitUsd field.
+func (o *EnvironmentSpendStatus) SetPlatformMonthlyLimitUsd(v float32) {
+	o.PlatformMonthlyLimitUsd = &v
+}
+
+// GetPlatformMonthlyLimitMode returns the PlatformMonthlyLimitMode field value if set, zero value otherwise.
+func (o *EnvironmentSpendStatus) GetPlatformMonthlyLimitMode() EnvironmentSpendLimitMode {
+	if o == nil || IsNil(o.PlatformMonthlyLimitMode) {
+		var ret EnvironmentSpendLimitMode
+		return ret
+	}
+	return *o.PlatformMonthlyLimitMode
+}
+
+// GetPlatformMonthlyLimitModeOk returns a tuple with the PlatformMonthlyLimitMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentSpendStatus) GetPlatformMonthlyLimitModeOk() (*EnvironmentSpendLimitMode, bool) {
+	if o == nil || IsNil(o.PlatformMonthlyLimitMode) {
+		return nil, false
+	}
+	return o.PlatformMonthlyLimitMode, true
+}
+
+// HasPlatformMonthlyLimitMode returns a boolean if a field has been set.
+func (o *EnvironmentSpendStatus) HasPlatformMonthlyLimitMode() bool {
+	if o != nil && !IsNil(o.PlatformMonthlyLimitMode) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformMonthlyLimitMode gets a reference to the given EnvironmentSpendLimitMode and assigns it to the PlatformMonthlyLimitMode field.
+func (o *EnvironmentSpendStatus) SetPlatformMonthlyLimitMode(v EnvironmentSpendLimitMode) {
+	o.PlatformMonthlyLimitMode = &v
+}
+
+// GetPlatformMonthlyLimitExceeded returns the PlatformMonthlyLimitExceeded field value if set, zero value otherwise.
+func (o *EnvironmentSpendStatus) GetPlatformMonthlyLimitExceeded() bool {
+	if o == nil || IsNil(o.PlatformMonthlyLimitExceeded) {
+		var ret bool
+		return ret
+	}
+	return *o.PlatformMonthlyLimitExceeded
+}
+
+// GetPlatformMonthlyLimitExceededOk returns a tuple with the PlatformMonthlyLimitExceeded field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentSpendStatus) GetPlatformMonthlyLimitExceededOk() (*bool, bool) {
+	if o == nil || IsNil(o.PlatformMonthlyLimitExceeded) {
+		return nil, false
+	}
+	return o.PlatformMonthlyLimitExceeded, true
+}
+
+// HasPlatformMonthlyLimitExceeded returns a boolean if a field has been set.
+func (o *EnvironmentSpendStatus) HasPlatformMonthlyLimitExceeded() bool {
+	if o != nil && !IsNil(o.PlatformMonthlyLimitExceeded) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformMonthlyLimitExceeded gets a reference to the given bool and assigns it to the PlatformMonthlyLimitExceeded field.
+func (o *EnvironmentSpendStatus) SetPlatformMonthlyLimitExceeded(v bool) {
+	o.PlatformMonthlyLimitExceeded = &v
+}
+
 // GetVertesiaLimit returns the VertesiaLimit field value if set, zero value otherwise.
 func (o *EnvironmentSpendStatus) GetVertesiaLimit() EnvironmentVertesiaSpendLimit {
 	if o == nil || IsNil(o.VertesiaLimit) {
@@ -275,6 +447,38 @@ func (o *EnvironmentSpendStatus) SetReachedLimit(v EnvironmentSpendLimitReason) 
 	o.ReachedLimit = &v
 }
 
+// GetSoftLimitReached returns the SoftLimitReached field value if set, zero value otherwise.
+func (o *EnvironmentSpendStatus) GetSoftLimitReached() bool {
+	if o == nil || IsNil(o.SoftLimitReached) {
+		var ret bool
+		return ret
+	}
+	return *o.SoftLimitReached
+}
+
+// GetSoftLimitReachedOk returns a tuple with the SoftLimitReached field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentSpendStatus) GetSoftLimitReachedOk() (*bool, bool) {
+	if o == nil || IsNil(o.SoftLimitReached) {
+		return nil, false
+	}
+	return o.SoftLimitReached, true
+}
+
+// HasSoftLimitReached returns a boolean if a field has been set.
+func (o *EnvironmentSpendStatus) HasSoftLimitReached() bool {
+	if o != nil && !IsNil(o.SoftLimitReached) {
+		return true
+	}
+
+	return false
+}
+
+// SetSoftLimitReached gets a reference to the given bool and assigns it to the SoftLimitReached field.
+func (o *EnvironmentSpendStatus) SetSoftLimitReached(v bool) {
+	o.SoftLimitReached = &v
+}
+
 func (o EnvironmentSpendStatus) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -291,6 +495,21 @@ func (o EnvironmentSpendStatus) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MonthlyLimitUsd) {
 		toSerialize["monthly_limit_usd"] = o.MonthlyLimitUsd
 	}
+	if !IsNil(o.MonthlyLimitMode) {
+		toSerialize["monthly_limit_mode"] = o.MonthlyLimitMode
+	}
+	if !IsNil(o.MonthlyLimitExceeded) {
+		toSerialize["monthly_limit_exceeded"] = o.MonthlyLimitExceeded
+	}
+	if !IsNil(o.PlatformMonthlyLimitUsd) {
+		toSerialize["platform_monthly_limit_usd"] = o.PlatformMonthlyLimitUsd
+	}
+	if !IsNil(o.PlatformMonthlyLimitMode) {
+		toSerialize["platform_monthly_limit_mode"] = o.PlatformMonthlyLimitMode
+	}
+	if !IsNil(o.PlatformMonthlyLimitExceeded) {
+		toSerialize["platform_monthly_limit_exceeded"] = o.PlatformMonthlyLimitExceeded
+	}
 	if !IsNil(o.VertesiaLimit) {
 		toSerialize["vertesia_limit"] = o.VertesiaLimit
 	}
@@ -298,6 +517,9 @@ func (o EnvironmentSpendStatus) ToMap() (map[string]interface{}, error) {
 	toSerialize["limit_reached"] = o.LimitReached
 	if !IsNil(o.ReachedLimit) {
 		toSerialize["reached_limit"] = o.ReachedLimit
+	}
+	if !IsNil(o.SoftLimitReached) {
+		toSerialize["soft_limit_reached"] = o.SoftLimitReached
 	}
 	return toSerialize, nil
 }

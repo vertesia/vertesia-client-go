@@ -15,7 +15,7 @@ import (
 	"fmt"
 )
 
-// EnvironmentSpendLimitReason Which limit stops inference: `monthly`, the limit set by the account; `vertesia`, the limit Vertesia set on a managed environment; `expired`, the end date of that limit.
+// EnvironmentSpendLimitReason Which hard limit stops inference: `monthly`, the limit set by the account; `vertesia`, the limit or postpaid credit ceiling Vertesia set on a managed environment; `expired`, the end date of that limit.
 type EnvironmentSpendLimitReason string
 
 // List of EnvironmentSpendLimitReason
