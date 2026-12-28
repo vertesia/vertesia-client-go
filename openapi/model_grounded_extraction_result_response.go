@@ -19,25 +19,21 @@ import (
 // checks if the GroundedExtractionResultResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GroundedExtractionResultResponse{}
 
-// GroundedExtractionResultResponse Completed grounded extraction result: the extracted data with its trust verdict, the confidence and places of each field, and a download URL for the full artifact.
+// GroundedExtractionResultResponse Completed grounded extraction result: the extracted data, per-field calibrated confidence and document places, and a download URL for the full artifact.
 type GroundedExtractionResultResponse struct {
 	ObjectId string `json:"object_id"`
 	// The extracted data, shaped by the requested schema.
 	Data map[string]interface{} `json:"data"`
-	// Document-level trust verdict.
-	Verdict *GroundedExtractionVerdict `json:"verdict,omitempty"`
-	// One-sentence rationale for the verdict.
-	VerdictReason *string `json:"verdict_reason,omitempty"`
-	// Mean confidence of the fields in [0,1].
+	// Mean calibrated confidence of the fields in [0,1].
 	Confidence *float32 `json:"confidence,omitempty"`
-	// Confidence below which a field needs a review.
-	ConfidenceThreshold *float32 `json:"confidence_threshold,omitempty"`
+	// Lowest calibrated confidence across populated (non-blank) fields in [0,1].
+	MinConfidence *float32 `json:"min_confidence,omitempty"`
+	// Number of fields where dual-draft or verifier readings disagreed.
+	DisputedCount *int32 `json:"disputed_count,omitempty"`
 	// Opton tier that read the document.
 	Tier *string `json:"tier,omitempty"`
 	// When the document was extracted.
 	GeneratedAt *time.Time `json:"generated_at,omitempty"`
-	// JSON pointers (RFC 6901) of the fields to review, including required fields the document did not give.
-	ReviewFields []string `json:"review_fields,omitempty"`
 	// Confidence, origin and places of every extracted field, by JSON pointer (RFC 6901) into data. Absent for a document extracted before Opton IDP.
 	Fields map[string]GroundedExtractionField `json:"fields,omitempty"`
 	// Per-value verification breakdown.
@@ -119,70 +115,6 @@ func (o *GroundedExtractionResultResponse) SetData(v map[string]interface{}) {
 	o.Data = v
 }
 
-// GetVerdict returns the Verdict field value if set, zero value otherwise.
-func (o *GroundedExtractionResultResponse) GetVerdict() GroundedExtractionVerdict {
-	if o == nil || IsNil(o.Verdict) {
-		var ret GroundedExtractionVerdict
-		return ret
-	}
-	return *o.Verdict
-}
-
-// GetVerdictOk returns a tuple with the Verdict field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GroundedExtractionResultResponse) GetVerdictOk() (*GroundedExtractionVerdict, bool) {
-	if o == nil || IsNil(o.Verdict) {
-		return nil, false
-	}
-	return o.Verdict, true
-}
-
-// HasVerdict returns a boolean if a field has been set.
-func (o *GroundedExtractionResultResponse) HasVerdict() bool {
-	if o != nil && !IsNil(o.Verdict) {
-		return true
-	}
-
-	return false
-}
-
-// SetVerdict gets a reference to the given GroundedExtractionVerdict and assigns it to the Verdict field.
-func (o *GroundedExtractionResultResponse) SetVerdict(v GroundedExtractionVerdict) {
-	o.Verdict = &v
-}
-
-// GetVerdictReason returns the VerdictReason field value if set, zero value otherwise.
-func (o *GroundedExtractionResultResponse) GetVerdictReason() string {
-	if o == nil || IsNil(o.VerdictReason) {
-		var ret string
-		return ret
-	}
-	return *o.VerdictReason
-}
-
-// GetVerdictReasonOk returns a tuple with the VerdictReason field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GroundedExtractionResultResponse) GetVerdictReasonOk() (*string, bool) {
-	if o == nil || IsNil(o.VerdictReason) {
-		return nil, false
-	}
-	return o.VerdictReason, true
-}
-
-// HasVerdictReason returns a boolean if a field has been set.
-func (o *GroundedExtractionResultResponse) HasVerdictReason() bool {
-	if o != nil && !IsNil(o.VerdictReason) {
-		return true
-	}
-
-	return false
-}
-
-// SetVerdictReason gets a reference to the given string and assigns it to the VerdictReason field.
-func (o *GroundedExtractionResultResponse) SetVerdictReason(v string) {
-	o.VerdictReason = &v
-}
-
 // GetConfidence returns the Confidence field value if set, zero value otherwise.
 func (o *GroundedExtractionResultResponse) GetConfidence() float32 {
 	if o == nil || IsNil(o.Confidence) {
@@ -215,36 +147,68 @@ func (o *GroundedExtractionResultResponse) SetConfidence(v float32) {
 	o.Confidence = &v
 }
 
-// GetConfidenceThreshold returns the ConfidenceThreshold field value if set, zero value otherwise.
-func (o *GroundedExtractionResultResponse) GetConfidenceThreshold() float32 {
-	if o == nil || IsNil(o.ConfidenceThreshold) {
+// GetMinConfidence returns the MinConfidence field value if set, zero value otherwise.
+func (o *GroundedExtractionResultResponse) GetMinConfidence() float32 {
+	if o == nil || IsNil(o.MinConfidence) {
 		var ret float32
 		return ret
 	}
-	return *o.ConfidenceThreshold
+	return *o.MinConfidence
 }
 
-// GetConfidenceThresholdOk returns a tuple with the ConfidenceThreshold field value if set, nil otherwise
+// GetMinConfidenceOk returns a tuple with the MinConfidence field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *GroundedExtractionResultResponse) GetConfidenceThresholdOk() (*float32, bool) {
-	if o == nil || IsNil(o.ConfidenceThreshold) {
+func (o *GroundedExtractionResultResponse) GetMinConfidenceOk() (*float32, bool) {
+	if o == nil || IsNil(o.MinConfidence) {
 		return nil, false
 	}
-	return o.ConfidenceThreshold, true
+	return o.MinConfidence, true
 }
 
-// HasConfidenceThreshold returns a boolean if a field has been set.
-func (o *GroundedExtractionResultResponse) HasConfidenceThreshold() bool {
-	if o != nil && !IsNil(o.ConfidenceThreshold) {
+// HasMinConfidence returns a boolean if a field has been set.
+func (o *GroundedExtractionResultResponse) HasMinConfidence() bool {
+	if o != nil && !IsNil(o.MinConfidence) {
 		return true
 	}
 
 	return false
 }
 
-// SetConfidenceThreshold gets a reference to the given float32 and assigns it to the ConfidenceThreshold field.
-func (o *GroundedExtractionResultResponse) SetConfidenceThreshold(v float32) {
-	o.ConfidenceThreshold = &v
+// SetMinConfidence gets a reference to the given float32 and assigns it to the MinConfidence field.
+func (o *GroundedExtractionResultResponse) SetMinConfidence(v float32) {
+	o.MinConfidence = &v
+}
+
+// GetDisputedCount returns the DisputedCount field value if set, zero value otherwise.
+func (o *GroundedExtractionResultResponse) GetDisputedCount() int32 {
+	if o == nil || IsNil(o.DisputedCount) {
+		var ret int32
+		return ret
+	}
+	return *o.DisputedCount
+}
+
+// GetDisputedCountOk returns a tuple with the DisputedCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GroundedExtractionResultResponse) GetDisputedCountOk() (*int32, bool) {
+	if o == nil || IsNil(o.DisputedCount) {
+		return nil, false
+	}
+	return o.DisputedCount, true
+}
+
+// HasDisputedCount returns a boolean if a field has been set.
+func (o *GroundedExtractionResultResponse) HasDisputedCount() bool {
+	if o != nil && !IsNil(o.DisputedCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetDisputedCount gets a reference to the given int32 and assigns it to the DisputedCount field.
+func (o *GroundedExtractionResultResponse) SetDisputedCount(v int32) {
+	o.DisputedCount = &v
 }
 
 // GetTier returns the Tier field value if set, zero value otherwise.
@@ -309,38 +273,6 @@ func (o *GroundedExtractionResultResponse) HasGeneratedAt() bool {
 // SetGeneratedAt gets a reference to the given time.Time and assigns it to the GeneratedAt field.
 func (o *GroundedExtractionResultResponse) SetGeneratedAt(v time.Time) {
 	o.GeneratedAt = &v
-}
-
-// GetReviewFields returns the ReviewFields field value if set, zero value otherwise.
-func (o *GroundedExtractionResultResponse) GetReviewFields() []string {
-	if o == nil || IsNil(o.ReviewFields) {
-		var ret []string
-		return ret
-	}
-	return o.ReviewFields
-}
-
-// GetReviewFieldsOk returns a tuple with the ReviewFields field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GroundedExtractionResultResponse) GetReviewFieldsOk() ([]string, bool) {
-	if o == nil || IsNil(o.ReviewFields) {
-		return nil, false
-	}
-	return o.ReviewFields, true
-}
-
-// HasReviewFields returns a boolean if a field has been set.
-func (o *GroundedExtractionResultResponse) HasReviewFields() bool {
-	if o != nil && !IsNil(o.ReviewFields) {
-		return true
-	}
-
-	return false
-}
-
-// SetReviewFields gets a reference to the given []string and assigns it to the ReviewFields field.
-func (o *GroundedExtractionResultResponse) SetReviewFields(v []string) {
-	o.ReviewFields = v
 }
 
 // GetFields returns the Fields field value if set, zero value otherwise.
@@ -489,26 +421,20 @@ func (o GroundedExtractionResultResponse) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["object_id"] = o.ObjectId
 	toSerialize["data"] = o.Data
-	if !IsNil(o.Verdict) {
-		toSerialize["verdict"] = o.Verdict
-	}
-	if !IsNil(o.VerdictReason) {
-		toSerialize["verdict_reason"] = o.VerdictReason
-	}
 	if !IsNil(o.Confidence) {
 		toSerialize["confidence"] = o.Confidence
 	}
-	if !IsNil(o.ConfidenceThreshold) {
-		toSerialize["confidence_threshold"] = o.ConfidenceThreshold
+	if !IsNil(o.MinConfidence) {
+		toSerialize["min_confidence"] = o.MinConfidence
+	}
+	if !IsNil(o.DisputedCount) {
+		toSerialize["disputed_count"] = o.DisputedCount
 	}
 	if !IsNil(o.Tier) {
 		toSerialize["tier"] = o.Tier
 	}
 	if !IsNil(o.GeneratedAt) {
 		toSerialize["generated_at"] = o.GeneratedAt
-	}
-	if !IsNil(o.ReviewFields) {
-		toSerialize["review_fields"] = o.ReviewFields
 	}
 	if !IsNil(o.Fields) {
 		toSerialize["fields"] = o.Fields
@@ -574,13 +500,11 @@ func (o *GroundedExtractionResultResponse) UnmarshalJSON(data []byte) (err error
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "object_id")
 		delete(additionalProperties, "data")
-		delete(additionalProperties, "verdict")
-		delete(additionalProperties, "verdict_reason")
 		delete(additionalProperties, "confidence")
-		delete(additionalProperties, "confidence_threshold")
+		delete(additionalProperties, "min_confidence")
+		delete(additionalProperties, "disputed_count")
 		delete(additionalProperties, "tier")
 		delete(additionalProperties, "generated_at")
-		delete(additionalProperties, "review_fields")
 		delete(additionalProperties, "fields")
 		delete(additionalProperties, "verification")
 		delete(additionalProperties, "review")

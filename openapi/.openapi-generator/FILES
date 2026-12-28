@@ -787,7 +787,6 @@ model_grounded_extraction_field.go
 model_grounded_extraction_request.go
 model_grounded_extraction_result_response.go
 model_grounded_extraction_result_response_review.go
-model_grounded_extraction_verdict.go
 model_grounded_field_evidence.go
 model_grounded_field_provenance.go
 model_grounded_verification_breakdown.go

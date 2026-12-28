@@ -25,7 +25,8 @@ type ContentTypeExtractionGroundingPolicy struct {
 	Tier *string `json:"tier,omitempty"`
 	// Require sovereign in-region execution for Opton IDP extraction (inherits top-level policy opton.sovereign when omitted).
 	Sovereign *bool `json:"sovereign,omitempty"`
-	// Per-field calibrated confidence floor (0..1, default 0.8). Any required or non-null field below this threshold sets the document verdict to needs_review.
+	// Deprecated and ignored by Opton IDP. Opton emits calibrated per-field confidence; apply thresholds in your UI, ProcessDefinition, or Event Bus rules.
+	// Deprecated
 	ConfidenceThreshold *float32 `json:"confidence_threshold,omitempty"`
 	// Deprecated. Legacy grounded extraction interaction (ignored by Opton IDP).
 	// Deprecated
@@ -186,6 +187,7 @@ func (o *ContentTypeExtractionGroundingPolicy) SetSovereign(v bool) {
 }
 
 // GetConfidenceThreshold returns the ConfidenceThreshold field value if set, zero value otherwise.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetConfidenceThreshold() float32 {
 	if o == nil || IsNil(o.ConfidenceThreshold) {
 		var ret float32
@@ -196,6 +198,7 @@ func (o *ContentTypeExtractionGroundingPolicy) GetConfidenceThreshold() float32 
 
 // GetConfidenceThresholdOk returns a tuple with the ConfidenceThreshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) GetConfidenceThresholdOk() (*float32, bool) {
 	if o == nil || IsNil(o.ConfidenceThreshold) {
 		return nil, false
@@ -213,6 +216,7 @@ func (o *ContentTypeExtractionGroundingPolicy) HasConfidenceThreshold() bool {
 }
 
 // SetConfidenceThreshold gets a reference to the given float32 and assigns it to the ConfidenceThreshold field.
+// Deprecated
 func (o *ContentTypeExtractionGroundingPolicy) SetConfidenceThreshold(v float32) {
 	o.ConfidenceThreshold = &v
 }

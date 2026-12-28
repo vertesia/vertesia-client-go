@@ -25,8 +25,6 @@ type GroundedExtractionField struct {
 	// Calibrated confidence in [0,1].
 	Confidence float32                 `json:"confidence"`
 	Provenance GroundedFieldProvenance `json:"provenance"`
-	// True when a person should check this field.
-	NeedsReview *bool `json:"needs_review,omitempty"`
 	// True when two readings of the field disagreed.
 	Disputed *bool `json:"disputed,omitempty"`
 	// True when a second model or a person confirmed or corrected the value.
@@ -127,38 +125,6 @@ func (o *GroundedExtractionField) GetProvenanceOk() (*GroundedFieldProvenance, b
 // SetProvenance sets field value
 func (o *GroundedExtractionField) SetProvenance(v GroundedFieldProvenance) {
 	o.Provenance = v
-}
-
-// GetNeedsReview returns the NeedsReview field value if set, zero value otherwise.
-func (o *GroundedExtractionField) GetNeedsReview() bool {
-	if o == nil || IsNil(o.NeedsReview) {
-		var ret bool
-		return ret
-	}
-	return *o.NeedsReview
-}
-
-// GetNeedsReviewOk returns a tuple with the NeedsReview field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GroundedExtractionField) GetNeedsReviewOk() (*bool, bool) {
-	if o == nil || IsNil(o.NeedsReview) {
-		return nil, false
-	}
-	return o.NeedsReview, true
-}
-
-// HasNeedsReview returns a boolean if a field has been set.
-func (o *GroundedExtractionField) HasNeedsReview() bool {
-	if o != nil && !IsNil(o.NeedsReview) {
-		return true
-	}
-
-	return false
-}
-
-// SetNeedsReview gets a reference to the given bool and assigns it to the NeedsReview field.
-func (o *GroundedExtractionField) SetNeedsReview(v bool) {
-	o.NeedsReview = &v
 }
 
 // GetDisputed returns the Disputed field value if set, zero value otherwise.
@@ -262,9 +228,6 @@ func (o GroundedExtractionField) ToMap() (map[string]interface{}, error) {
 	toSerialize["path"] = o.Path
 	toSerialize["confidence"] = o.Confidence
 	toSerialize["provenance"] = o.Provenance
-	if !IsNil(o.NeedsReview) {
-		toSerialize["needs_review"] = o.NeedsReview
-	}
 	if !IsNil(o.Disputed) {
 		toSerialize["disputed"] = o.Disputed
 	}

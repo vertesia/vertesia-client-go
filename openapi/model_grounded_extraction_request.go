@@ -60,16 +60,16 @@ type GroundedExtractionRequest struct {
 	// Deprecated and ignored: use opton_tier to choose the model.
 	// Deprecated
 	HardConfig *InteractionExecutionConfiguration `json:"hard_config,omitempty"`
-	// Deprecated and ignored: use confidence_threshold.
+	// Deprecated and ignored: Opton IDP routes models automatically.
 	// Deprecated
 	HardnessThreshold *float32 `json:"hardness_threshold,omitempty"`
 	// Deprecated and ignored: Opton IDP verifies its own output.
 	// Deprecated
 	ReviewConfig *InteractionExecutionConfiguration `json:"review_config,omitempty"`
-	// Deprecated and ignored: use confidence_threshold.
+	// Deprecated and ignored: apply confidence thresholds in your app or UI.
 	// Deprecated
 	ReviewThreshold *float32 `json:"review_threshold,omitempty"`
-	// Deprecated and ignored: use confidence_threshold.
+	// Deprecated and ignored: apply confidence thresholds in your app or UI.
 	// Deprecated
 	CoverageReviewThreshold *float32 `json:"coverage_review_threshold,omitempty"`
 	// Deprecated and ignored: Opton IDP verifies its own output.
@@ -83,9 +83,7 @@ type GroundedExtractionRequest struct {
 	// Opton tier that reads the document. Default: standard.
 	OptonTier *string `json:"opton_tier,omitempty"`
 	// Require sovereign in-region execution, with no fallback outside the region.
-	Sovereign *bool `json:"sovereign,omitempty"`
-	// Per-field calibrated confidence floor (0..1, default 0.8) below which the document verdict becomes needs_review.
-	ConfidenceThreshold  *float32 `json:"confidence_threshold,omitempty"`
+	Sovereign            *bool `json:"sovereign,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -927,38 +925,6 @@ func (o *GroundedExtractionRequest) SetSovereign(v bool) {
 	o.Sovereign = &v
 }
 
-// GetConfidenceThreshold returns the ConfidenceThreshold field value if set, zero value otherwise.
-func (o *GroundedExtractionRequest) GetConfidenceThreshold() float32 {
-	if o == nil || IsNil(o.ConfidenceThreshold) {
-		var ret float32
-		return ret
-	}
-	return *o.ConfidenceThreshold
-}
-
-// GetConfidenceThresholdOk returns a tuple with the ConfidenceThreshold field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GroundedExtractionRequest) GetConfidenceThresholdOk() (*float32, bool) {
-	if o == nil || IsNil(o.ConfidenceThreshold) {
-		return nil, false
-	}
-	return o.ConfidenceThreshold, true
-}
-
-// HasConfidenceThreshold returns a boolean if a field has been set.
-func (o *GroundedExtractionRequest) HasConfidenceThreshold() bool {
-	if o != nil && !IsNil(o.ConfidenceThreshold) {
-		return true
-	}
-
-	return false
-}
-
-// SetConfidenceThreshold gets a reference to the given float32 and assigns it to the ConfidenceThreshold field.
-func (o *GroundedExtractionRequest) SetConfidenceThreshold(v float32) {
-	o.ConfidenceThreshold = &v
-}
-
 func (o GroundedExtractionRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -1041,9 +1007,6 @@ func (o GroundedExtractionRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Sovereign) {
 		toSerialize["sovereign"] = o.Sovereign
 	}
-	if !IsNil(o.ConfidenceThreshold) {
-		toSerialize["confidence_threshold"] = o.ConfidenceThreshold
-	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -1090,7 +1053,6 @@ func (o *GroundedExtractionRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "user_prompt")
 		delete(additionalProperties, "opton_tier")
 		delete(additionalProperties, "sovereign")
-		delete(additionalProperties, "confidence_threshold")
 		o.AdditionalProperties = additionalProperties
 	}
 

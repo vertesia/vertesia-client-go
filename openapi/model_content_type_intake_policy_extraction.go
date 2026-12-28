@@ -38,7 +38,7 @@ type ContentTypeIntakePolicyExtraction struct {
 	Vision   *ContentTypeIntakePolicyExtractionVision `json:"vision,omitempty"`
 	// Deprecated
 	Verification *ContentTypeIntakePolicyExtractionVerification `json:"verification,omitempty"`
-	// Extracts with Opton IDP: every value gets its place in the document and a confidence, and the document a verdict.
+	// Extracts with Opton IDP: every value gets its place in the document and a calibrated confidence score.
 	Grounding *ContentTypeExtractionGroundingPolicy `json:"grounding,omitempty"`
 }
 

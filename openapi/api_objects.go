@@ -2165,7 +2165,7 @@ func (r ApiGetObjectDocumentGroundedExtractionResultRequest) Execute() (*Grounde
 /*
 GetObjectDocumentGroundedExtractionResult Get grounded extraction result
 
-Returns the extracted data, its trust verdict, the confidence and places of each field, and the artifact URL.
+Returns the extracted data, per-field calibrated confidence and document places, and the artifact URL.
 
 **Required permissions:** `content:read`
 

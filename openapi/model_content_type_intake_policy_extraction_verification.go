@@ -17,7 +17,7 @@ import (
 // checks if the ContentTypeIntakePolicyExtractionVerification type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ContentTypeIntakePolicyExtractionVerification{}
 
-// ContentTypeIntakePolicyExtractionVerification Deprecated. Reserved verification configuration (not executed by Standard Intake; use Opton IDP grounding.confidence_threshold).
+// ContentTypeIntakePolicyExtractionVerification Deprecated. Reserved verification configuration (not executed by Standard Intake).
 type ContentTypeIntakePolicyExtractionVerification struct {
 	// Reserved verification switch. Standard Intake does not currently execute this verification pass; use grounding.review for implemented grounded-extraction review.
 	Enabled *bool `json:"enabled,omitempty"`

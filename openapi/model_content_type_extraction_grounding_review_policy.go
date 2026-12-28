@@ -25,10 +25,10 @@ type ContentTypeExtractionGroundingReviewPolicy struct {
 	// Deprecated. Legacy review model configuration (ignored by Opton IDP).
 	// Deprecated
 	Config *InteractionExecutionConfiguration `json:"config,omitempty"`
-	// Deprecated. Legacy hardness threshold (ignored by Opton IDP; use grounding.confidence_threshold).
+	// Deprecated. Legacy hardness threshold (ignored by Opton IDP).
 	// Deprecated
 	Threshold *float32 `json:"threshold,omitempty"`
-	// Deprecated. Legacy page citation coverage floor (ignored by Opton IDP; use grounding.confidence_threshold).
+	// Deprecated. Legacy page citation coverage floor (ignored by Opton IDP).
 	// Deprecated
 	CoverageThreshold *float32 `json:"coverage_threshold,omitempty"`
 	// Deprecated. Run legacy review regardless of hardness.
