@@ -59,11 +59,18 @@ type AgentMessageDetails struct {
 	// On a message about the launch, resume or end of a sub-agent: how long it may run, in milliseconds from that launch or resume.
 	DeadlineMs *float32 `json:"deadline_ms,omitempty"`
 	// On the launch of a sub-agent: its end is posted when it happens, not once the agent reads it, so there is no need to poll for it.
-	ReportsEnd       *bool    `json:"reports_end,omitempty"`
-	StreamingId      *string  `json:"streaming_id,omitempty"`
-	StreamingIdScope *string  `json:"streaming_id_scope,omitempty"`
-	ChunkIndex       *float32 `json:"chunk_index,omitempty"`
-	IsFinal          *bool    `json:"is_final,omitempty"`
+	ReportsEnd       *bool   `json:"reports_end,omitempty"`
+	StreamingId      *string `json:"streaming_id,omitempty"`
+	StreamingIdScope *string `json:"streaming_id_scope,omitempty"`
+	// On the stored reasoning of an answer: the streaming_id its chunks had. It replaces only the `reasoning` parts of that stream, whose text stays until the answer itself is stored.
+	ReasoningStreamingId *string `json:"reasoning_streaming_id,omitempty"`
+	// On a streaming chunk: its position among the chunks of its streaming_id, from 0. A chunk at or below the last position received was already delivered.
+	ChunkIndex *float32 `json:"chunk_index,omitempty"`
+	// On a streaming chunk: the part of the generated message it extends, unique within its streaming_id. Absent from servers that do not separate the parts.
+	PartId *string `json:"part_id,omitempty"`
+	// On a streaming chunk: what its part holds. `text` is the answer, `reasoning` is what the model thinks before or between it. Ignore a part whose type you do not know.
+	PartType *string `json:"part_type,omitempty"`
+	IsFinal  *bool   `json:"is_final,omitempty"`
 	// True on the last chunk of an attempt that failed: drop every chunk received with this streaming_id.
 	IsDiscarded *bool `json:"is_discarded,omitempty"`
 	// Why the run posted this status, such as `user_stopped` or `awaiting_budget`.
@@ -1225,6 +1232,38 @@ func (o *AgentMessageDetails) SetStreamingIdScope(v string) {
 	o.StreamingIdScope = &v
 }
 
+// GetReasoningStreamingId returns the ReasoningStreamingId field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetReasoningStreamingId() string {
+	if o == nil || IsNil(o.ReasoningStreamingId) {
+		var ret string
+		return ret
+	}
+	return *o.ReasoningStreamingId
+}
+
+// GetReasoningStreamingIdOk returns a tuple with the ReasoningStreamingId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetReasoningStreamingIdOk() (*string, bool) {
+	if o == nil || IsNil(o.ReasoningStreamingId) {
+		return nil, false
+	}
+	return o.ReasoningStreamingId, true
+}
+
+// HasReasoningStreamingId returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasReasoningStreamingId() bool {
+	if o != nil && !IsNil(o.ReasoningStreamingId) {
+		return true
+	}
+
+	return false
+}
+
+// SetReasoningStreamingId gets a reference to the given string and assigns it to the ReasoningStreamingId field.
+func (o *AgentMessageDetails) SetReasoningStreamingId(v string) {
+	o.ReasoningStreamingId = &v
+}
+
 // GetChunkIndex returns the ChunkIndex field value if set, zero value otherwise.
 func (o *AgentMessageDetails) GetChunkIndex() float32 {
 	if o == nil || IsNil(o.ChunkIndex) {
@@ -1255,6 +1294,70 @@ func (o *AgentMessageDetails) HasChunkIndex() bool {
 // SetChunkIndex gets a reference to the given float32 and assigns it to the ChunkIndex field.
 func (o *AgentMessageDetails) SetChunkIndex(v float32) {
 	o.ChunkIndex = &v
+}
+
+// GetPartId returns the PartId field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetPartId() string {
+	if o == nil || IsNil(o.PartId) {
+		var ret string
+		return ret
+	}
+	return *o.PartId
+}
+
+// GetPartIdOk returns a tuple with the PartId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetPartIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PartId) {
+		return nil, false
+	}
+	return o.PartId, true
+}
+
+// HasPartId returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasPartId() bool {
+	if o != nil && !IsNil(o.PartId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPartId gets a reference to the given string and assigns it to the PartId field.
+func (o *AgentMessageDetails) SetPartId(v string) {
+	o.PartId = &v
+}
+
+// GetPartType returns the PartType field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetPartType() string {
+	if o == nil || IsNil(o.PartType) {
+		var ret string
+		return ret
+	}
+	return *o.PartType
+}
+
+// GetPartTypeOk returns a tuple with the PartType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetPartTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.PartType) {
+		return nil, false
+	}
+	return o.PartType, true
+}
+
+// HasPartType returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasPartType() bool {
+	if o != nil && !IsNil(o.PartType) {
+		return true
+	}
+
+	return false
+}
+
+// SetPartType gets a reference to the given string and assigns it to the PartType field.
+func (o *AgentMessageDetails) SetPartType(v string) {
+	o.PartType = &v
 }
 
 // GetIsFinal returns the IsFinal field value if set, zero value otherwise.
@@ -1724,8 +1827,17 @@ func (o AgentMessageDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.StreamingIdScope) {
 		toSerialize["streaming_id_scope"] = o.StreamingIdScope
 	}
+	if !IsNil(o.ReasoningStreamingId) {
+		toSerialize["reasoning_streaming_id"] = o.ReasoningStreamingId
+	}
 	if !IsNil(o.ChunkIndex) {
 		toSerialize["chunk_index"] = o.ChunkIndex
+	}
+	if !IsNil(o.PartId) {
+		toSerialize["part_id"] = o.PartId
+	}
+	if !IsNil(o.PartType) {
+		toSerialize["part_type"] = o.PartType
 	}
 	if !IsNil(o.IsFinal) {
 		toSerialize["is_final"] = o.IsFinal
@@ -1817,7 +1929,10 @@ func (o *AgentMessageDetails) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "reports_end")
 		delete(additionalProperties, "streaming_id")
 		delete(additionalProperties, "streaming_id_scope")
+		delete(additionalProperties, "reasoning_streaming_id")
 		delete(additionalProperties, "chunk_index")
+		delete(additionalProperties, "part_id")
+		delete(additionalProperties, "part_type")
 		delete(additionalProperties, "is_final")
 		delete(additionalProperties, "is_discarded")
 		delete(additionalProperties, "status_reason")
