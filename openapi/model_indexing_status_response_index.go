@@ -34,6 +34,10 @@ type IndexingStatusResponseIndex struct {
 	DocumentCount float32 `json:"document_count"`
 	// Index size in bytes
 	SizeBytes float32 `json:"size_bytes"`
+	// Number of mapped fields currently defined in the index
+	FieldCount *float32 `json:"field_count,omitempty"`
+	// Configured Elasticsearch total_fields limit for the index
+	FieldLimit *float32 `json:"field_limit,omitempty"`
 }
 
 type _IndexingStatusResponseIndex IndexingStatusResponseIndex
@@ -232,6 +236,70 @@ func (o *IndexingStatusResponseIndex) SetSizeBytes(v float32) {
 	o.SizeBytes = v
 }
 
+// GetFieldCount returns the FieldCount field value if set, zero value otherwise.
+func (o *IndexingStatusResponseIndex) GetFieldCount() float32 {
+	if o == nil || IsNil(o.FieldCount) {
+		var ret float32
+		return ret
+	}
+	return *o.FieldCount
+}
+
+// GetFieldCountOk returns a tuple with the FieldCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *IndexingStatusResponseIndex) GetFieldCountOk() (*float32, bool) {
+	if o == nil || IsNil(o.FieldCount) {
+		return nil, false
+	}
+	return o.FieldCount, true
+}
+
+// HasFieldCount returns a boolean if a field has been set.
+func (o *IndexingStatusResponseIndex) HasFieldCount() bool {
+	if o != nil && !IsNil(o.FieldCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetFieldCount gets a reference to the given float32 and assigns it to the FieldCount field.
+func (o *IndexingStatusResponseIndex) SetFieldCount(v float32) {
+	o.FieldCount = &v
+}
+
+// GetFieldLimit returns the FieldLimit field value if set, zero value otherwise.
+func (o *IndexingStatusResponseIndex) GetFieldLimit() float32 {
+	if o == nil || IsNil(o.FieldLimit) {
+		var ret float32
+		return ret
+	}
+	return *o.FieldLimit
+}
+
+// GetFieldLimitOk returns a tuple with the FieldLimit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *IndexingStatusResponseIndex) GetFieldLimitOk() (*float32, bool) {
+	if o == nil || IsNil(o.FieldLimit) {
+		return nil, false
+	}
+	return o.FieldLimit, true
+}
+
+// HasFieldLimit returns a boolean if a field has been set.
+func (o *IndexingStatusResponseIndex) HasFieldLimit() bool {
+	if o != nil && !IsNil(o.FieldLimit) {
+		return true
+	}
+
+	return false
+}
+
+// SetFieldLimit gets a reference to the given float32 and assigns it to the FieldLimit field.
+func (o *IndexingStatusResponseIndex) SetFieldLimit(v float32) {
+	o.FieldLimit = &v
+}
+
 func (o IndexingStatusResponseIndex) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -249,6 +317,12 @@ func (o IndexingStatusResponseIndex) ToMap() (map[string]interface{}, error) {
 	toSerialize["created_at"] = o.CreatedAt.Get()
 	toSerialize["document_count"] = o.DocumentCount
 	toSerialize["size_bytes"] = o.SizeBytes
+	if !IsNil(o.FieldCount) {
+		toSerialize["field_count"] = o.FieldCount
+	}
+	if !IsNil(o.FieldLimit) {
+		toSerialize["field_limit"] = o.FieldLimit
+	}
 	return toSerialize, nil
 }
 
