@@ -1206,6 +1206,7 @@ model_resolved_interaction_execution_info.go
 model_resolved_runtime_config.go
 model_resource_ref.go
 model_resource_visibility.go
+model_response_action.go
 model_restart_agent_run_payload.go
 model_result_storage_options.go
 model_retry_process_node_payload.go

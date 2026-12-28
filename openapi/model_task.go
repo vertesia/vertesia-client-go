@@ -21,17 +21,19 @@ var _ MappedNullable = &Task{}
 
 // Task struct for Task
 type Task struct {
-	Id          string                 `json:"id"`
-	Account     string                 `json:"account"`
-	Project     string                 `json:"project"`
-	Title       string                 `json:"title"`
-	Description *string                `json:"description,omitempty"`
-	Status      DurableTaskStatus      `json:"status"`
-	Assignee    *string                `json:"assignee,omitempty"`
-	Fields      []TaskField            `json:"fields"`
-	Result      map[string]interface{} `json:"result,omitempty"`
-	Source      TaskSource             `json:"source"`
-	DueAt       *time.Time             `json:"due_at,omitempty"`
+	Id          string            `json:"id"`
+	Account     string            `json:"account"`
+	Project     string            `json:"project"`
+	Title       string            `json:"title"`
+	Description *string           `json:"description,omitempty"`
+	Status      DurableTaskStatus `json:"status"`
+	Assignee    *string           `json:"assignee,omitempty"`
+	Fields      []TaskField       `json:"fields"`
+	// The JSON Schema the result must match, for the question of an agent that described its answer. `fields` holds the closest field list, for clients that do not read it.
+	ResponseSchema *JSONSchema            `json:"response_schema,omitempty"`
+	Result         map[string]interface{} `json:"result,omitempty"`
+	Source         TaskSource             `json:"source"`
+	DueAt          *time.Time             `json:"due_at,omitempty"`
 	// Assignment revision: 1 at creation, incremented every time the assignee changes.
 	AssignmentRev *int32 `json:"assignment_rev,omitempty"`
 	// When the current assignment revision started.
@@ -275,6 +277,38 @@ func (o *Task) GetFieldsOk() ([]TaskField, bool) {
 // SetFields sets field value
 func (o *Task) SetFields(v []TaskField) {
 	o.Fields = v
+}
+
+// GetResponseSchema returns the ResponseSchema field value if set, zero value otherwise.
+func (o *Task) GetResponseSchema() JSONSchema {
+	if o == nil || IsNil(o.ResponseSchema) {
+		var ret JSONSchema
+		return ret
+	}
+	return *o.ResponseSchema
+}
+
+// GetResponseSchemaOk returns a tuple with the ResponseSchema field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Task) GetResponseSchemaOk() (*JSONSchema, bool) {
+	if o == nil || IsNil(o.ResponseSchema) {
+		return nil, false
+	}
+	return o.ResponseSchema, true
+}
+
+// HasResponseSchema returns a boolean if a field has been set.
+func (o *Task) HasResponseSchema() bool {
+	if o != nil && !IsNil(o.ResponseSchema) {
+		return true
+	}
+
+	return false
+}
+
+// SetResponseSchema gets a reference to the given JSONSchema and assigns it to the ResponseSchema field.
+func (o *Task) SetResponseSchema(v JSONSchema) {
+	o.ResponseSchema = &v
 }
 
 // GetResult returns the Result field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -540,6 +574,9 @@ func (o Task) ToMap() (map[string]interface{}, error) {
 		toSerialize["assignee"] = o.Assignee
 	}
 	toSerialize["fields"] = o.Fields
+	if !IsNil(o.ResponseSchema) {
+		toSerialize["response_schema"] = o.ResponseSchema
+	}
 	if o.Result != nil {
 		toSerialize["result"] = o.Result
 	}
@@ -625,6 +662,7 @@ func (o *Task) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "assignee")
 		delete(additionalProperties, "fields")
+		delete(additionalProperties, "response_schema")
 		delete(additionalProperties, "result")
 		delete(additionalProperties, "source")
 		delete(additionalProperties, "due_at")

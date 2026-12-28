@@ -28,7 +28,9 @@ type RegisterPendingAskRequest struct {
 	TimeoutHours *float32      `json:"timeoutHours,omitempty"`
 	UserChannels []UserChannel `json:"userChannels"`
 	TaskFields   []TaskField   `json:"taskFields,omitempty"`
-	RequestId    *string       `json:"requestId,omitempty"`
+	// The form that describes the answer: a JSON Schema for one flat object, with the keywords of an MCP elicitation form. Each property is a string (`minLength`, `maxLength`, `format` of email, uri, date or date-time), a number or integer (`minimum`, `maximum`), a boolean, one choice (`enum`, or `oneOf` of `{const, title}`) or several (an array whose `items` have `enum` or `anyOf`, with `minItems` and `maxItems`). Any other keyword is refused.
+	ResponseSchema *JSONSchema `json:"responseSchema,omitempty"`
+	RequestId      *string     `json:"requestId,omitempty"`
 }
 
 type _RegisterPendingAskRequest RegisterPendingAskRequest
@@ -239,6 +241,38 @@ func (o *RegisterPendingAskRequest) SetTaskFields(v []TaskField) {
 	o.TaskFields = v
 }
 
+// GetResponseSchema returns the ResponseSchema field value if set, zero value otherwise.
+func (o *RegisterPendingAskRequest) GetResponseSchema() JSONSchema {
+	if o == nil || IsNil(o.ResponseSchema) {
+		var ret JSONSchema
+		return ret
+	}
+	return *o.ResponseSchema
+}
+
+// GetResponseSchemaOk returns a tuple with the ResponseSchema field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RegisterPendingAskRequest) GetResponseSchemaOk() (*JSONSchema, bool) {
+	if o == nil || IsNil(o.ResponseSchema) {
+		return nil, false
+	}
+	return o.ResponseSchema, true
+}
+
+// HasResponseSchema returns a boolean if a field has been set.
+func (o *RegisterPendingAskRequest) HasResponseSchema() bool {
+	if o != nil && !IsNil(o.ResponseSchema) {
+		return true
+	}
+
+	return false
+}
+
+// SetResponseSchema gets a reference to the given JSONSchema and assigns it to the ResponseSchema field.
+func (o *RegisterPendingAskRequest) SetResponseSchema(v JSONSchema) {
+	o.ResponseSchema = &v
+}
+
 // GetRequestId returns the RequestId field value if set, zero value otherwise.
 func (o *RegisterPendingAskRequest) GetRequestId() string {
 	if o == nil || IsNil(o.RequestId) {
@@ -291,6 +325,9 @@ func (o RegisterPendingAskRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["userChannels"] = o.UserChannels
 	if !IsNil(o.TaskFields) {
 		toSerialize["taskFields"] = o.TaskFields
+	}
+	if !IsNil(o.ResponseSchema) {
+		toSerialize["responseSchema"] = o.ResponseSchema
 	}
 	if !IsNil(o.RequestId) {
 		toSerialize["requestId"] = o.RequestId

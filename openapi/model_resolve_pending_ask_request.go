@@ -20,8 +20,13 @@ var _ MappedNullable = &ResolvePendingAskRequest{}
 
 // ResolvePendingAskRequest struct for ResolvePendingAskRequest
 type ResolvePendingAskRequest struct {
-	Response string              `json:"response"`
-	Delivery *PendingAskDelivery `json:"delivery,omitempty"`
+	// The answer as text. With `content` or a declined question it can be empty: the server then writes the text itself.
+	Response string          `json:"response"`
+	Action   *ResponseAction `json:"action,omitempty"`
+	// The answer as the response schema of the question describes it. Refused for a question without one.
+	Content              map[string]interface{} `json:"content,omitempty"`
+	Delivery             *PendingAskDelivery    `json:"delivery,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ResolvePendingAskRequest ResolvePendingAskRequest
@@ -68,6 +73,70 @@ func (o *ResolvePendingAskRequest) SetResponse(v string) {
 	o.Response = v
 }
 
+// GetAction returns the Action field value if set, zero value otherwise.
+func (o *ResolvePendingAskRequest) GetAction() ResponseAction {
+	if o == nil || IsNil(o.Action) {
+		var ret ResponseAction
+		return ret
+	}
+	return *o.Action
+}
+
+// GetActionOk returns a tuple with the Action field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResolvePendingAskRequest) GetActionOk() (*ResponseAction, bool) {
+	if o == nil || IsNil(o.Action) {
+		return nil, false
+	}
+	return o.Action, true
+}
+
+// HasAction returns a boolean if a field has been set.
+func (o *ResolvePendingAskRequest) HasAction() bool {
+	if o != nil && !IsNil(o.Action) {
+		return true
+	}
+
+	return false
+}
+
+// SetAction gets a reference to the given ResponseAction and assigns it to the Action field.
+func (o *ResolvePendingAskRequest) SetAction(v ResponseAction) {
+	o.Action = &v
+}
+
+// GetContent returns the Content field value if set, zero value otherwise.
+func (o *ResolvePendingAskRequest) GetContent() map[string]interface{} {
+	if o == nil || IsNil(o.Content) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.Content
+}
+
+// GetContentOk returns a tuple with the Content field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResolvePendingAskRequest) GetContentOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Content) {
+		return map[string]interface{}{}, false
+	}
+	return o.Content, true
+}
+
+// HasContent returns a boolean if a field has been set.
+func (o *ResolvePendingAskRequest) HasContent() bool {
+	if o != nil && !IsNil(o.Content) {
+		return true
+	}
+
+	return false
+}
+
+// SetContent gets a reference to the given map[string]interface{} and assigns it to the Content field.
+func (o *ResolvePendingAskRequest) SetContent(v map[string]interface{}) {
+	o.Content = v
+}
+
 // GetDelivery returns the Delivery field value if set, zero value otherwise.
 func (o *ResolvePendingAskRequest) GetDelivery() PendingAskDelivery {
 	if o == nil || IsNil(o.Delivery) {
@@ -111,9 +180,20 @@ func (o ResolvePendingAskRequest) MarshalJSON() ([]byte, error) {
 func (o ResolvePendingAskRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["response"] = o.Response
+	if !IsNil(o.Action) {
+		toSerialize["action"] = o.Action
+	}
+	if !IsNil(o.Content) {
+		toSerialize["content"] = o.Content
+	}
 	if !IsNil(o.Delivery) {
 		toSerialize["delivery"] = o.Delivery
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -155,6 +235,16 @@ func (o *ResolvePendingAskRequest) UnmarshalJSON(data []byte) (err error) {
 	}
 
 	*o = ResolvePendingAskRequest(varResolvePendingAskRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "response")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "delivery")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

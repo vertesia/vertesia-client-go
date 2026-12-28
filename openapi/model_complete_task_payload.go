@@ -20,7 +20,9 @@ var _ MappedNullable = &CompleteTaskPayload{}
 
 // CompleteTaskPayload struct for CompleteTaskPayload
 type CompleteTaskPayload struct {
-	Result               map[string]interface{} `json:"result"`
+	Result map[string]interface{} `json:"result"`
+	// For a task with a `response_schema`: `decline` tells the agent that the person refuses to answer, and `result` is then ignored. Defaults to `accept`.
+	Action               *string `json:"action,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -70,6 +72,38 @@ func (o *CompleteTaskPayload) SetResult(v map[string]interface{}) {
 	o.Result = v
 }
 
+// GetAction returns the Action field value if set, zero value otherwise.
+func (o *CompleteTaskPayload) GetAction() string {
+	if o == nil || IsNil(o.Action) {
+		var ret string
+		return ret
+	}
+	return *o.Action
+}
+
+// GetActionOk returns a tuple with the Action field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CompleteTaskPayload) GetActionOk() (*string, bool) {
+	if o == nil || IsNil(o.Action) {
+		return nil, false
+	}
+	return o.Action, true
+}
+
+// HasAction returns a boolean if a field has been set.
+func (o *CompleteTaskPayload) HasAction() bool {
+	if o != nil && !IsNil(o.Action) {
+		return true
+	}
+
+	return false
+}
+
+// SetAction gets a reference to the given string and assigns it to the Action field.
+func (o *CompleteTaskPayload) SetAction(v string) {
+	o.Action = &v
+}
+
 func (o CompleteTaskPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -81,6 +115,9 @@ func (o CompleteTaskPayload) MarshalJSON() ([]byte, error) {
 func (o CompleteTaskPayload) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["result"] = o.Result
+	if !IsNil(o.Action) {
+		toSerialize["action"] = o.Action
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -125,6 +162,7 @@ func (o *CompleteTaskPayload) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "result")
+		delete(additionalProperties, "action")
 		o.AdditionalProperties = additionalProperties
 	}
 
