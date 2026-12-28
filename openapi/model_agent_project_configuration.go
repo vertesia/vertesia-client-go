@@ -21,6 +21,8 @@ var _ MappedNullable = &AgentProjectConfiguration{}
 type AgentProjectConfiguration struct {
 	// LLM evaluation policy. Defaults to always_on when omitted. disabled prevents evaluation even when requested; opt_in requires evaluate=true on the run; always_on evaluates every eligible run without sampling. Deterministic diagnostics are unaffected.
 	EvaluationPolicy *string `json:"evaluation_policy,omitempty"`
+	// Show the arguments of every tool call to everyone who can read the conversation. Off when omitted: arguments can hold personal data and document text, and only common secrets are redacted. Applies to runs started after the change.
+	ShowToolArguments *bool `json:"show_tool_arguments,omitempty"`
 	// Conversation checkpoint (context compaction) tuning.
 	Checkpoint *AgentCheckpointConfiguration `json:"checkpoint,omitempty"`
 	// Default token budget for agent runs in this project. Field-wise overridden by the interaction's `agent_runner_options.budget` and the per-run `budget`.
@@ -74,6 +76,38 @@ func (o *AgentProjectConfiguration) HasEvaluationPolicy() bool {
 // SetEvaluationPolicy gets a reference to the given string and assigns it to the EvaluationPolicy field.
 func (o *AgentProjectConfiguration) SetEvaluationPolicy(v string) {
 	o.EvaluationPolicy = &v
+}
+
+// GetShowToolArguments returns the ShowToolArguments field value if set, zero value otherwise.
+func (o *AgentProjectConfiguration) GetShowToolArguments() bool {
+	if o == nil || IsNil(o.ShowToolArguments) {
+		var ret bool
+		return ret
+	}
+	return *o.ShowToolArguments
+}
+
+// GetShowToolArgumentsOk returns a tuple with the ShowToolArguments field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentProjectConfiguration) GetShowToolArgumentsOk() (*bool, bool) {
+	if o == nil || IsNil(o.ShowToolArguments) {
+		return nil, false
+	}
+	return o.ShowToolArguments, true
+}
+
+// HasShowToolArguments returns a boolean if a field has been set.
+func (o *AgentProjectConfiguration) HasShowToolArguments() bool {
+	if o != nil && !IsNil(o.ShowToolArguments) {
+		return true
+	}
+
+	return false
+}
+
+// SetShowToolArguments gets a reference to the given bool and assigns it to the ShowToolArguments field.
+func (o *AgentProjectConfiguration) SetShowToolArguments(v bool) {
+	o.ShowToolArguments = &v
 }
 
 // GetCheckpoint returns the Checkpoint field value if set, zero value otherwise.
@@ -152,6 +186,9 @@ func (o AgentProjectConfiguration) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.EvaluationPolicy) {
 		toSerialize["evaluation_policy"] = o.EvaluationPolicy
+	}
+	if !IsNil(o.ShowToolArguments) {
+		toSerialize["show_tool_arguments"] = o.ShowToolArguments
 	}
 	if !IsNil(o.Checkpoint) {
 		toSerialize["checkpoint"] = o.Checkpoint

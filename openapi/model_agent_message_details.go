@@ -19,20 +19,24 @@ var _ MappedNullable = &AgentMessageDetails{}
 
 // AgentMessageDetails struct for AgentMessageDetails
 type AgentMessageDetails struct {
-	Event               *AgentMessageEvent   `json:"event,omitempty"`
-	Ack                 *string              `json:"ack,omitempty"`
-	EventClass          *string              `json:"event_class,omitempty"`
-	Tool                *string              `json:"tool,omitempty"`
-	Tools               []string             `json:"tools,omitempty"`
-	ToolEvent           *string              `json:"tool_event,omitempty"`
-	Streamed            *bool                `json:"streamed,omitempty"`
-	DisplayRole         *string              `json:"display_role,omitempty"`
-	ActivityId          *string              `json:"activity_id,omitempty"`
-	ActivityGroupId     *string              `json:"activity_group_id,omitempty"`
-	BatchId             *string              `json:"batch_id,omitempty"`
-	ToolRunId           *string              `json:"tool_run_id,omitempty"`
-	ToolUseId           *string              `json:"tool_use_id,omitempty"`
-	ToolStatus          *string              `json:"tool_status,omitempty"`
+	Event           *AgentMessageEvent `json:"event,omitempty"`
+	Ack             *string            `json:"ack,omitempty"`
+	EventClass      *string            `json:"event_class,omitempty"`
+	Tool            *string            `json:"tool,omitempty"`
+	Tools           []string           `json:"tools,omitempty"`
+	ToolEvent       *string            `json:"tool_event,omitempty"`
+	Streamed        *bool              `json:"streamed,omitempty"`
+	DisplayRole     *string            `json:"display_role,omitempty"`
+	ActivityId      *string            `json:"activity_id,omitempty"`
+	ActivityGroupId *string            `json:"activity_group_id,omitempty"`
+	BatchId         *string            `json:"batch_id,omitempty"`
+	ToolRunId       *string            `json:"tool_run_id,omitempty"`
+	ToolUseId       *string            `json:"tool_use_id,omitempty"`
+	ToolStatus      *string            `json:"tool_status,omitempty"`
+	// The arguments of the tool call. Sent for a call that was refused, and for every call when the project setting `agent.show_tool_arguments` is on. Common secrets are redacted, not all of them.
+	Input interface{} `json:"input,omitempty"`
+	// Some arguments are shortened in `input`, or `input` is left out as too large.
+	InputTruncated      *bool                `json:"input_truncated,omitempty"`
 	ToolIteration       *float32             `json:"tool_iteration,omitempty"`
 	MessageToHuman      *string              `json:"message_to_human,omitempty"`
 	DurationMs          *float32             `json:"duration_ms,omitempty"`
@@ -545,6 +549,71 @@ func (o *AgentMessageDetails) HasToolStatus() bool {
 // SetToolStatus gets a reference to the given string and assigns it to the ToolStatus field.
 func (o *AgentMessageDetails) SetToolStatus(v string) {
 	o.ToolStatus = &v
+}
+
+// GetInput returns the Input field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AgentMessageDetails) GetInput() interface{} {
+	if o == nil {
+		var ret interface{}
+		return ret
+	}
+	return o.Input
+}
+
+// GetInputOk returns a tuple with the Input field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AgentMessageDetails) GetInputOk() (*interface{}, bool) {
+	if o == nil || IsNil(o.Input) {
+		return nil, false
+	}
+	return &o.Input, true
+}
+
+// HasInput returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasInput() bool {
+	if o != nil && !IsNil(o.Input) {
+		return true
+	}
+
+	return false
+}
+
+// SetInput gets a reference to the given interface{} and assigns it to the Input field.
+func (o *AgentMessageDetails) SetInput(v interface{}) {
+	o.Input = v
+}
+
+// GetInputTruncated returns the InputTruncated field value if set, zero value otherwise.
+func (o *AgentMessageDetails) GetInputTruncated() bool {
+	if o == nil || IsNil(o.InputTruncated) {
+		var ret bool
+		return ret
+	}
+	return *o.InputTruncated
+}
+
+// GetInputTruncatedOk returns a tuple with the InputTruncated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentMessageDetails) GetInputTruncatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.InputTruncated) {
+		return nil, false
+	}
+	return o.InputTruncated, true
+}
+
+// HasInputTruncated returns a boolean if a field has been set.
+func (o *AgentMessageDetails) HasInputTruncated() bool {
+	if o != nil && !IsNil(o.InputTruncated) {
+		return true
+	}
+
+	return false
+}
+
+// SetInputTruncated gets a reference to the given bool and assigns it to the InputTruncated field.
+func (o *AgentMessageDetails) SetInputTruncated(v bool) {
+	o.InputTruncated = &v
 }
 
 // GetToolIteration returns the ToolIteration field value if set, zero value otherwise.
@@ -1592,6 +1661,12 @@ func (o AgentMessageDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ToolStatus) {
 		toSerialize["tool_status"] = o.ToolStatus
 	}
+	if o.Input != nil {
+		toSerialize["input"] = o.Input
+	}
+	if !IsNil(o.InputTruncated) {
+		toSerialize["input_truncated"] = o.InputTruncated
+	}
 	if !IsNil(o.ToolIteration) {
 		toSerialize["tool_iteration"] = o.ToolIteration
 	}
@@ -1721,6 +1796,8 @@ func (o *AgentMessageDetails) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "tool_run_id")
 		delete(additionalProperties, "tool_use_id")
 		delete(additionalProperties, "tool_status")
+		delete(additionalProperties, "input")
+		delete(additionalProperties, "input_truncated")
 		delete(additionalProperties, "tool_iteration")
 		delete(additionalProperties, "message_to_human")
 		delete(additionalProperties, "duration_ms")
