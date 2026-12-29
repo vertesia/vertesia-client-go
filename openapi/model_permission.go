@@ -68,6 +68,13 @@ const (
 	PERMISSION_AGENT_RUN_READ                Permission = "agent_run:read"
 	PERMISSION_TASK_READ                     Permission = "task:read"
 	PERMISSION_TASK_MANAGE                   Permission = "task:manage"
+	PERMISSION_RECORDS_PROPOSE               Permission = "records:propose"
+	PERMISSION_RECORDS_MANAGE                Permission = "records:manage"
+	PERMISSION_RECORDS_CLASSIFY              Permission = "records:classify"
+	PERMISSION_RECORDS_DISPOSE               Permission = "records:dispose"
+	PERMISSION_RECORDS_PURGE                 Permission = "records:purge"
+	PERMISSION_RECORDS_EXPORT                Permission = "records:export"
+	PERMISSION_HOLD_MANAGE                   Permission = "hold:manage"
 	PERMISSION_IAM_IMPERSONATE               Permission = "iam:impersonate"
 	PERMISSION_STUDIO_ACCESS                 Permission = "studio:access"
 	PERMISSION_UNKNOWN_DEFAULT_OPEN_API      Permission = "unknown_default_open_api"
@@ -123,6 +130,13 @@ var AllowedPermissionEnumValues = []Permission{
 	"agent_run:read",
 	"task:read",
 	"task:manage",
+	"records:propose",
+	"records:manage",
+	"records:classify",
+	"records:dispose",
+	"records:purge",
+	"records:export",
+	"hold:manage",
 	"iam:impersonate",
 	"studio:access",
 	"unknown_default_open_api",
