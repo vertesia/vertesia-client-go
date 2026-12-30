@@ -498,7 +498,7 @@ func (r ApiForkPromptRequest) Execute() (*PromptTemplate, *http.Response, error)
 /*
 ForkPrompt Fork a prompt
 
-Creates a draft copy of a prompt template, optionally in another accessible project.
+Creates a draft copy of a prompt template, optionally in another project where the caller can also write interactions.
 
 **Required permissions:** `interaction:write`
 

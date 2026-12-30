@@ -484,7 +484,7 @@ func (r ApiGetApiKeyTokenRequest) Execute() (*AuthTokenResponse, *http.Response,
 /*
 GetApiKeyToken Get an API key token
 
-Returns a generated auth token derived from a retrievable API key value.
+Returns a generated auth token derived from a retrievable API key value. The caller must be allowed to grant the project roles and the security attributes of the key.
 
 **Required permissions:** `api_key:secret_read`
 

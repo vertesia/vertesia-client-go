@@ -1128,7 +1128,7 @@ func (r ApiUpdateRunRequest) Execute() (*ExecutionRunRef, *http.Response, error)
 /*
 UpdateRun Update a run
 
-Updates mutable fields on an execution run. Use this for run metadata or status updates rather than starting or resuming execution.
+Updates mutable fields on an execution run. Use this for run metadata or status updates rather than starting or resuming execution. The environment, interaction, prompt and result schema of the execution are not changed: they are accepted and ignored.
 
 **Required permissions:** `run:write`
 
