@@ -136,6 +136,8 @@ type APIClient struct {
 
 	RolesAPI *RolesAPIService
 
+	SchedulesAPI *SchedulesAPIService
+
 	SecretsAPI *SecretsAPIService
 
 	SharePointOnboardingAPI *SharePointOnboardingAPIService
@@ -233,6 +235,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.RemoteMCPConnectionsAPI = (*RemoteMCPConnectionsAPIService)(&c.common)
 	c.RenderingAPI = (*RenderingAPIService)(&c.common)
 	c.RolesAPI = (*RolesAPIService)(&c.common)
+	c.SchedulesAPI = (*SchedulesAPIService)(&c.common)
 	c.SecretsAPI = (*SecretsAPIService)(&c.common)
 	c.SharePointOnboardingAPI = (*SharePointOnboardingAPIService)(&c.common)
 	c.TasksAPI = (*TasksAPIService)(&c.common)

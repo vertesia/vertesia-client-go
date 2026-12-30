@@ -42,6 +42,7 @@ api_quota.go
 api_remote_mcp_connections.go
 api_rendering.go
 api_roles.go
+api_schedules.go
 api_secrets.go
 api_share_point_onboarding.go
 api_tasks.go
@@ -1230,6 +1231,11 @@ model_run_source_types.go
 model_run_type.go
 model_s3_content_source.go
 model_s3_multipart_upload_session.go
+model_schedule_list_item.go
+model_schedule_run_as.go
+model_schedule_run_as_creator.go
+model_schedule_run_as_user.go
+model_schedule_target.go
 model_schema_ref.go
 model_score_aggregation_types.go
 model_search_agent_runs_response.go
