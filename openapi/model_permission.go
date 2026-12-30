@@ -60,6 +60,11 @@ const (
 	PERMISSION_CONTENT_DELETE                Permission = "content:delete"
 	PERMISSION_CONTENT_ADMIN                 Permission = "content:admin"
 	PERMISSION_CONTENT_SUPERADMIN            Permission = "content:superadmin"
+	PERMISSION_CONTENT_ANNOTATE              Permission = "content:annotate"
+	PERMISSION_CONTENT_REDACT                Permission = "content:redact"
+	PERMISSION_CONTENT_READ_UNREDACTED       Permission = "content:read_unredacted"
+	PERMISSION_CONTENT_PRINT                 Permission = "content:print"
+	PERMISSION_CONTENT_DOWNLOAD              Permission = "content:download"
 	PERMISSION_CONTENT_SOURCE_MANAGE         Permission = "content_source:manage"
 	PERMISSION_WORKFLOW_READ                 Permission = "workflow:read"
 	PERMISSION_WORKFLOW_RUN                  Permission = "workflow:run"
@@ -122,6 +127,11 @@ var AllowedPermissionEnumValues = []Permission{
 	"content:delete",
 	"content:admin",
 	"content:superadmin",
+	"content:annotate",
+	"content:redact",
+	"content:read_unredacted",
+	"content:print",
+	"content:download",
 	"content_source:manage",
 	"workflow:read",
 	"workflow:run",
