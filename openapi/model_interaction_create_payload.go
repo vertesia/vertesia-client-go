@@ -40,9 +40,11 @@ type InteractionCreatePayload struct {
 	Restriction       *RunDataStorageLevel `json:"restriction,omitempty"`
 	// Deprecated: This is deprecated. Use CompletionResult.type information instead.
 	// Deprecated
-	OutputModality *Modalities            `json:"output_modality,omitempty"`
-	Visibility     *InteractionVisibility `json:"visibility,omitempty"`
-	Tags           []string               `json:"tags,omitempty"`
+	OutputModality *Modalities `json:"output_modality,omitempty"`
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
+	Visibility *InteractionVisibility `json:"visibility,omitempty"`
+	Tags       []string               `json:"tags,omitempty"`
 }
 
 type _InteractionCreatePayload InteractionCreatePayload
@@ -602,6 +604,7 @@ func (o *InteractionCreatePayload) SetOutputModality(v Modalities) {
 }
 
 // GetVisibility returns the Visibility field value if set, zero value otherwise.
+// Deprecated
 func (o *InteractionCreatePayload) GetVisibility() InteractionVisibility {
 	if o == nil || IsNil(o.Visibility) {
 		var ret InteractionVisibility
@@ -612,6 +615,7 @@ func (o *InteractionCreatePayload) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *InteractionCreatePayload) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil || IsNil(o.Visibility) {
 		return nil, false
@@ -629,6 +633,7 @@ func (o *InteractionCreatePayload) HasVisibility() bool {
 }
 
 // SetVisibility gets a reference to the given InteractionVisibility and assigns it to the Visibility field.
+// Deprecated
 func (o *InteractionCreatePayload) SetVisibility(v InteractionVisibility) {
 	o.Visibility = &v
 }

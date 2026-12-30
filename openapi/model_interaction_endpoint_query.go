@@ -19,9 +19,11 @@ var _ MappedNullable = &InteractionEndpointQuery{}
 
 // InteractionEndpointQuery The payload to query the interaction endpoints
 type InteractionEndpointQuery struct {
-	Limit      *float32               `json:"limit,omitempty"`
-	Offset     *float32               `json:"offset,omitempty"`
-	Status     *InteractionStatus     `json:"status,omitempty"`
+	Limit  *float32           `json:"limit,omitempty"`
+	Offset *float32           `json:"offset,omitempty"`
+	Status *InteractionStatus `json:"status,omitempty"`
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
 	Visibility *InteractionVisibility `json:"visibility,omitempty"`
 	Version    *float32               `json:"version,omitempty"`
 	Tags       []string               `json:"tags,omitempty"`
@@ -151,6 +153,7 @@ func (o *InteractionEndpointQuery) SetStatus(v InteractionStatus) {
 }
 
 // GetVisibility returns the Visibility field value if set, zero value otherwise.
+// Deprecated
 func (o *InteractionEndpointQuery) GetVisibility() InteractionVisibility {
 	if o == nil || IsNil(o.Visibility) {
 		var ret InteractionVisibility
@@ -161,6 +164,7 @@ func (o *InteractionEndpointQuery) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *InteractionEndpointQuery) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil || IsNil(o.Visibility) {
 		return nil, false
@@ -178,6 +182,7 @@ func (o *InteractionEndpointQuery) HasVisibility() bool {
 }
 
 // SetVisibility gets a reference to the given InteractionVisibility and assigns it to the Visibility field.
+// Deprecated
 func (o *InteractionEndpointQuery) SetVisibility(v InteractionVisibility) {
 	o.Visibility = &v
 }

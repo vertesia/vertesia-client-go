@@ -20,11 +20,13 @@ var _ MappedNullable = &InteractionEndpoint{}
 
 // InteractionEndpoint A description of an interaction endpoint.
 type InteractionEndpoint struct {
-	Id                 string                 `json:"id"`
-	Name               string                 `json:"name"`
-	Endpoint           string                 `json:"endpoint"`
-	Description        *string                `json:"description,omitempty"`
-	Status             InteractionStatus      `json:"status"`
+	Id          string            `json:"id"`
+	Name        string            `json:"name"`
+	Endpoint    string            `json:"endpoint"`
+	Description *string           `json:"description,omitempty"`
+	Status      InteractionStatus `json:"status"`
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
 	Visibility         *InteractionVisibility `json:"visibility,omitempty"`
 	Version            float32                `json:"version"`
 	Tags               []string               `json:"tags"`
@@ -190,6 +192,7 @@ func (o *InteractionEndpoint) SetStatus(v InteractionStatus) {
 }
 
 // GetVisibility returns the Visibility field value if set, zero value otherwise.
+// Deprecated
 func (o *InteractionEndpoint) GetVisibility() InteractionVisibility {
 	if o == nil || IsNil(o.Visibility) {
 		var ret InteractionVisibility
@@ -200,6 +203,7 @@ func (o *InteractionEndpoint) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *InteractionEndpoint) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil || IsNil(o.Visibility) {
 		return nil, false
@@ -217,6 +221,7 @@ func (o *InteractionEndpoint) HasVisibility() bool {
 }
 
 // SetVisibility gets a reference to the given InteractionVisibility and assigns it to the Visibility field.
+// Deprecated
 func (o *InteractionEndpoint) SetVisibility(v InteractionVisibility) {
 	o.Visibility = &v
 }

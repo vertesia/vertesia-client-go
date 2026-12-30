@@ -20,20 +20,22 @@ var _ MappedNullable = &InteractionUpdatePayload{}
 // InteractionUpdatePayload struct for InteractionUpdatePayload
 type InteractionUpdatePayload struct {
 	// Edit revision returned by the last read. Stale revisions are rejected with HTTP 409. Omit for legacy last-write-wins behavior.
-	ExpectedEditRevision *int32                          `json:"expected_edit_revision,omitempty"`
-	Visibility           *InteractionVisibility          `json:"visibility,omitempty"`
-	TestData             map[string]interface{}          `json:"test_data,omitempty"`
-	InteractionSchema    *InteractionResultSchema        `json:"interaction_schema,omitempty"`
-	CachePolicy          *CachePolicy                    `json:"cache_policy,omitempty"`
-	Prompts              []InteractionPromptSegmentInput `json:"prompts,omitempty"`
-	Name                 *string                         `json:"name,omitempty"`
-	Endpoint             *string                         `json:"endpoint,omitempty"`
-	Description          *string                         `json:"description,omitempty"`
-	Tags                 []string                        `json:"tags,omitempty"`
-	AgentRunnerOptions   *AgentRunnerOptions             `json:"agent_runner_options,omitempty"`
-	Environment          *InteractionEnvironment         `json:"environment,omitempty"`
-	Model                *string                         `json:"model,omitempty"`
-	ModelOptions         *ModelOptions                   `json:"model_options,omitempty"`
+	ExpectedEditRevision *int32 `json:"expected_edit_revision,omitempty"`
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
+	Visibility         *InteractionVisibility          `json:"visibility,omitempty"`
+	TestData           map[string]interface{}          `json:"test_data,omitempty"`
+	InteractionSchema  *InteractionResultSchema        `json:"interaction_schema,omitempty"`
+	CachePolicy        *CachePolicy                    `json:"cache_policy,omitempty"`
+	Prompts            []InteractionPromptSegmentInput `json:"prompts,omitempty"`
+	Name               *string                         `json:"name,omitempty"`
+	Endpoint           *string                         `json:"endpoint,omitempty"`
+	Description        *string                         `json:"description,omitempty"`
+	Tags               []string                        `json:"tags,omitempty"`
+	AgentRunnerOptions *AgentRunnerOptions             `json:"agent_runner_options,omitempty"`
+	Environment        *InteractionEnvironment         `json:"environment,omitempty"`
+	Model              *string                         `json:"model,omitempty"`
+	ModelOptions       *ModelOptions                   `json:"model_options,omitempty"`
 	// MongoDB ObjectId of the inference profile.
 	InferenceProfile  NullableString       `json:"inference_profile,omitempty"`
 	StoreMediaResults *bool                `json:"store_media_results,omitempty"`
@@ -94,6 +96,7 @@ func (o *InteractionUpdatePayload) SetExpectedEditRevision(v int32) {
 }
 
 // GetVisibility returns the Visibility field value if set, zero value otherwise.
+// Deprecated
 func (o *InteractionUpdatePayload) GetVisibility() InteractionVisibility {
 	if o == nil || IsNil(o.Visibility) {
 		var ret InteractionVisibility
@@ -104,6 +107,7 @@ func (o *InteractionUpdatePayload) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *InteractionUpdatePayload) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil || IsNil(o.Visibility) {
 		return nil, false
@@ -121,6 +125,7 @@ func (o *InteractionUpdatePayload) HasVisibility() bool {
 }
 
 // SetVisibility gets a reference to the given InteractionVisibility and assigns it to the Visibility field.
+// Deprecated
 func (o *InteractionUpdatePayload) SetVisibility(v InteractionVisibility) {
 	o.Visibility = &v
 }

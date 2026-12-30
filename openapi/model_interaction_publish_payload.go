@@ -19,6 +19,8 @@ var _ MappedNullable = &InteractionPublishPayload{}
 
 // InteractionPublishPayload struct for InteractionPublishPayload
 type InteractionPublishPayload struct {
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
 	Visibility *InteractionVisibility `json:"visibility,omitempty"`
 	Tags       []string               `json:"tags,omitempty"`
 }
@@ -41,6 +43,7 @@ func NewInteractionPublishPayloadWithDefaults() *InteractionPublishPayload {
 }
 
 // GetVisibility returns the Visibility field value if set, zero value otherwise.
+// Deprecated
 func (o *InteractionPublishPayload) GetVisibility() InteractionVisibility {
 	if o == nil || IsNil(o.Visibility) {
 		var ret InteractionVisibility
@@ -51,6 +54,7 @@ func (o *InteractionPublishPayload) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *InteractionPublishPayload) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil || IsNil(o.Visibility) {
 		return nil, false
@@ -68,6 +72,7 @@ func (o *InteractionPublishPayload) HasVisibility() bool {
 }
 
 // SetVisibility gets a reference to the given InteractionVisibility and assigns it to the Visibility field.
+// Deprecated
 func (o *InteractionPublishPayload) SetVisibility(v InteractionVisibility) {
 	o.Visibility = &v
 }

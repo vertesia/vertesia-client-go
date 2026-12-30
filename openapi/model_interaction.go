@@ -40,9 +40,11 @@ type Interaction struct {
 	Restriction       *RunDataStorageLevel `json:"restriction,omitempty"`
 	// Deprecated: This is deprecated. Use CompletionResult.type information instead.
 	// Deprecated
-	OutputModality    *Modalities              `json:"output_modality,omitempty"`
-	Status            InteractionStatus        `json:"status"`
-	Parent            *string                  `json:"parent,omitempty"`
+	OutputModality *Modalities       `json:"output_modality,omitempty"`
+	Status         InteractionStatus `json:"status"`
+	Parent         *string           `json:"parent,omitempty"`
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
 	Visibility        InteractionVisibility    `json:"visibility"`
 	Version           float32                  `json:"version"`
 	TestData          map[string]interface{}   `json:"test_data,omitempty"`
@@ -624,6 +626,7 @@ func (o *Interaction) SetParent(v string) {
 }
 
 // GetVisibility returns the Visibility field value
+// Deprecated
 func (o *Interaction) GetVisibility() InteractionVisibility {
 	if o == nil {
 		var ret InteractionVisibility
@@ -635,6 +638,7 @@ func (o *Interaction) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *Interaction) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil {
 		return nil, false
@@ -643,6 +647,7 @@ func (o *Interaction) GetVisibilityOk() (*InteractionVisibility, bool) {
 }
 
 // SetVisibility sets field value
+// Deprecated
 func (o *Interaction) SetVisibility(v InteractionVisibility) {
 	o.Visibility = v
 }

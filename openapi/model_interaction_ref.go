@@ -21,13 +21,15 @@ var _ MappedNullable = &InteractionRef{}
 
 // InteractionRef struct for InteractionRef
 type InteractionRef struct {
-	Id                 string                              `json:"id"`
-	Name               string                              `json:"name"`
-	Endpoint           string                              `json:"endpoint"`
-	Parent             *string                             `json:"parent,omitempty"`
-	Model              *string                             `json:"model,omitempty"`
-	Description        *string                             `json:"description,omitempty"`
-	Status             InteractionStatus                   `json:"status"`
+	Id          string            `json:"id"`
+	Name        string            `json:"name"`
+	Endpoint    string            `json:"endpoint"`
+	Parent      *string           `json:"parent,omitempty"`
+	Model       *string           `json:"model,omitempty"`
+	Description *string           `json:"description,omitempty"`
+	Status      InteractionStatus `json:"status"`
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
 	Visibility         *InteractionVisibility              `json:"visibility,omitempty"`
 	Version            float32                             `json:"version"`
 	Tags               []string                            `json:"tags"`
@@ -255,6 +257,7 @@ func (o *InteractionRef) SetStatus(v InteractionStatus) {
 }
 
 // GetVisibility returns the Visibility field value if set, zero value otherwise.
+// Deprecated
 func (o *InteractionRef) GetVisibility() InteractionVisibility {
 	if o == nil || IsNil(o.Visibility) {
 		var ret InteractionVisibility
@@ -265,6 +268,7 @@ func (o *InteractionRef) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *InteractionRef) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil || IsNil(o.Visibility) {
 		return nil, false
@@ -282,6 +286,7 @@ func (o *InteractionRef) HasVisibility() bool {
 }
 
 // SetVisibility gets a reference to the given InteractionVisibility and assigns it to the Visibility field.
+// Deprecated
 func (o *InteractionRef) SetVisibility(v InteractionVisibility) {
 	o.Visibility = &v
 }

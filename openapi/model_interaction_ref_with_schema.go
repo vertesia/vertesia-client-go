@@ -21,13 +21,15 @@ var _ MappedNullable = &InteractionRefWithSchema{}
 
 // InteractionRefWithSchema An interaction reference carrying the schemas an export needs to reconstruct it.
 type InteractionRefWithSchema struct {
-	Id                 string                                      `json:"id"`
-	Name               string                                      `json:"name"`
-	Endpoint           string                                      `json:"endpoint"`
-	Parent             *string                                     `json:"parent,omitempty"`
-	Model              *string                                     `json:"model,omitempty"`
-	Description        *string                                     `json:"description,omitempty"`
-	Status             InteractionStatus                           `json:"status"`
+	Id          string            `json:"id"`
+	Name        string            `json:"name"`
+	Endpoint    string            `json:"endpoint"`
+	Parent      *string           `json:"parent,omitempty"`
+	Model       *string           `json:"model,omitempty"`
+	Description *string           `json:"description,omitempty"`
+	Status      InteractionStatus `json:"status"`
+	// Deprecated: Interaction visibility is deprecated; all interactions are private to their project.
+	// Deprecated
 	Visibility         *InteractionVisibility                      `json:"visibility,omitempty"`
 	Version            float32                                     `json:"version"`
 	Tags               []string                                    `json:"tags"`
@@ -256,6 +258,7 @@ func (o *InteractionRefWithSchema) SetStatus(v InteractionStatus) {
 }
 
 // GetVisibility returns the Visibility field value if set, zero value otherwise.
+// Deprecated
 func (o *InteractionRefWithSchema) GetVisibility() InteractionVisibility {
 	if o == nil || IsNil(o.Visibility) {
 		var ret InteractionVisibility
@@ -266,6 +269,7 @@ func (o *InteractionRefWithSchema) GetVisibility() InteractionVisibility {
 
 // GetVisibilityOk returns a tuple with the Visibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *InteractionRefWithSchema) GetVisibilityOk() (*InteractionVisibility, bool) {
 	if o == nil || IsNil(o.Visibility) {
 		return nil, false
@@ -283,6 +287,7 @@ func (o *InteractionRefWithSchema) HasVisibility() bool {
 }
 
 // SetVisibility gets a reference to the given InteractionVisibility and assigns it to the Visibility field.
+// Deprecated
 func (o *InteractionRefWithSchema) SetVisibility(v InteractionVisibility) {
 	o.Visibility = &v
 }
