@@ -345,7 +345,7 @@ func (r ApiCreateTaskRequest) Execute() (*Task, *http.Response, error) {
 /*
 CreateTask Create a task
 
-Creates a durable human task for a process or agent run. Callers must have `workflow:run` or `task:manage`. A `source.request_key` makes the call idempotent: when a task with that key already exists in the project it is returned with status 200 instead of creating another.
+Creates a durable human task for a process or agent run. Callers must have `workflow:run` or `task:manage`. A `source.request_key` makes the call idempotent: when a task with that key already exists in the project it is returned with status 200 instead of creating another, when the caller may read it or names its run. The caller also needs access to the run that the request names, when that run has a record.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateTaskRequest
