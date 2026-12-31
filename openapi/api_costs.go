@@ -713,7 +713,7 @@ func (r ApiGetIntakeCostSummaryRequest) Execute() (*IntakeCostSummaryResponse, *
 /*
 GetIntakeCostSummary Summarize intake cost
 
-Summarizes the LLM and embedding cost of the intake workflows that processed the current project's documents: totals, a time series, and breakdowns by content type, outcome and document. A run belongs to the window it started in.
+Summarizes the LLM and embedding cost of the intake workflows that processed the current project's documents: totals, a time series, and breakdowns by content type, outcome and document. A run belongs to the window it started in. The breakdown by document takes the 10 most expensive ones, then leaves out those that the caller cannot read, so it can hold fewer; the other figures count them.
 
 **Required permissions:** Any of `billing:read`, `account:billing`
 
