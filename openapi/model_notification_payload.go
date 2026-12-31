@@ -26,6 +26,8 @@ type NotificationPayload struct {
 	Status     *string `json:"status,omitempty"`
 	AgentName  *string `json:"agent_name,omitempty"`
 	ObjectName *string `json:"object_name,omitempty"`
+	// Name of the `actor` of the notification.
+	ActorName *string `json:"actor_name,omitempty"`
 }
 
 type _NotificationPayload NotificationPayload
@@ -200,6 +202,38 @@ func (o *NotificationPayload) SetObjectName(v string) {
 	o.ObjectName = &v
 }
 
+// GetActorName returns the ActorName field value if set, zero value otherwise.
+func (o *NotificationPayload) GetActorName() string {
+	if o == nil || IsNil(o.ActorName) {
+		var ret string
+		return ret
+	}
+	return *o.ActorName
+}
+
+// GetActorNameOk returns a tuple with the ActorName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NotificationPayload) GetActorNameOk() (*string, bool) {
+	if o == nil || IsNil(o.ActorName) {
+		return nil, false
+	}
+	return o.ActorName, true
+}
+
+// HasActorName returns a boolean if a field has been set.
+func (o *NotificationPayload) HasActorName() bool {
+	if o != nil && !IsNil(o.ActorName) {
+		return true
+	}
+
+	return false
+}
+
+// SetActorName gets a reference to the given string and assigns it to the ActorName field.
+func (o *NotificationPayload) SetActorName(v string) {
+	o.ActorName = &v
+}
+
 func (o NotificationPayload) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -222,6 +256,9 @@ func (o NotificationPayload) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ObjectName) {
 		toSerialize["object_name"] = o.ObjectName
+	}
+	if !IsNil(o.ActorName) {
+		toSerialize["actor_name"] = o.ActorName
 	}
 	return toSerialize, nil
 }

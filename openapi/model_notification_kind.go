@@ -27,6 +27,8 @@ const (
 	NOTIFICATIONKIND_TASK_ASSIGNED             NotificationKind = "task.assigned"
 	NOTIFICATIONKIND_INTAKE_FINISHED           NotificationKind = "intake.finished"
 	NOTIFICATIONKIND_INFERENCE_BUDGET_EXCEEDED NotificationKind = "inference_budget.exceeded"
+	NOTIFICATIONKIND_ANNOTATION_MENTIONED      NotificationKind = "annotation.mentioned"
+	NOTIFICATIONKIND_ANNOTATION_REPLIED        NotificationKind = "annotation.replied"
 	NOTIFICATIONKIND_UNKNOWN_DEFAULT_OPEN_API  NotificationKind = "unknown_default_open_api"
 )
 
@@ -39,6 +41,8 @@ var AllowedNotificationKindEnumValues = []NotificationKind{
 	"task.assigned",
 	"intake.finished",
 	"inference_budget.exceeded",
+	"annotation.mentioned",
+	"annotation.replied",
 	"unknown_default_open_api",
 }
 

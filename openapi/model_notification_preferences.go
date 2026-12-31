@@ -20,7 +20,7 @@ var _ MappedNullable = &NotificationPreferences{}
 
 // NotificationPreferences The user’s notification preferences in the project. Unset channels are on.
 type NotificationPreferences struct {
-	// Per-category inbox preferences for `actions`, `failures`, `results`, and `billing`.
+	// Per-category inbox preferences for `actions`, `failures`, `results`, `billing`, and `comments`.
 	Categories map[string]NotificationChannelPreferences `json:"categories"`
 	// Per kind, an override of its category. Today only `agent.turn_finished` is offered.
 	Kinds map[string]NotificationChannelPreferences `json:"kinds"`
