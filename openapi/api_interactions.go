@@ -1717,7 +1717,7 @@ GenerateInteractionTestData Generate interaction test data
 
 Uses a system interaction to generate synthetic input data for the selected interaction.
 
-**Required permissions:** `interaction:read`
+**Required permissions:** Any of `interaction:execute`, `interaction:write`
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param interactionId

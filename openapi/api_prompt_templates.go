@@ -647,6 +647,8 @@ GetPrompt Retrieve a prompt
 
 Retrieves a prompt template by ID, including content, role, content type, status, and version metadata.
 
+**Required permissions:** `interaction:read`
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param ptId
 	@return ApiGetPromptRequest
@@ -789,6 +791,8 @@ func (r ApiListPromptForksRequest) Execute() ([]PromptTemplateRef, *http.Respons
 ListPromptForks List prompt forks
 
 Lists draft prompt templates forked from the selected prompt template.
+
+**Required permissions:** `interaction:read`
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param ptId
