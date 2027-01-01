@@ -803,6 +803,8 @@ GetEnvironment Retrieve an environment
 
 Retrieves an execution environment by ID. API keys are masked and never returned in raw form.
 
+**Required permissions:** `account:member`
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param envId
 	@return ApiGetEnvironmentRequest

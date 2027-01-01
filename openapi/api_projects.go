@@ -341,6 +341,8 @@ GetProject Retrieve a project
 
 Retrieves a project by ID.
 
+**Required permissions:** `account:member`
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param projectId
 	@return ApiGetProjectRequest
