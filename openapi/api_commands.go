@@ -1061,7 +1061,7 @@ GetIndexDriftAnalysis Get indexing drift analysis status
 
 Returns the latest drift-analysis workflow state, including progress or final results for the current project.
 
-**Required permissions:** `content:admin`
+**Required permissions:** `content:admin`, and `project:settings_write`
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetIndexDriftAnalysisRequest
@@ -1950,7 +1950,7 @@ StartIndexDriftAnalysis Start indexing drift analysis
 
 Starts a workflow that compares MongoDB content objects with Elasticsearch documents to detect missing or stale indexed content.
 
-**Required permissions:** `content:admin`
+**Required permissions:** `content:admin`, and `project:settings_write`
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiStartIndexDriftAnalysisRequest
