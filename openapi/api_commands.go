@@ -1651,7 +1651,7 @@ func (r ApiReindexAgentRunsRequest) Execute() (*ReindexAgentRunsResponse, *http.
 /*
 ReindexAgentRuns Reindex agent runs
 
-Rebuilds the current project agent-run Elasticsearch index directly from MongoDB. By default it rebuilds into a new index and swaps searches to it once filled, so searches keep working during the rebuild.
+Rebuilds the current project agent-run Elasticsearch index directly from MongoDB. By default it rebuilds into a new index and swaps searches to it once filled, so searches keep working during the rebuild. A limit then leaves the other runs out of searches, so a limited rebuild into a new index also requires project:settings_write. With recreate_index set to false, a limited run repairs the current index in place and does not require it.
 
 **Required permissions:** `content:admin`
 
