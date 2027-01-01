@@ -29,6 +29,7 @@ const (
 	NOTIFICATIONKIND_INFERENCE_BUDGET_EXCEEDED NotificationKind = "inference_budget.exceeded"
 	NOTIFICATIONKIND_ANNOTATION_MENTIONED      NotificationKind = "annotation.mentioned"
 	NOTIFICATIONKIND_ANNOTATION_REPLIED        NotificationKind = "annotation.replied"
+	NOTIFICATIONKIND_ANNOTATION_ASSIGNED       NotificationKind = "annotation.assigned"
 	NOTIFICATIONKIND_UNKNOWN_DEFAULT_OPEN_API  NotificationKind = "unknown_default_open_api"
 )
 
@@ -43,6 +44,7 @@ var AllowedNotificationKindEnumValues = []NotificationKind{
 	"inference_budget.exceeded",
 	"annotation.mentioned",
 	"annotation.replied",
+	"annotation.assigned",
 	"unknown_default_open_api",
 }
 
