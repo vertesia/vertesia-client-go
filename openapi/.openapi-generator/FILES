@@ -536,6 +536,8 @@ model_create_process_test_suite_payload.go
 model_create_run_payload.go
 model_create_s3_content_source_payload.go
 model_create_secret_request.go
+model_create_service_account_connection_payload.go
+model_create_service_account_payload.go
 model_create_share_point_content_source_payload.go
 model_create_snapshot_payload.go
 model_create_table_payload.go
@@ -1310,6 +1312,9 @@ model_send_email_response.go
 model_sensitivity_level_definition.go
 model_serper_configuration.go
 model_serper_configuration_input.go
+model_service_account.go
+model_service_account_access.go
+model_service_account_connection.go
 model_service_account_token_request.go
 model_set_app_vanity_name_payload.go
 model_set_file_metadata_payload.go
@@ -1490,6 +1495,8 @@ model_update_project_payload.go
 model_update_records_settings_payload.go
 model_update_schema_payload.go
 model_update_secret_request.go
+model_update_service_account_connection_payload.go
+model_update_service_account_payload.go
 model_update_task_payload.go
 model_update_tool_secret.go
 model_update_user_group_payload.go
