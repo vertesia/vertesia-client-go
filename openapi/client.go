@@ -130,6 +130,8 @@ type APIClient struct {
 
 	QuotaAPI *QuotaAPIService
 
+	RecordsAPI *RecordsAPIService
+
 	RemoteMCPConnectionsAPI *RemoteMCPConnectionsAPIService
 
 	RenderingAPI *RenderingAPIService
@@ -232,6 +234,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.ProjectsAPI = (*ProjectsAPIService)(&c.common)
 	c.PromptTemplatesAPI = (*PromptTemplatesAPIService)(&c.common)
 	c.QuotaAPI = (*QuotaAPIService)(&c.common)
+	c.RecordsAPI = (*RecordsAPIService)(&c.common)
 	c.RemoteMCPConnectionsAPI = (*RemoteMCPConnectionsAPIService)(&c.common)
 	c.RenderingAPI = (*RenderingAPIService)(&c.common)
 	c.RolesAPI = (*RolesAPIService)(&c.common)
